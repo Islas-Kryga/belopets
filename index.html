@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Belopets — Agentes que cuidan tu dinero | 30X Makers</title>
+<meta name="description" content="Belopets: Belo Bot orquesta subagentes (Piggie, Spike, Taxie) que cuidan tu dinero con tus reglas, tu aprobación y explicaciones simples. Reto Banca agéntica, 30X Makers 2026.">
+<style>
+:root{
+  --navy:#0e1b3d; --navy2:#16295c; --ink:#1b2440; --muted:#5b6b8c;
+  --bg:#f6f8fc; --card:#ffffff; --line:#e3e9f4;
+  --green:#0e9f6e; --green-soft:#e2f5ec;
+  --pink:#e85d8a; --pink-soft:#fdeaf1;
+  --amber:#d97706; --amber-soft:#fdf0dc;
+  --violet:#6d5bd0; --violet-soft:#eceafd;
+  --cyan:#0891b2; --cyan-soft:#e0f4f8;
+  --red:#dc2626; --red-soft:#fdeaea;
+  --radius:18px;
+  --shadow:0 10px 30px rgba(14,27,61,.08);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55}
+a{color:var(--cyan);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:1060px;margin:0 auto;padding:0 20px}
+h1,h2,h3{line-height:1.2;color:var(--navy)}
+h2{font-size:1.7rem;margin-bottom:6px}
+.eyebrow{font-size:.8rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--cyan)}
+.sub{color:var(--muted);max-width:640px}
+section{padding:56px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+
+/* NAV */
+header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;gap:18px;height:60px}
+.logo{font-weight:900;font-size:1.25rem;color:var(--navy);letter-spacing:-.02em}
+.logo span{color:var(--pink)}
+.nav nav{display:flex;gap:16px;margin-left:auto;font-size:.92rem}
+.nav nav a{color:var(--ink);font-weight:600}
+.nav .pill{margin-left:4px}
+.pill{display:inline-block;padding:4px 10px;border-radius:999px;font-size:.78rem;font-weight:700}
+.pill-navy{background:var(--navy);color:#fff}
+.pill-green{background:var(--green-soft);color:var(--green)}
+.pill-amber{background:var(--amber-soft);color:var(--amber)}
+.pill-pink{background:var(--pink-soft);color:var(--pink)}
+.pill-violet{background:var(--violet-soft);color:var(--violet)}
+.pill-cyan{background:var(--cyan-soft);color:var(--cyan)}
+@media(max-width:760px){.nav nav{display:none}}
+
+/* HERO */
+.hero{background:linear-gradient(135deg,var(--navy) 0%,var(--navy2) 55%,#1d3a6e 100%);color:#fff;padding:72px 0 64px}
+.hero h1{color:#fff;font-size:2.6rem;letter-spacing:-.02em;max-width:640px}
+.hero h1 em{font-style:normal;color:#7dd3fc}
+.hero p.lead{color:#c7d3ea;font-size:1.15rem;max-width:620px;margin:16px 0 24px}
+.hero .cta-row{display:flex;gap:12px;flex-wrap:wrap}
+.btn{display:inline-block;padding:12px 22px;border-radius:999px;font-weight:700;font-size:.95rem;border:0;cursor:pointer}
+.btn-pink{background:var(--pink);color:#fff}
+.btn-ghost{background:transparent;color:#fff;border:2px solid rgba(255,255,255,.5)}
+.btn-pink:hover,.btn-ghost:hover{text-decoration:none;opacity:.92}
+.locks{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:36px}
+.lock{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:16px}
+.lock b{display:block;color:#fff;font-size:1rem;margin:6px 0 4px}
+.lock p{color:#c7d3ea;font-size:.9rem}
+.lock .n{font-size:1.5rem}
+@media(max-width:760px){.hero h1{font-size:1.9rem}.locks{grid-template-columns:1fr}}
+.sim-note{margin-top:22px;font-size:.85rem;color:#9fb0d0}
+.sim-note b{color:#fbbf24}
+
+/* FLOW */
+.flow{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:26px}
+.step{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;text-align:center}
+.step .ico{font-size:1.6rem}
+.step b{display:block;margin:6px 0 2px;font-size:.92rem;color:var(--navy)}
+.step p{font-size:.83rem;color:var(--muted)}
+@media(max-width:760px){.flow{grid-template-columns:1fr 1fr}}
+
+/* PETS */
+.pets{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:26px}
+.pet{padding:22px;display:flex;flex-direction:column}
+.pet .emoji{font-size:2.4rem}
+.pet h3{margin:8px 0 2px;font-size:1.25rem}
+.pet .tagline{font-weight:700;font-size:.9rem;margin-bottom:10px}
+.pet p{font-size:.93rem;color:var(--muted);flex:1}
+.pet.piggie .tagline{color:var(--pink)}
+.pet.spike .tagline{color:var(--amber)}
+.pet.taxie .tagline{color:var(--violet)}
+.kv{display:flex;justify-content:space-between;font-size:.86rem;padding:7px 0;border-top:1px dashed var(--line)}
+.kv b{color:var(--navy)}
+.tools{margin:12px 0}
+.tools li{list-style:none;font-size:.88rem;padding:3px 0;color:var(--ink)}
+.tools li::before{content:"▸ ";color:var(--cyan);font-weight:700}
+.switch-row{display:flex;align-items:center;justify-content:space-between;margin-top:12px;padding-top:12px;border-top:1px solid var(--line);font-weight:700;font-size:.9rem}
+.switch{position:relative;width:48px;height:26px;flex:none}
+.switch input{opacity:0;width:0;height:0}
+.slider{position:absolute;inset:0;background:#cbd5e1;border-radius:999px;cursor:pointer;transition:.2s}
+.slider::before{content:"";position:absolute;width:20px;height:20px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s}
+.switch input:checked + .slider{background:var(--green)}
+.switch input:checked + .slider::before{transform:translateX(22px)}
+@media(max-width:760px){.pets{grid-template-columns:1fr}}
+
+/* DEMO */
+.demo-grid{display:grid;grid-template-columns:1fr 1.15fr;gap:18px;margin-top:26px;align-items:start}
+@media(max-width:860px){.demo-grid{grid-template-columns:1fr}}
+.panel{padding:22px}
+.balances{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
+.bal{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center}
+.bal small{display:block;font-size:.78rem;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+.bal b{font-size:1.35rem;color:var(--navy)}
+.bal b.up{color:var(--green)}
+.demo-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+.btn-green{background:var(--green);color:#fff}
+.btn-red{background:var(--red);color:#fff}
+.btn-outline{background:#fff;color:var(--navy);border:2px solid var(--line)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.prop{border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px;background:#fff}
+.prop.locked{opacity:.45}
+.prop h4{font-size:1rem;color:var(--navy);display:flex;gap:8px;align-items:center}
+.prop .who{font-size:.8rem;font-weight:700}
+.prop p{font-size:.92rem;color:var(--muted);margin:8px 0}
+.prop .rule{font-size:.83rem;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:8px 0}
+.prop .rule b{color:var(--navy)}
+.auditor{font-size:.83rem;color:var(--green);font-weight:700}
+.prop .actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.prop .done{font-size:.9rem;font-weight:700;padding:8px 0}
+.prop .done.ok{color:var(--green)}
+.prop .done.no{color:var(--red)}
+.log{list-style:none;max-height:220px;overflow:auto;font-size:.88rem}
+.log li{padding:7px 0;border-bottom:1px dashed var(--line)}
+.log li:last-child{border-bottom:0}
+.log time{color:var(--muted);font-size:.78rem;margin-right:6px}
+.pause-banner{display:none;background:var(--red-soft);border:1px solid #f5c2c2;color:#7f1d1d;border-radius:12px;padding:12px 14px;font-weight:700;margin-top:12px}
+.pause-banner.show{display:block}
+.demo-note{font-size:.85rem;color:var(--muted);margin-top:12px}
+
+/* WHY */
+.why{display:grid;grid-template-columns:1.2fr .8fr;gap:18px;margin-top:26px;align-items:start}
+@media(max-width:860px){.why{grid-template-columns:1fr}}
+.why .card{padding:22px}
+.why ul{margin:10px 0 0 18px;font-size:.93rem;color:var(--muted)}
+.why li{margin:6px 0}
+.why li b{color:var(--ink)}
+table.eval{width:100%;border-collapse:collapse;font-size:.92rem;margin-top:12px}
+table.eval td{padding:8px 4px;border-bottom:1px solid var(--line)}
+table.eval td:last-child{text-align:right;font-weight:800;color:var(--navy)}
+
+/* STACK */
+.stack-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;margin-top:26px}
+@media(max-width:760px){.stack-grid{grid-template-columns:1fr}}
+.stack{padding:20px}
+.stack h3{font-size:1.05rem;margin-bottom:6px}
+.stack p{font-size:.92rem;color:var(--muted)}
+.stack code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.82rem;background:var(--navy);color:#a5f3c0;border-radius:8px;padding:2px 6px}
+pre{background:var(--navy);color:#dbe7ff;border-radius:12px;padding:14px;overflow:auto;font-size:.8rem;line-height:1.5;margin-top:10px}
+pre .c{color:#7dd3fc}
+pre .k{color:#fbbf24}
+
+/* TEAM */
+.team{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-top:26px}
+@media(max-width:860px){.team{grid-template-columns:repeat(2,1fr)}}
+.member{padding:16px;text-align:center}
+.member .avatar{width:56px;height:56px;border-radius:50%;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:1.2rem;margin:0 auto 10px}
+.member b{display:block;font-size:.95rem;color:var(--navy)}
+.member small{color:var(--muted);font-size:.83rem;display:block;margin:4px 0 8px;line-height:1.4}
+
+/* DATES */
+.dates{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:26px}
+@media(max-width:760px){.dates{grid-template-columns:1fr}}
+.date{padding:18px;text-align:center}
+.date b{display:block;font-size:1.05rem;color:var(--navy);margin-bottom:4px}
+.date span{font-size:.9rem;color:var(--muted)}
+
+/* HONEST */
+.honest{background:#fffbeb;border:1px solid #fde68a;border-radius:var(--radius);padding:22px;margin-top:26px}
+.honest h3{color:#92400e}
+.honest p{font-size:.93rem;color:#78350f;margin-top:6px}
+
+/* FOOTER */
+footer{background:var(--navy);color:#c7d3ea;padding:36px 0;margin-top:20px;font-size:.9rem}
+footer a{color:#7dd3fc}
+footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between;align-items:center}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <a class="logo" href="#">🐾 Belo<span>pets</span></a>
+    <nav>
+      <a href="#demo">Demo 60 s</a>
+      <a href="#pets">Pets</a>
+      <a href="#stack">Stack</a>
+      <a href="#equipo">Equipo</a>
+    </nav>
+    <span class="pill pill-navy">30X Makers · Banca agéntica</span>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <span class="pill pill-pink">Reto Belo · Hackathon 30X Makers 2026</span>
+    <h1 style="margin-top:14px">Agentes que cuidan tu dinero. <em>Tú pones las reglas, tú apruebas cada movimiento.</em></h1>
+    <p class="lead">Belo Bot orquesta subagentes —los Belopets— que tú eliges por cards. Cada pet hace una sola cosa, con su tope y su interruptor, y te explica cada movimiento en simple.</p>
+    <div class="cta-row">
+      <a class="btn btn-pink" href="#demo">▶ Ver la demo de 60 s</a>
+      <a class="btn btn-ghost" href="https://github.com/Islas-Kryga/belopets" target="_blank" rel="noopener">Ver el repo en GitHub</a>
+    </div>
+    <div class="locks">
+      <div class="lock"><span class="n">📜</span><b>1 · Reglas claras</b><p>Cada regla es un mandato tuyo: qué, cuánto como máximo y cuándo. Sin regla, no hay movimiento.</p></div>
+      <div class="lock"><span class="n">✅</span><b>2 · Aprobación humana</b><p>Todo movimiento de dinero espera tu <b>Aprobar</b>. Sin tu sí, no hay movimiento. También lo de bajo riesgo se ve antes de ejecutarse.</p></div>
+      <div class="lock"><span class="n">💬</span><b>3 · Explicación simple</b><p>Qué hizo, por qué (qué regla se activó), saldo antes y después. En una frase, sin tecnicismos.</p></div>
+    </div>
+    <p class="sim-note">⚠️ <b>Demo con datos simulados.</b> No existe una API ni un MCP público de Belo: la demo corre sobre un MCP simulado de Belo, etiquetado como tal. <a href="#honesto" style="color:#7dd3fc">Leer la nota honesta ↓</a></p>
+  </div>
+</section>
+
+<section id="como">
+  <div class="wrap">
+    <p class="eyebrow">Cómo funciona</p>
+    <h2>Belo Bot orquesta, los pets ejecutan, tú decides</h2>
+    <p class="sub">Un solo núcleo sirve a los 3 pets. El Auditor revisa cada propuesta antes de que la veas.</p>
+    <div class="flow">
+      <div class="step"><div class="ico">💬</div><b>Tú eliges</b><p>Activa pets por cards y escribe sus reglas con topes.</p></div>
+      <div class="step"><div class="ico">🤖</div><b>Belo Bot</b><p>Recibe el evento o tu pedido y lo manda al pet correcto.</p></div>
+      <div class="step"><div class="ico">🔍</div><b>Auditor</b><p>Revisa la propuesta contra topes y escribe la explicación.</p></div>
+      <div class="step"><div class="ico">✅</div><b>Tú apruebas</b><p>La tarjeta espera tu sí. Sin sí, no hay movimiento.</p></div>
+      <div class="step"><div class="ico">📒</div><b>Historial</b><p>Todo queda registrado: quién, qué regla, cuánto, antes y después. Con Deshacer y Pausar todos.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="pets" style="padding-top:0">
+  <div class="wrap">
+    <p class="eyebrow">Los Belopets</p>
+    <h2>Una card, un nombre, una sola tarea</h2>
+    <p class="sub">Se entiende en 5 segundos. Un pet nuevo es una card nueva con sus reglas y sus herramientas, sin tocar el núcleo.</p>
+    <div class="pets">
+      <article class="card pet piggie">
+        <div class="emoji">🐷</div>
+        <h3>Piggie</h3>
+        <div class="tagline">Ahorro y rendimiento</div>
+        <p>Detecta dinero quieto y propone moverlo a rendimiento. Nunca lo mueve sin tu sí.</p>
+        <ul class="tools">
+          <li><code>consultar_fondos</code> — saldo libre y quieto</li>
+          <li><code>ahorrar_dinero_usuario</code> — mover a rendimiento</li>
+          <li><code>mover_dinero_a_cuenta</code> — entre tus cajitas</li>
+        </ul>
+        <div class="kv"><span>Tope</span><b>$100 por movimiento</b></div>
+        <div class="kv"><span>Regla</span><b>Solo si el saldo libre &gt; $300</b></div>
+        <div class="kv"><span>Modo</span><b>Cauteloso / Equilibrado / Intenso</b></div>
+        <div class="switch-row"><span>Activo</span><label class="switch"><input type="checkbox" checked onchange="togglePet(this,'Piggie')"><span class="slider"></span></label></div>
+      </article>
+      <article class="card pet spike">
+        <div class="emoji">🦔</div>
+        <h3>Spike</h3>
+        <div class="tagline">Protege tu presupuesto</div>
+        <p>Vigila suscripciones duplicadas o sin uso y gastos raros. Propone congelar o cancelar; tú decides.</p>
+        <ul class="tools">
+          <li><code>detectar_duplicados</code> — cobros repetidos</li>
+          <li><code>congelar_suscripcion</code> — pausa el duplicado</li>
+          <li><code>alertar_gasto_raro</code> — gasto fuera de patrón</li>
+        </ul>
+        <div class="kv"><span>Tope</span><b>Congela duplicados, no mueve dinero</b></div>
+        <div class="kv"><span>Regla</span><b>2 cobros iguales en el mes</b></div>
+        <div class="kv"><span>Modo</span><b>Vigilante</b></div>
+        <div class="switch-row"><span>Activo</span><label class="switch"><input type="checkbox" checked onchange="togglePet(this,'Spike')"><span class="slider"></span></label></div>
+      </article>
+      <article class="card pet taxie">
+        <div class="emoji">🧾</div>
+        <h3>Taxie</h3>
+        <div class="tagline">Contador freelancer</div>
+        <p>Cuando te pagan, separa el porcentaje de impuestos en su cajita y deja el resto libre, con su estimación.</p>
+        <ul class="tools">
+          <li><code>separar_impuestos</code> — % del pago a su cajita</li>
+          <li><code>categorizar_ingreso</code> — por cliente/plataforma</li>
+          <li><code>estimar_impuestos</code> — estimación, no cifra exacta</li>
+        </ul>
+        <div class="kv"><span>Tope</span><b>15% de cada pago</b></div>
+        <div class="kv"><span>Regla</span><b>Al llegar un pago, antes que nada</b></div>
+        <div class="kv"><span>Modo</span><b>Automático con aprobación</b></div>
+        <div class="switch-row"><span>Activo</span><label class="switch"><input type="checkbox" checked onchange="togglePet(this,'Taxie')"><span class="slider"></span></label></div>
+      </article>
+    </div>
+    <p class="demo-note">¿Quieres tu propio pet? En el roadmap, la comunidad podrá crear pets eligiendo tools de un catálogo — las tools las definimos nosotros. (No es promesa del fin de semana.)</p>
+  </div>
+</section>
+
+<section id="demo" style="padding-top:0">
+  <div class="wrap">
+    <p class="eyebrow">Demo interactiva · 60 segundos</p>
+    <h2>Un día de pago de una freelancer, de punta a punta</h2>
+    <p class="sub">Sofía cobra $500 USDC de Upwork. Prueba el arco completo: aprueba o rechaza cada tarjeta, como lo haría el jurado. Todo con datos simulados.</p>
+
+    <div class="demo-grid">
+      <div class="card panel">
+        <p class="eyebrow">Tu billetera Belo · simulada</p>
+        <div class="balances">
+          <div class="bal"><small>Libre</small><b id="bal-libre">$0</b></div>
+          <div class="bal"><small>Impuestos</small><b id="bal-tax">$0</b></div>
+          <div class="bal"><small>Rindiendo</small><b id="bal-yield">$0</b></div>
+        </div>
+        <div class="demo-actions">
+          <button class="btn btn-green" id="btn-pay" onclick="simulatePay()">💵 Simular llegada del pago · $500 USDC</button>
+          <button class="btn btn-red" id="btn-pause" onclick="pauseAll()" disabled>⏸ Pausar todos</button>
+          <button class="btn btn-outline" onclick="resetDemo()">↺ Reiniciar demo</button>
+        </div>
+        <div class="pause-banner" id="pause-banner">⏸ Todos los pets en pausa. Ningún pet puede proponer nada. <button class="btn btn-outline" style="padding:6px 14px;margin-left:8px" onclick="resumeAll()">Reanudar</button></div>
+        <h3 style="margin:20px 0 8px;font-size:1rem">📒 Historial explicado</h3>
+        <ul class="log" id="log"><li><time>--:--:--</time>Demo lista. Simula la llegada del pago para empezar.</li></ul>
+      </div>
+
+      <div id="proposals">
+        <div class="prop locked" id="prop-taxie">
+          <h4>🧾 Taxie <span class="who pill pill-violet">CONTADOR FREELANCER</span></h4>
+          <p>“Separo <b>15% ($75)</b> para impuestos, según tu regla.”</p>
+          <div class="rule"><b>Regla que se activó:</b> al llegar un pago, separar 15% para impuestos antes que nada.</div>
+          <div class="auditor">✓ Auditor: revisado — dentro de tu tope (15% por pago). Estimación, no cifra exacta.</div>
+          <div class="actions">
+            <button class="btn btn-green" onclick="decide('taxie',true)" disabled>Aprobar</button>
+            <button class="btn btn-outline" onclick="decide('taxie',false)" disabled>Rechazar</button>
+          </div>
+          <div class="done" id="done-taxie"></div>
+        </div>
+
+        <div class="prop locked" id="prop-piggie">
+          <h4>🐷 Piggie <span class="who pill pill-pink">AHORRO Y RENDIMIENTO</span></h4>
+          <p>“Quedan $425. Muevo <b>$100 a rendimiento</b>: hoy están quietos a $0; ahí generarían aprox. <b>$4 al año</b>. Saldo después: $325 libres.”</p>
+          <div class="rule"><b>Regla que se activó:</b> saldo libre mayor a $300 al llegar un pago.</div>
+          <div class="auditor">✓ Auditor: revisado — dentro de tu tope ($100 por movimiento).</div>
+          <div class="actions">
+            <button class="btn btn-green" onclick="decide('piggie',true)" disabled>Aprobar</button>
+            <button class="btn btn-outline" onclick="decide('piggie',false)" disabled>Rechazar</button>
+          </div>
+          <div class="done" id="done-piggie"></div>
+        </div>
+
+        <div class="prop locked" id="prop-spike">
+          <h4>🦔 Spike <span class="who pill pill-amber">PROTEGE TU PRESUPUESTO</span></h4>
+          <p>“Tu suscripción de música se cobró <b>dos veces</b> este mes ($9.99 × 2). ¿Congelo el duplicado?”</p>
+          <div class="rule"><b>Regla que se activó:</b> 2 cobros iguales en el mismo mes = duplicado.</div>
+          <div class="auditor">✓ Auditor: revisado — congelar no mueve dinero, solo pausa el cobro duplicado.</div>
+          <div class="actions">
+            <button class="btn btn-green" onclick="decide('spike',true)" disabled>Aprobar</button>
+            <button class="btn btn-outline" onclick="decide('spike',false)" disabled>Rechazar</button>
+          </div>
+          <div class="done" id="done-spike"></div>
+        </div>
+      </div>
+    </div>
+    <p class="demo-note">Regla de oro de la demo: una sola operación se ejecuta completa en vivo (la de Piggie). Taxie y Spike se muestran con sus tarjetas listas. Si algo falla en el Demo Day, el video pregrabado es el respaldo.</p>
+  </div>
+</section>
+
+<section id="porque" style="padding-top:0">
+  <div class="wrap">
+    <p class="eyebrow">Por qué este diseño gana</p>
+    <h2>Nadie vende autonomía total. Nosotros tampoco la prometemos.</h2>
+    <div class="why">
+      <div class="card">
+        <p style="font-size:.95rem;color:var(--muted)">Investigamos qué bancos y fintechs ya tienen agentes que mueven dinero. La conclusión es una sola: <b style="color:var(--ink)">todos proponen y el humano aprueba</b>. Belopets nace así, no hay que corregirlo después.</p>
+        <ul>
+          <li><b>Mercado Pago · Mago</b> — mueve saldos a mejor rendimiento, conservando la decisión final del cliente. De ahí sale el arco de Piggie.</li>
+          <li><b>Capital One · Chat Concierge</b> — varios agentes: uno conversa, uno planea, uno evalúa contra reglas y uno explica. De ahí sale nuestro pet <b>Auditor</b>.</li>
+          <li><b>Revolut</b> — su asistente no puede ejecutar operaciones; cada orden necesita aprobación explícita. Igual que nosotros, siempre.</li>
+          <li><b>Plum</b> — ahorro automático con modos (de tímido a intenso) que el usuario elige. De ahí los modos por pet en su card.</li>
+          <li><b>La advertencia:</b> a Cleo la multaron con <b>$17M</b> (FTC, 2025) y a Digit con <b>$2.7M</b> (CFPB, 2022) por prometer que su ahorro automático no causaría problemas… y causarlos. Por eso cada cifra de Taxie se etiqueta como <b>estimación</b> y cada movimiento pide aprobación.</li>
+        </ul>
+        <p style="font-size:.95rem;color:var(--muted);margin-top:12px"><b style="color:var(--ink)">Nuestro diferenciador:</b> ningún banco revisado deja elegir subagentes por cards como Belopets. Una card, un nombre, una sola tarea: se entiende en 5 segundos.</p>
+      </div>
+      <div class="card">
+        <p class="eyebrow">Cómo cubrimos el reto</p>
+        <table class="eval">
+          <tr><td>Impacto</td><td>30%</td></tr>
+          <tr><td>Innovación</td><td>20%</td></tr>
+          <tr><td>Viabilidad técnica</td><td>20%</td></tr>
+          <tr><td>Viabilidad de implementación</td><td>20%</td></tr>
+          <tr><td>Presentación</td><td>10%</td></tr>
+        </table>
+        <p style="font-size:.9rem;color:var(--muted);margin-top:12px">Freelancers de LatAm que cobran en dólares digitales: impuestos, ahorro y suscripciones, en pesos y dólares reales por año. Orquestador + pets elegibles por cards + Auditor. Demo completa y funcional con datos simulados; un solo núcleo sirve a los 3 pets.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="stack" style="padding-top:0">
+  <div class="wrap">
+    <p class="eyebrow">Cómo lo construimos</p>
+    <h2>El stack que eligió el equipo</h2>
+    <p class="sub">Decisiones tomadas el 27 nov 2026 en el grupo del equipo. Todo corre con datos simulados; nada toca dinero real.</p>
+    <div class="stack-grid">
+      <div class="card stack">
+        <h3>🧠 LangGraph (Python) — human-in-the-loop</h3>
+        <p>El flujo de cada pet pasa por <code>interrupt()</code> antes de cualquier movimiento de dinero. La tarjeta de aprobación es el interrupt: el grafo se pausa hasta que el usuario aprueba o rechaza.</p>
+        <pre><span class="c"># LangGraph — el dinero nunca se mueve solo</span>
+propuesta = graph.invoke(estado)
+aprobacion = <span class="k">interrupt</span>(propuesta)  <span class="c"># pausa aquí</span>
+<span class="k">if</span> aprobacion == <span class="c">"aprobar"</span>:
+    ejecutar_movimiento(propuesta)</pre>
+      </div>
+      <div class="card stack">
+        <h3>🔌 Un MCP simulado de Belo (FastMCP) + tool calling</h3>
+        <p>Un solo servidor MCP simulado expone las herramientas; cada pet tiene las suyas y solo las suyas. La comunidad podrá crear pets eligiendo tools de un catálogo que definimos nosotros (roadmap).</p>
+        <pre><span class="c"># FastMCP — tools por pet</span>
+<span class="k">@mcp.tool()</span>
+<span class="k">def</span> mover_a_rendimiento(monto_usd: float) -&gt; str:
+    <span class="c"># solo se ejecuta tras aprobar + topes</span>
+    ...</pre>
+      </div>
+      <div class="card stack">
+        <h3>🤖 LLMs: Gemini primero, DeepSeek de respaldo</h3>
+        <p><b>Gemini</b> en su tier gratuito como modelo principal; <b>DeepSeek</b> vía API como respaldo. Las API keys viven en variables de entorno — <b>nunca en el repo</b>.</p>
+        <p style="margin-top:8px">Backend: Python + FastAPI (Belo Bot, motor de reglas, Auditor y API de propuestas). Datos: SQLite + MCP simulado, precargados para la demo.</p>
+      </div>
+      <div class="card stack">
+        <h3>📱 Frontend React web + Recordly</h3>
+        <p>Panel en <b>React web</b> (cards, reglas, aprobación, historial y cajitas). La demo corre en el navegador; la vista móvil es la misma página responsive dentro de un marco de teléfono — <b>sin React Native para la demo</b>.</p>
+        <p style="margin-top:8px">El video del pitch se graba con <b>Recordly</b> (<a href="https://recordly.dev/" target="_blank" rel="noopener">recordly.dev</a>) para que se vea pro. El chat con Belo Bot también vive en el panel: le pides algo y él reparte la tarea al pet correcto.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="equipo" style="padding-top:0">
+  <div class="wrap">
+    <p class="eyebrow">Equipo Sirio Code · 5/5 · Válido</p>
+    <h2>Quién hace qué</h2>
+    <div class="team">
+      <div class="card member"><div class="avatar">JI</div><b>Julio César Islas Espino</b><small>Backend: FastAPI, Belo Bot, motor de reglas, datos simulados</small><span class="pill pill-green">Belotag ✓ listo</span></div>
+      <div class="card member"><div class="avatar">LA</div><b>Luis Eduardo Ascanio Jimenez</b><small>Fullstack y vista móvil: aprobar desde el teléfono, cajitas</small><span class="pill pill-green">Belotag ✓ listo</span></div>
+      <div class="card member"><div class="avatar">CR</div><b>Carlos Mario Ruiz Pinacho</b><small>Frontend: panel React, cards y tarjeta de aprobación</small><span class="pill pill-amber">Belotag pendiente</span></div>
+      <div class="card member"><div class="avatar">JS</div><b>Josias Santiago Segura Villamarin</b><small>Agentes e interfaz: pets, Auditor y apoyo de frontend</small><span class="pill pill-amber">Belotag por confirmar</span></div>
+      <div class="card member"><div class="avatar">AS</div><b>Adriano Fabrizio Saavedra Guerra</b><small>Producto y pitch: guion, video de 3 min y README</small><span class="pill pill-amber">Belotag pendiente</span></div>
+    </div>
+  </div>
+</section>
+
+<section style="padding-top:0">
+  <div class="wrap">
+    <p class="eyebrow">Fechas · hora Colombia manda, México va 1 hora atrás</p>
+    <h2>El calendario del reto</h2>
+    <div class="dates">
+      <div class="card date"><b>📦 Cierre de envíos</b><span>Domingo 29 nov · 12:00 Colombia<br><b>11:00 México</b></span></div>
+      <div class="card date"><b>🎤 Demo Day (top 10)</b><span>Lunes 30 nov y martes 1 dic</span></div>
+      <div class="card date"><b>🏆 Ganadores</b><span>Miércoles 2 dic</span></div>
+    </div>
+    <div class="honest" id="honesto">
+      <h3>⚠️ Nota honesta: qué es real y qué es simulado</h3>
+      <p>Buscamos una API o un MCP público de Belo y <b>no existe ninguno</b>. Por eso la demo corre sobre un <b>MCP simulado de Belo</b> (FastMCP, datos precargados), con la misma forma que tendría el real: leer saldo y movimientos, mover dinero solo con aprobación y topes. En el pitch se dice tal cual: el jurado castiga inventar una integración, no simularla bien. Los saldos, el pago de $500 USDC, la suscripción duplicada y el rendimiento de ~$4/año son <b>datos de demostración</b>. Las cifras de impuestos de Taxie son <b>estimaciones</b>, no asesoría fiscal.</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div><b style="color:#fff">🐾 Belopets</b> · Equipo Sirio Code · Reto Banca agéntica (Belo) · 30X Makers 2026</div>
+    <div>
+      <a href="https://github.com/Islas-Kryga/belopets" target="_blank" rel="noopener">Repo público</a> ·
+      <a href="https://hackradar.30x.com" target="_blank" rel="noopener">HackRadar</a> ·
+      <a href="https://www.belo.app" target="_blank" rel="noopener">Belo</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+const S = { pago:false, libre:0, tax:0, yield:0, taxie:null, piggie:null, spike:null, paused:false, pets:{Piggie:true,Spike:true,Taxie:true} };
+const $ = id => document.getElementById(id);
+
+function now(){ const d=new Date(); return d.toTimeString().slice(0,8); }
+function log(actor,msg){
+  const li=document.createElement('li');
+  li.innerHTML='<time>'+now()+'</time><b>'+actor+':</b> '+msg;
+  const ul=$('log'); ul.prepend(li);
+}
+function fmt(n){ return '$'+n.toLocaleString('en-US'); }
+function render(){
+  $('bal-libre').textContent=fmt(S.libre);
+  $('bal-tax').textContent=fmt(S.tax);
+  $('bal-yield').textContent=fmt(S.yield);
+  $('bal-libre').classList.toggle('up', S.libre>0);
+  $('bal-tax').classList.toggle('up', S.tax>0);
+  $('bal-yield').classList.toggle('up', S.yield>0);
+}
+function enableCard(id,on){
+  const card=$(id);
+  card.classList.toggle('locked',!on);
+  card.querySelectorAll('.actions .btn').forEach(b=>{ b.disabled = !on || S.paused; });
+}
+function simulatePay(){
+  if(S.pago) return;
+  S.pago=true; S.libre=500;
+  $('btn-pay').disabled=true; $('btn-pause').disabled=false;
+  log('Belo Bot','Llegó tu pago de $500 USDC de Upwork. Esto propongo: Taxie, Piggie y Spike tienen una tarjeta cada uno.');
+  enableCard('prop-taxie', S.pets.Taxie);
+  enableCard('prop-piggie', S.pets.Piggie);
+  enableCard('prop-spike', S.pets.Spike);
+  render();
+}
+function decide(which,ok){
+  if(S.paused) return;
+  const done=$('done-'+which);
+  if(which==='taxie'){
+    if(ok){ S.tax=75; S.libre=425; done.textContent='✓ Aprobado — $75 separados para impuestos. Saldo libre: $425.'; done.className='done ok'; log('Taxie','Separé $75 (15%) para impuestos. Cajita de impuestos: $75.'); }
+    else { done.textContent='✕ Rechazado — Taxie no separó nada. El pago queda libre.'; done.className='done no'; log('Tú','Rechazaste la propuesta de Taxie. Nada se movió.'); }
+    S.taxie=ok; enableCard('prop-taxie',false);
+  }
+  if(which==='piggie'){
+    if(ok){ S.yield=100; S.libre-=100; done.textContent='✓ Aprobado — $100 movidos a rendimiento. Saldo libre: '+fmt(S.libre)+'. Rendimiento estimado: ~$4/año.'; done.className='done ok'; log('Piggie','Moví $100 a rendimiento. Generarían aprox. $4 al año.'); }
+    else { done.textContent='✕ Rechazado — los $100 se quedan quietos.'; done.className='done no'; log('Tú','Rechazaste la propuesta de Piggie. Nada se movió.'); }
+    S.piggie=ok; enableCard('prop-piggie',false);
+  }
+  if(which==='spike'){
+    if(ok){ done.textContent='✓ Aprobado — duplicado congelado. Protegidos $9.99 este mes.'; done.className='done ok'; log('Spike','Congelé el cobro duplicado de música ($9.99). El original sigue activo.'); }
+    else { done.textContent='✕ Rechazado — el duplicado sigue cobrándose.'; done.className='done no'; log('Tú','Rechazaste la propuesta de Spike. El duplicado sigue activo.'); }
+    S.spike=ok; enableCard('prop-spike',false);
+  }
+  render();
+  if(S.taxie!==null && S.piggie!==null && S.spike!==null){
+    log('Belo Bot','Arco completo. Todo quedó en el historial explicado. Prueba el botón Pausar todos.');
+  }
+}
+function pauseAll(){
+  S.paused=true;
+  $('pause-banner').classList.add('show');
+  $('btn-pause').disabled=true;
+  document.querySelectorAll('#proposals .actions .btn').forEach(b=>{ b.disabled=true; });
+  log('Belo Bot','⏸ Pausar todos activado. Ningún pet puede proponer nada.');
+}
+function resumeAll(){
+  S.paused=false;
+  $('pause-banner').classList.remove('show');
+  $('btn-pause').disabled=false;
+  ['prop-taxie','prop-piggie','prop-spike'].forEach((id,i)=>{
+    const key=['taxie','piggie','spike'][i];
+    if(S[key]===null && S.pago) enableCard(id,true);
+  });
+  log('Belo Bot','▶ Pets reanudados. Pueden volver a proponer.');
+}
+function resetDemo(){
+  S.pago=false; S.libre=0; S.tax=0; S.yield=0; S.taxie=null; S.piggie=null; S.spike=null; S.paused=false;
+  $('btn-pay').disabled=false; $('btn-pause').disabled=true;
+  $('pause-banner').classList.remove('show');
+  ['taxie','piggie','spike'].forEach(k=>{ $('done-'+k).textContent=''; $('done-'+k).className='done'; });
+  enableCard('prop-taxie',false); enableCard('prop-piggie',false); enableCard('prop-spike',false);
+  $('log').innerHTML='<li><time>'+now()+'</time>Demo lista. Simula la llegada del pago para empezar.</li>';
+  render();
+}
+function togglePet(input,name){
+  S.pets[name]=input.checked;
+  log('Tú', name+(input.checked?' activado.':' desactivado. Sus propuestas quedan en pausa.'));
+  if(S.pago){
+    const map={Taxie:'prop-taxie',Piggie:'prop-piggie',Spike:'prop-spike'};
+    const key=name.toLowerCase();
+    if(S[key]===null) enableCard(map[name], input.checked && !S.paused);
+  }
+}
+render();
+</script>
+</body>
+</html>
