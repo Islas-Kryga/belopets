@@ -213,6 +213,7 @@ footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between;
       <a href="#demo">Demo 60 s</a>
       <a href="#pets">Pets</a>
       <a href="#stack">Stack</a>
+      <a href="#estado">Estado</a>
       <a href="#diseno">Diseño</a>
       <a href="#equipo">Equipo</a>
     </nav>
@@ -234,7 +235,7 @@ footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between;
       <div class="lock"><span class="num-chip">02</span><b>Aprobación humana</b><p>Todo movimiento de dinero espera tu <b>Aprobar</b>. Sin tu sí, no hay movimiento. También lo de bajo riesgo se ve antes de ejecutarse.</p></div>
       <div class="lock"><span class="num-chip">03</span><b>Explicación simple</b><p>Qué hizo, por qué (qué regla se activó), saldo antes y después. En una frase, sin tecnicismos.</p></div>
     </div>
-    <p class="sim-note"><b>Demo con datos sintéticos.</b> No existe una API ni un MCP público de Belo: la demo corre sobre un MCP simulado de Belo, etiquetado como tal. La cifra de rendimiento es real: MEXt paga 4,50% en la app de Belo, así que los $100 que Piggie mueve generan $4.50 al año. <a href="#honesto" style="color:#86efac">Leer la nota honesta ↓</a></p>
+    <p class="sim-note"><b>Demo con datos sintéticos.</b> El MCP real de Belo sí existe para los equipos del reto (documentación en Notion vía HackRadar); el acceso está pendiente de aprobación, así que la demo corre sobre un MCP simulado, etiquetado como tal, hasta que lo aprueben. La cifra de rendimiento es real: MEXt paga 4,50% en la app de Belo, así que los $100 que Piggie mueve generan $4.50 al año. <a href="#honesto" style="color:#86efac">Leer la nota honesta ↓</a></p>
   </div>
 </section>
 
@@ -426,8 +427,8 @@ aprobacion = <span class="k">interrupt</span>(propuesta)  <span class="c"># paus
     ejecutar_movimiento(propuesta)</pre>
       </div>
       <div class="card stack">
-        <h3>Un MCP simulado de Belo (FastMCP) + tool calling</h3>
-        <p>Un solo servidor MCP simulado expone las herramientas; cada pet tiene las suyas y solo las suyas. <b>No un MCP por pet</b> — eso sería sobreingeniería para el fin de semana. La comunidad podrá crear pets eligiendo tools de un catálogo que definimos nosotros (roadmap).</p>
+        <h3>MCP de Belo: real en camino, simulado por ahora</h3>
+        <p>El MCP real de Belo <b>sí existe</b> para los equipos del reto: su documentación está en Notion (“Belo para agentes: cómo conectar el MCP”), enlazada desde la página de recursos del reto en HackRadar, y Julio ya pidió acceso el 27 nov — <b>pendiente de aprobación</b>. Mientras tanto, un solo servidor MCP simulado expone las herramientas; cada pet tiene las suyas y solo las suyas. <b>No un MCP por pet</b> — eso sería sobreingeniería para el fin de semana. Cuando aprueben el acceso, se cambia al MCP real. La comunidad podrá crear pets eligiendo tools de un catálogo que definimos nosotros (roadmap).</p>
         <pre><span class="c"># FastMCP — tools por pet</span>
 <span class="k">@mcp.tool()</span>
 <span class="k">def</span> mover_a_rendimiento(monto_usd: float) -&gt; str:
@@ -440,8 +441,8 @@ aprobacion = <span class="k">interrupt</span>(propuesta)  <span class="c"># paus
         <p style="margin-top:8px">Backend: Python + FastAPI (Belo Bot, motor de reglas, Auditor y API de propuestas). Datos: SQLite + MCP simulado, precargados para la demo.</p>
       </div>
       <div class="card stack">
-        <h3>Frontend React web + v0 (polling)</h3>
-        <p>Panel en <b>React web</b>: las vistas se generan con <b>v0</b> y luego se programan. La aprobación llega al frontend por <b>polling a <code>GET /proposals</code> cada 2–3 s</b>: cuando hay propuesta, salta la tarjeta. La demo corre en el navegador; la vista móvil es la misma página responsive dentro de un marco de teléfono — <b>sin React Native para la demo</b>. Capacitor queda <b>diferido</b> (alcance extra, no para la demo web).</p>
+        <h3>Frontend CERRADO: web app responsiva (React + v0)</h3>
+        <p>Panel en <b>React web</b>: las vistas se generan con <b>v0</b> y luego se programan. <b>Decidido el 27 nov: web app responsiva, sin app nativa</b> — sin Capacitor (diferido), sin React Native ni Kotlin. Luis ya monta las vistas en v0 (5 capturas: dashboard oscuro, $500.00 USDC, panel Configuración, gráfica tipo dona) y sigue mejorando el prototipo. La aprobación llega al frontend por <b>polling a <code>GET /proposals</code> cada 2–3 s</b>: cuando hay propuesta, salta la tarjeta. La demo corre en el navegador; la vista móvil es la misma página responsive dentro de un marco de teléfono.</p>
         <pre><span class="c"># polling — la tarjeta aparece cuando hay propuesta</span>
 setInterval(<span class="k">async</span> () =&gt; {
   <span class="k">const</span> props = <span class="k">await</span> fetch(<span class="c">"/proposals"</span>).then(r =&gt; r.json());
@@ -457,6 +458,50 @@ setInterval(<span class="k">async</span> () =&gt; {
         <h3>Chat con Belo Bot</h3>
         <p>El agente general también vive en el panel: le escribes en lenguaje normal y él reparte la tarea al pet correcto. Ejemplo: “quiero enviar dinero a Juan” → Belo Bot responde “claro, tu mascota Paloma se encarga de eso” y Paloma te pide aprobar: “Paloma quiere enviar 100 pesos a Juan”.</p>
         <p style="margin-top:8px">Endpoints mínimos: <code>GET /pets</code>, <code>POST /proposals/{id}/approve</code>, <code>POST /proposals/{id}/reject</code>, <code>POST /proposals/{id}/undo</code>, <code>POST /pause-all</code>, <code>GET /movements</code>, <code>POST /simulate/income</code>.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="estado" style="padding-top:0">
+  <div class="wrap">
+    <p class="eyebrow">Estado del reto · 27 nov 2026</p>
+    <h2>Qué está pasando ahora</h2>
+    <p class="sub">Novedades del grupo del equipo y de HackRadar, verificadas hoy.</p>
+    <div class="stack-grid">
+      <div class="card stack">
+        <h3>El MCP real de Belo: acceso pendiente</h3>
+        <p>La documentación está en Notion: <b>“Belo para agentes: cómo conectar el MCP (Hackathon 27/11)”</b>, enlazada desde la página de recursos del reto en HackRadar. Julio pidió acceso el 27 nov a las 17:06 y espera la aprobación del workspace de Belo. Mientras tanto, la demo corre sobre el MCP simulado, etiquetado como tal.</p>
+        <p style="margin-top:10px"><b>Belotags — “Con esta lista Belo da acceso a su MCP”:</b></p>
+        <ul class="tools">
+          <li>Julio César Islas Espino — <b>$islaskryga ✓ listo</b></li>
+          <li>Luis Eduardo Ascanio Jimenez — <b>✓ listo</b></li>
+          <li>Adriano Fabrizio Saavedra Guerra — pendiente</li>
+          <li>Carlos Mario Ruiz Pinacho — pendiente</li>
+          <li>Josias Santiago Segura Villamarin — pendiente</li>
+        </ul>
+        <p style="margin-top:10px">Cada uno crea su cuenta en Belo y registra su belotag en HackRadar (Equipos). Reglas: se puede usar el MCP/API de Belo o datos simulados que imiten sus productos; datos reales cuando sea posible; <b>nunca dinero real en vivo</b>.</p>
+      </div>
+      <div class="card stack">
+        <h3>Premios del reto de banca</h3>
+        <p><b>$500</b> y <b>un cupo para cada miembro del equipo a un programa de 30X</b>. Lo dijo Josias en el grupo; Julio lo confirmó.</p>
+        <h3 style="margin-top:16px">Entregables — por confirmar</h3>
+        <p>Según la página de recursos del reto (por confirmar con las notas del kickoff): video demo máx. 5 min, repo, README, presentación y demo en vivo. Vencen <b>sáb 28 nov 23:59</b>; evaluación <b>dom 29 nov 8:30</b>. La fecha general del evento sigue siendo dom 29 nov 11:00 MX: no se borra ninguna hasta confirmar.</p>
+      </div>
+      <div class="card stack">
+        <h3>Frontend cerrado: web app responsiva</h3>
+        <p>React web, vistas en v0. Luis ya monta las vistas (5 capturas el 27 nov: dashboard oscuro, $500.00 USDC, panel Configuración, gráfica tipo dona) y sigue mejorando el prototipo. Sin app nativa, sin Capacitor, sin React Native ni Kotlin: la vista móvil es la misma página responsiva.</p>
+      </div>
+      <div class="card stack">
+        <h3>Pendientes abiertos</h3>
+        <ul class="tools">
+          <li><b>División de tareas sigue abierta</b> (preguntó el número de Ana, sin resolver).</li>
+          <li><b>¿Luis sube las vistas al repo?</b> Julio preguntó “¿Lo estás subiendo al repo del git?” — sin respuesta todavía.</li>
+          <li><b>Acceso al MCP en Notion:</b> pendiente de aprobación del workspace de Belo.</li>
+          <li><b>Belotags faltantes:</b> Adriano, Carlos y Josias.</li>
+          <li><b>Confirmar fechas y entregables</b> con las notas del kickoff.</li>
+          <li><b>Ana Villamarin</b> se unió al grupo de WhatsApp, pero no es del equipo en HackRadar; sus mensajes van firmados “Josias” y el rol declarado (full stack con IA) coincide con el de Josias. Su identidad sigue sin estar clara.</li>
+        </ul>
       </div>
     </div>
   </div>
@@ -517,9 +562,9 @@ setInterval(<span class="k">async</span> () =&gt; {
     <h2>Quién hace qué</h2>
     <div class="team">
       <div class="card member"><div class="avatar">JI</div><b>Julio César Islas Espino</b><small>Backend: FastAPI, Belo Bot, motor de reglas, datos simulados</small><span class="pill pill-green">Belotag $islaskryga ✓ listo</span></div>
-      <div class="card member"><div class="avatar">LA</div><b>Luis Eduardo Ascanio Jimenez</b><small>Fullstack y vista móvil: aprobar desde el teléfono, cajitas</small><span class="pill pill-green">Belotag ✓ listo</span></div>
+      <div class="card member"><div class="avatar">LA</div><b>Luis Eduardo Ascanio Jimenez</b><small>Fullstack: web app responsiva, vistas en v0, cajitas</small><span class="pill pill-green">Belotag ✓ listo</span></div>
       <div class="card member"><div class="avatar">CR</div><b>Carlos Mario Ruiz Pinacho</b><small>Frontend: panel React, cards y tarjeta de aprobación</small><span class="pill pill-amber">Belotag pendiente</span></div>
-      <div class="card member"><div class="avatar">JS</div><b>Josias Santiago Segura Villamarin</b><small>Agentes e interfaz: pets, Auditor y apoyo de frontend</small><span class="pill pill-amber">Belotag por confirmar</span></div>
+      <div class="card member"><div class="avatar">JS</div><b>Josias Santiago Segura Villamarin</b><small>Agentes e interfaz: pets, Auditor y apoyo de frontend</small><span class="pill pill-amber">Belotag pendiente</span></div>
       <div class="card member"><div class="avatar">AS</div><b>Adriano Fabrizio Saavedra Guerra</b><small>Producto y pitch: guion, video de 3 min y README</small><span class="pill pill-amber">Belotag pendiente</span></div>
     </div>
   </div>
@@ -534,9 +579,10 @@ setInterval(<span class="k">async</span> () =&gt; {
       <div class="card date"><b>Demo Day (top 10)</b><span>Lunes 30 nov y martes 1 dic</span></div>
       <div class="card date"><b>Ganadores</b><span>Miércoles 2 dic</span></div>
     </div>
+    <p class="demo-note" style="margin-top:14px"><b>Según la página de recursos del reto (por confirmar con las notas del kickoff):</b> los entregables (video demo máx. 5 min, repo, README, presentación y demo en vivo) vencen <b>sáb 28 nov 23:59</b> y la evaluación es <b>dom 29 nov 8:30</b>. La fecha general del evento sigue siendo dom 29 nov 11:00 MX: no se borra ninguna hasta confirmar.</p>
     <div class="honest" id="honesto">
       <h3>Nota honesta: qué es real y qué es simulado</h3>
-      <p>Buscamos una API o un MCP público de Belo y <b>no existe ninguno</b>. Por eso la demo corre sobre un <b>MCP simulado de Belo</b> (FastMCP, datos precargados), con la misma forma que tendría el real: leer saldo y movimientos, mover dinero solo con aprobación y topes. En el pitch se dice tal cual: el jurado castiga inventar una integración, no simularla bien. Los saldos, el pago de $500 USDC y la suscripción duplicada son <b>datos de demostración (sintéticos)</b>. La única cifra real es el rendimiento: <b>MEXt paga 4,50%</b> en la app de Belo, así que $100 generan $4.50 al año. Las cifras de impuestos de Taxie son <b>estimaciones</b>, no asesoría fiscal.</p>
+      <p>El MCP real de Belo <b>sí existe</b> para los equipos del reto: su documentación está en Notion (vía HackRadar) y Julio ya pidió acceso el 27 nov; está <b>pendiente de aprobación</b>. Mientras tanto, la demo corre sobre un <b>MCP simulado de Belo</b> (FastMCP, datos precargados), con la misma forma que tendría el real: leer saldo y movimientos, mover dinero solo con aprobación y topes. Cuando aprueben el acceso, se cambia al MCP real. En el pitch se dice tal cual: el jurado castiga inventar una integración, no simularla bien. Los saldos, el pago de $500 USDC y la suscripción duplicada son <b>datos de demostración (sintéticos)</b>. La única cifra real es el rendimiento: <b>MEXt paga 4,50%</b> en la app de Belo, así que $100 generan $4.50 al año. Las cifras de impuestos de Taxie son <b>estimaciones</b>, no asesoría fiscal.</p>
     </div>
   </div>
 </section>
