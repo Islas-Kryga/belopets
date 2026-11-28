@@ -178,4 +178,63 @@ describe("servicios (PERSISTENCE=memory, usuaria valeria)", async () => {
     it("el Auditor no se puede apagar", async () => {
         assert.equal(await errorCode(() => togglePetService(user, "auditor")), "PET_LOCKED");
     });
+
+    // P1: reglas, pets, wallet y Belopets propios.
+    const { updateRulesService } = await import("./services/updateRules.service.js");
+    const { updatePetService } = await import("./services/updatePet.service.js");
+    const { walletDepositService } = await import("./services/walletDeposit.service.js");
+    const { walletSendService } = await import("./services/walletSend.service.js");
+    const { createCustomPetService } = await import("./services/createCustomPet.service.js");
+    const { updateCustomPetService } = await import("./services/updateCustomPet.service.js");
+    const { deleteCustomPetService } = await import("./services/deleteCustomPet.service.js");
+    const { listCustomPetsService } = await import("./services/listCustomPets.service.js");
+    const { newCustomPetSchema } = await import("./dto/belopets.request.dto.js");
+
+    it("cambiar la regla de Taxie aplica al próximo pago (20% de $500 = $100)", async () => {
+        await updateRulesService(user, { petType: "taxie", rules: { percent: 20 } });
+        await simulateIncomeService(user);
+        assert.equal(byPet(await listProposalsService(user), "taxie")?.amount, 100);
+        await updateRulesService(user, { petType: "taxie", rules: { percent: 15 } });
+    });
+
+    it("el modo de Piggie es el mismo en su pet y en su regla; el Auditor no se edita", async () => {
+        await updatePetService(user, "piggie", { mode: "intenso" });
+        const { getBelopetsState } = await import("./state/belopetsStore.js");
+        assert.equal(getBelopetsState(user).rules.piggie.mode, "intenso");
+        await updatePetService(user, "piggie", { mode: "equilibrado" });
+        assert.equal(await errorCode(() => updatePetService(user, "auditor", { maxPerMove: 999 })), "PET_LOCKED");
+    });
+
+    it("wallet: ingresar suma; enviar más de lo libre falla sin mover nada", async () => {
+        const before = await boxes();
+        await walletDepositService(user, 50);
+        assert.equal((await boxes()).disponible, cents(before.disponible + 50));
+        const after = await boxes();
+        assert.equal(await errorCode(() => walletSendService(user, "$mama", after.disponible + 1)), "INSUFFICIENT_BALANCE");
+        assert.deepEqual(await boxes(), after);
+    });
+
+    it("Belopet propio: solo herramientas del catálogo e iconos data:image", () => {
+        const ok = { name: "Lupe", job: "", icon: "data:image/svg+xml,x", tools: ["leer_saldo"], maxPerMove: 0, mode: "cauteloso" };
+        assert.equal(newCustomPetSchema.safeParse(ok).success, true);
+        assert.equal(newCustomPetSchema.safeParse({ ...ok, tools: ["borrar_cuenta"] }).success, false);
+        assert.equal(newCustomPetSchema.safeParse({ ...ok, tools: [] }).success, false);
+        assert.equal(newCustomPetSchema.safeParse({ ...ok, icon: "https://rastreo.example/x.png" }).success, false);
+    });
+
+    it("Belopet propio: crear, apagar y borrar", async () => {
+        const pet = await createCustomPetService(user, {
+            name: "Lupe",
+            job: "",
+            icon: "data:image/svg+xml,x",
+            tools: ["leer_saldo", "leer_saldo"],
+            maxPerMove: 0,
+            mode: "cauteloso",
+        });
+        assert.deepEqual([pet.job, pet.tools, pet.enabled], ["Mi Belopet", ["leer_saldo"], true]);
+        assert.equal((await updateCustomPetService(user, pet.id, { toggle: true })).enabled, false);
+        await deleteCustomPetService(user, pet.id);
+        assert.deepEqual(await listCustomPetsService(user), []);
+        assert.equal(await errorCode(() => updateCustomPetService(user, pet.id, { toggle: true })), "CUSTOM_PET_NOT_FOUND");
+    });
 });

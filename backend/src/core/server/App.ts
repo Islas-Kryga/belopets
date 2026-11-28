@@ -21,7 +21,7 @@ export class App {
     this.instance.disable("x-powered-by");
     // CORS primero: el preflight debe responderse antes de tocar el body.
     this.instance.use(cors);
-    this.instance.use(express.json({ limit: "100kb" }));
+    this.instance.use(express.json({ limit: "2mb" }));
     this.instance.use(express.urlencoded({ extended: true, limit: "100kb" }));
   }
 

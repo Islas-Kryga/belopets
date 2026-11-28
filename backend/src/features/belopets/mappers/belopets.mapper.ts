@@ -2,12 +2,13 @@ import type { Account } from "../../accounts/index.js";
 import type { Transaction } from "../../transactions/index.js";
 import type {
     BoxResponseDTO,
+    CustomPetResponseDTO,
     MovementResponseDTO,
     PetResponseDTO,
     ProposalResponseDTO,
 } from "../dto/index.js";
 import { PET_CATALOG } from "../engine/catalog.js";
-import type { BoxId, PetConfig, PetType, Proposal } from "../types/index.js";
+import type { BoxId, CustomPet, PetConfig, PetType, Proposal } from "../types/index.js";
 
 const ACTORS: readonly string[] = ["piggie", "spike", "taxie", "auditor", "belo"];
 
@@ -32,6 +33,10 @@ export class BelopetsMapper {
             enabled: config.enabled,
             locked: info.locked,
         };
+    }
+
+    public static toCustomPetDTO(pet: CustomPet): CustomPetResponseDTO {
+        return { ...pet, createdAt: pet.createdAt.toISOString() };
     }
 
     public static toProposalDTO(proposal: Proposal): ProposalResponseDTO {

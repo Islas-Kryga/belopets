@@ -36,6 +36,8 @@ const initialState = (): BelopetsState => ({
     ],
     proposals: [],
     paused: false,
+    customPets: [],
+    displayName: null,
 });
 
 const states = new Map<string, BelopetsState>();

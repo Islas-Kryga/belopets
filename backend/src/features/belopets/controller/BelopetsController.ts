@@ -2,20 +2,48 @@ import type { Request, Response } from "express";
 import { ApiResponse } from "../../../core/http/ApiResponse.js";
 import { getAuthenticatedUserId } from "../../users/middlewares/requireUser.js";
 import {
+    customPetIdParamsSchema,
+    newCustomPetSchema,
     pauseAllSchema,
     petTypeParamsSchema,
     proposalIdParamsSchema,
+    ruleUpdateSchema,
+    updateCustomPetSchema,
+    updatePetSchema,
+    updateSettingsSchema,
+    walletAmountSchema,
+    walletSendSchema,
 } from "../dto/belopets.request.dto.js";
 import type {
     BoxResponseDTO,
+    CustomPetResponseDTO,
+    DeleteCustomPetResponseDTO,
     MovementResponseDTO,
     PetResponseDTO,
+    PetToolResponseDTO,
     ProposalResponseDTO,
+    RuleSetResponseDTO,
+    SettingsResponseDTO,
     SimulateIncomeResponseDTO,
     StatusResponseDTO,
+    SubscriptionResponseDTO,
 } from "../dto/index.js";
+import { PET_TOOLS } from "../engine/catalog.js";
 import { BelopetsMapper } from "../mappers/belopets.mapper.js";
 import { approveProposalService } from "../services/approveProposal.service.js";
+import { createCustomPetService } from "../services/createCustomPet.service.js";
+import { deleteCustomPetService } from "../services/deleteCustomPet.service.js";
+import { getRulesService } from "../services/getRules.service.js";
+import { getSettingsService } from "../services/getSettings.service.js";
+import { listCustomPetsService } from "../services/listCustomPets.service.js";
+import { listSubscriptionsService } from "../services/listSubscriptions.service.js";
+import { updateCustomPetService } from "../services/updateCustomPet.service.js";
+import { updatePetService } from "../services/updatePet.service.js";
+import { updateRulesService } from "../services/updateRules.service.js";
+import { updateSettingsService } from "../services/updateSettings.service.js";
+import { walletConvertService } from "../services/walletConvert.service.js";
+import { walletDepositService } from "../services/walletDeposit.service.js";
+import { walletSendService } from "../services/walletSend.service.js";
 import { getStatusService } from "../services/getStatus.service.js";
 import { listMovementsService } from "../services/listMovements.service.js";
 import { listPetsService } from "../services/listPets.service.js";
@@ -87,5 +115,91 @@ export class BelopetsController {
     public simulateIncome = async (req: Request, res: Response): Promise<void> => {
         await simulateIncomeService(getAuthenticatedUserId(req));
         ApiResponse.ok<SimulateIncomeResponseDTO>(res, { ok: true }, "Pago simulado recibido");
+    };
+
+    public updatePet = async (req: Request, res: Response): Promise<void> => {
+        const { tipo } = petTypeParamsSchema.parse(req.params);
+        const changes = updatePetSchema.parse(req.body);
+        const pet = await updatePetService(getAuthenticatedUserId(req), tipo, changes);
+        ApiResponse.ok<PetResponseDTO>(res, BelopetsMapper.toPetDTO(pet), "Pet actualizado");
+    };
+
+    public listTools = async (_req: Request, res: Response): Promise<void> => {
+        ApiResponse.ok<PetToolResponseDTO[]>(res, [...PET_TOOLS], "Herramientas obtenidas");
+    };
+
+    public listCustomPets = async (req: Request, res: Response): Promise<void> => {
+        const pets = await listCustomPetsService(getAuthenticatedUserId(req));
+        ApiResponse.ok<CustomPetResponseDTO[]>(res, pets.map(BelopetsMapper.toCustomPetDTO), "Belopets obtenidos");
+    };
+
+    public createCustomPet = async (req: Request, res: Response): Promise<void> => {
+        const data = newCustomPetSchema.parse(req.body);
+        const pet = await createCustomPetService(getAuthenticatedUserId(req), data);
+        ApiResponse.created<CustomPetResponseDTO>(res, BelopetsMapper.toCustomPetDTO(pet), "Belopet creado");
+    };
+
+    public updateCustomPet = async (req: Request, res: Response): Promise<void> => {
+        const { id } = customPetIdParamsSchema.parse(req.params);
+        const changes = updateCustomPetSchema.parse(req.body);
+        const pet = await updateCustomPetService(getAuthenticatedUserId(req), id, changes);
+        ApiResponse.ok<CustomPetResponseDTO>(res, BelopetsMapper.toCustomPetDTO(pet), "Belopet actualizado");
+    };
+
+    public toggleCustomPet = async (req: Request, res: Response): Promise<void> => {
+        const { id } = customPetIdParamsSchema.parse(req.params);
+        const pet = await updateCustomPetService(getAuthenticatedUserId(req), id, { toggle: true });
+        ApiResponse.ok<CustomPetResponseDTO>(res, BelopetsMapper.toCustomPetDTO(pet), pet.enabled ? "Belopet encendido" : "Belopet apagado");
+    };
+
+    public deleteCustomPet = async (req: Request, res: Response): Promise<void> => {
+        const { id } = customPetIdParamsSchema.parse(req.params);
+        await deleteCustomPetService(getAuthenticatedUserId(req), id);
+        ApiResponse.ok<DeleteCustomPetResponseDTO>(res, { ok: true }, "Belopet eliminado");
+    };
+
+    public getRules = async (req: Request, res: Response): Promise<void> => {
+        const rules = await getRulesService(getAuthenticatedUserId(req));
+        ApiResponse.ok<RuleSetResponseDTO>(res, rules, "Reglas obtenidas");
+    };
+
+    public updateRules = async (req: Request, res: Response): Promise<void> => {
+        const update = ruleUpdateSchema.parse(req.body);
+        const rules = await updateRulesService(getAuthenticatedUserId(req), update);
+        ApiResponse.ok<RuleSetResponseDTO>(res, rules, "Regla guardada. Aplica desde el próximo pago.");
+    };
+
+    public listSubscriptions = async (req: Request, res: Response): Promise<void> => {
+        const subscriptions = await listSubscriptionsService(getAuthenticatedUserId(req));
+        ApiResponse.ok<SubscriptionResponseDTO[]>(res, [...subscriptions], "Suscripciones obtenidas");
+    };
+
+    public getSettings = async (req: Request, res: Response): Promise<void> => {
+        const settings = await getSettingsService(getAuthenticatedUserId(req));
+        ApiResponse.ok<SettingsResponseDTO>(res, settings, "Configuración obtenida");
+    };
+
+    public updateSettings = async (req: Request, res: Response): Promise<void> => {
+        const { name } = updateSettingsSchema.parse(req.body);
+        const settings = await updateSettingsService(getAuthenticatedUserId(req), name);
+        ApiResponse.ok<SettingsResponseDTO>(res, settings, "Configuración guardada");
+    };
+
+    public walletDeposit = async (req: Request, res: Response): Promise<void> => {
+        const { amount } = walletAmountSchema.parse(req.body);
+        const tx = await walletDepositService(getAuthenticatedUserId(req), amount);
+        ApiResponse.ok<MovementResponseDTO>(res, BelopetsMapper.toMovementDTO(tx), "Ingreso registrado (simulado)");
+    };
+
+    public walletSend = async (req: Request, res: Response): Promise<void> => {
+        const { to, amount } = walletSendSchema.parse(req.body);
+        const tx = await walletSendService(getAuthenticatedUserId(req), to, amount);
+        ApiResponse.ok<MovementResponseDTO>(res, BelopetsMapper.toMovementDTO(tx), "Envío registrado (simulado)");
+    };
+
+    public walletConvert = async (req: Request, res: Response): Promise<void> => {
+        const { amount } = walletAmountSchema.parse(req.body);
+        const tx = await walletConvertService(getAuthenticatedUserId(req), amount);
+        ApiResponse.ok<MovementResponseDTO>(res, BelopetsMapper.toMovementDTO(tx), "Conversión registrada (simulada)");
     };
 }

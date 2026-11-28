@@ -1,6 +1,12 @@
 export type { BoxResponseDTO } from "./BoxResponseDTO.js";
+export type { CustomPetResponseDTO } from "./CustomPetResponseDTO.js";
+export type { DeleteCustomPetResponseDTO } from "./DeleteCustomPetResponseDTO.js";
 export type { MovementResponseDTO } from "./MovementResponseDTO.js";
 export type { PetResponseDTO } from "./PetResponseDTO.js";
+export type { PetToolResponseDTO } from "./PetToolResponseDTO.js";
 export type { ProposalResponseDTO } from "./ProposalResponseDTO.js";
+export type { RuleSetResponseDTO } from "./RuleSetResponseDTO.js";
+export type { SettingsResponseDTO } from "./SettingsResponseDTO.js";
 export type { SimulateIncomeResponseDTO } from "./SimulateIncomeResponseDTO.js";
 export type { StatusResponseDTO } from "./StatusResponseDTO.js";
+export type { SubscriptionResponseDTO } from "./SubscriptionResponseDTO.js";

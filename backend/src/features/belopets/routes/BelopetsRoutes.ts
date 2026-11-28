@@ -17,6 +17,17 @@ export class BelopetsRoutes extends BaseRoutes<BelopetsController> {
 
         this.router.get("/pets", requireUser, c.listPets);
         this.router.post("/pets/:tipo/toggle", requireUser, c.togglePet);
+        this.router.patch("/pets/:tipo", requireUser, c.updatePet);
+
+        this.router.get("/tools", requireUser, c.listTools);
+        this.router.get("/custom-pets", requireUser, c.listCustomPets);
+        this.router.post("/custom-pets", requireUser, c.createCustomPet);
+        this.router.patch("/custom-pets/:id", requireUser, c.updateCustomPet);
+        this.router.post("/custom-pets/:id/toggle", requireUser, c.toggleCustomPet);
+        this.router.delete("/custom-pets/:id", requireUser, c.deleteCustomPet);
+
+        this.router.get("/rules", requireUser, c.getRules);
+        this.router.post("/rules", requireUser, c.updateRules);
 
         this.router.get("/proposals", requireUser, c.listProposals);
         this.router.post("/proposals/:id/approve", requireUser, c.approveProposal);
@@ -28,6 +39,15 @@ export class BelopetsRoutes extends BaseRoutes<BelopetsController> {
 
         this.router.get("/movements", requireUser, c.listMovements);
         this.router.get("/boxes", requireUser, c.listBoxes);
+        this.router.get("/subscriptions", requireUser, c.listSubscriptions);
+
+        this.router.get("/settings", requireUser, c.getSettings);
+        this.router.patch("/settings", requireUser, c.updateSettings);
+
+        this.router.post("/wallet/deposit", requireUser, c.walletDeposit);
+        this.router.post("/wallet/send", requireUser, c.walletSend);
+        this.router.post("/wallet/convert", requireUser, c.walletConvert);
+
         this.router.post("/simulate/income", requireUser, c.simulateIncome);
     }
 }

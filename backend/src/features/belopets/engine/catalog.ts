@@ -1,5 +1,5 @@
 import type { AccountKind } from "../../../core/db/index.js";
-import type { BoxId, PetType, WorkerPetType } from "../types/index.js";
+import type { BoxId, PetTool, PetType, WorkerPetType } from "../types/index.js";
 
 /** Rendimiento anual simulado (MEXt). Dato simulado, no una tasa real. */
 export const YIELD_RATE = 0.045;
@@ -72,3 +72,33 @@ export const PET_CATALOG: Record<PetType, PetInfo> = {
         locked: true,
     },
 };
+
+/** Ids del catálogo de herramientas (tupla para validar con Zod). */
+export const TOOL_IDS = [
+    "leer_saldo",
+    "leer_movimientos",
+    "detectar_suscripciones",
+    "enviar_aviso",
+    "mover_alcancia",
+    "mover_rendimiento",
+    "convertir_moneda",
+    "pagar_servicio",
+] as const;
+
+/**
+ * Catálogo que combinan los Belopets propios (igual que `frontend/core/tools.ts`).
+ * Los usuarios solo eligen de aquí; nunca crean herramientas.
+ */
+export const PET_TOOLS: readonly PetTool[] = [
+    { id: "leer_saldo", name: "Leer saldo", description: "Ve cuánto tienes libre y reservado.", movesMoney: false },
+    { id: "leer_movimientos", name: "Leer movimientos", description: "Revisa tus ingresos y gastos recientes.", movesMoney: false },
+    { id: "detectar_suscripciones", name: "Detectar suscripciones", description: "Encuentra cobros recurrentes, duplicados o sin uso.", movesMoney: false },
+    { id: "enviar_aviso", name: "Enviarte un aviso", description: "Te escribe cuando algo merece tu atención.", movesMoney: false },
+    { id: "mover_alcancia", name: "Mover a una alcancía", description: "Propone separar plata en una alcancía.", movesMoney: true },
+    { id: "mover_rendimiento", name: "Mover a rendimiento", description: "Propone poner plata quieta a rendir.", movesMoney: true },
+    { id: "convertir_moneda", name: "Convertir moneda", description: "Propone cambiar entre USD₮ y tu moneda local.", movesMoney: true },
+    { id: "pagar_servicio", name: "Pagar un servicio", description: "Propone pagar un gasto fijo dentro de tu presupuesto.", movesMoney: true },
+];
+
+/** Tasa simulada de "Convertir" (1 USD₮ en moneda local). Dato simulado. */
+export const USDT_TO_LOCAL = { currency: "MXN", rate: 18.2 } as const;

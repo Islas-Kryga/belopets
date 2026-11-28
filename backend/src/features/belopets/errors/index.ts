@@ -1,5 +1,6 @@
 export { AuditorBlockedError } from "./AuditorBlockedError.js";
 export { BelopetsPausedError } from "./BelopetsPausedError.js";
+export { CustomPetNotFoundError } from "./CustomPetNotFoundError.js";
 export { InsufficientBalanceError } from "./InsufficientBalanceError.js";
 export { PetDisabledError } from "./PetDisabledError.js";
 export { PetLockedError } from "./PetLockedError.js";

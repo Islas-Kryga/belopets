@@ -1,3 +1,4 @@
+import type { CustomPet } from "./CustomPet.js";
 import type { PetConfig } from "./PetConfig.js";
 import type { PetType } from "./PetType.js";
 import type { Proposal } from "./Proposal.js";
@@ -14,4 +15,7 @@ export interface BelopetsState {
     subscriptions: readonly Subscription[];
     proposals: readonly Proposal[];
     paused: boolean;
+    customPets: readonly CustomPet[];
+    /** Nombre elegido en Configuración; `null` = el del usuario. */
+    displayName: string | null;
 }
