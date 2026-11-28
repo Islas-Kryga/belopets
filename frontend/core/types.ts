@@ -124,6 +124,8 @@ export interface Subscription {
   chargesThisMonth: number
   daysSinceLastUse: number
   duplicateFrozen: boolean
+  /** Días que faltan para el próximo cobro. Opcional: el backend real puede no mandarlo. */
+  nextChargeInDays?: number
 }
 
 export interface Status {

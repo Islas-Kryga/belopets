@@ -212,9 +212,9 @@ const pastMovements = (): Movement[] => [
 ]
 
 const initialSubscriptions = (): Subscription[] => [
-  { id: 's-musica', name: 'Música+', amount: 9.99, chargesThisMonth: 2, daysSinceLastUse: 1, duplicateFrozen: false },
-  { id: 's-video', name: 'Cine en casa', amount: 7.5, chargesThisMonth: 1, daysSinceLastUse: 74, duplicateFrozen: false },
-  { id: 's-nube', name: 'Nube de fotos', amount: 2.99, chargesThisMonth: 1, daysSinceLastUse: 3, duplicateFrozen: false },
+  { id: 's-musica', name: 'Música+', amount: 9.99, chargesThisMonth: 2, daysSinceLastUse: 1, duplicateFrozen: false, nextChargeInDays: 12 },
+  { id: 's-video', name: 'Cine en casa', amount: 7.5, chargesThisMonth: 1, daysSinceLastUse: 74, duplicateFrozen: false, nextChargeInDays: 3 },
+  { id: 's-nube', name: 'Nube de fotos', amount: 2.99, chargesThisMonth: 1, daysSinceLastUse: 3, duplicateFrozen: false, nextChargeInDays: 7 },
 ]
 
 const pending = (): ProposalState => ({ status: 'pending', approvedAt: null, movementId: null, appliedAmount: 0 })
