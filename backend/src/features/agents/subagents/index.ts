@@ -1,7 +1,7 @@
 import { METACONFIG } from "../../../core/metaconfig/index.js";
-import { DrizzleUserSubagentRepository } from "./DrizzleUserSubagentRepository.js";
-import { InMemoryUserSubagentRepository } from "./InMemoryUserSubagentRepository.js";
-import type { UserSubagentRepository } from "./UserSubagentRepository.js";
+import { DrizzleUserSubagentRepository } from "./repositories/index.js";
+import { InMemoryUserSubagentRepository } from "./repositories/index.js";
+import type { UserSubagentRepository } from "./repositories/index.js";
 
 /**
  * Instancia única del repositorio de subagentes.
@@ -17,7 +17,9 @@ export const userSubagentRepository: UserSubagentRepository =
         ? new InMemoryUserSubagentRepository()
         : new DrizzleUserSubagentRepository();
 
-export type { UserSubagentRepository } from "./UserSubagentRepository.js";
-export type { CreateUserSubagentInput, UserSubagent } from "./subagent.types.js";
-export { InMemoryUserSubagentRepository } from "./InMemoryUserSubagentRepository.js";
-export { DrizzleUserSubagentRepository } from "./DrizzleUserSubagentRepository.js";
+export type { UserSubagentRepository } from "./repositories/index.js";
+export type { CreateUserSubagentInput, UserSubagent } from "./types/index.js";
+export {
+    DrizzleUserSubagentRepository,
+    InMemoryUserSubagentRepository,
+} from "./repositories/index.js";

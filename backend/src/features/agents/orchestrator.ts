@@ -5,7 +5,7 @@ import { getChatModel } from "../../core/llm/index.js";
 import {
     buildFinancialOrchestratorPrompt,
     buildSubagentSystemPrompt,
-} from "./prompts/financial.prompt.js";
+} from "./prompts/index.js";
 import {
     requiresApproval,
     resolveToolsByIds,

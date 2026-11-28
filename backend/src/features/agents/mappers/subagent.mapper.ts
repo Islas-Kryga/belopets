@@ -1,6 +1,6 @@
-import type { SubagentResponseDTO } from "../dto/agent.response.dto.js";
+import type { SubagentResponseDTO } from "../dto/index.js";
 import type { SubAgentConfig } from "../orchestrator.js";
-import type { UserSubagent } from "../subagents/subagent.types.js";
+import type { UserSubagent } from "../subagents/types/index.js";
 
 export class SubagentMapper {
     /** Entidad de base de datos → respuesta HTTP. */

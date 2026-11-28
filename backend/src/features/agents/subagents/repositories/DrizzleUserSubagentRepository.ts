@@ -5,13 +5,13 @@ import {
     isDuplicateEntryError,
     schema,
     type UserSubagentRow,
-} from "../../../core/db/index.js";
-import { SubagentSlugConflictError } from "../errors/index.js";
+} from "../../../../core/db/index.js";
+import { SubagentSlugConflictError } from "../../errors/index.js";
 import type { UserSubagentRepository } from "./UserSubagentRepository.js";
 import type {
     CreateUserSubagentInput,
     UserSubagent,
-} from "./subagent.types.js";
+} from "../types/index.js";
 
 const table = schema.userSubagents;
 

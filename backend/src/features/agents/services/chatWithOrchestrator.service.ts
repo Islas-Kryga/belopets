@@ -4,13 +4,13 @@ import {
     AppError,
     BadGatewayError,
 } from "../../../core/http/errors/index.js";
-import { toApprovalDTO } from "../approvals/approval.types.js";
+import { ApprovalMapper } from "../approvals/mappers/approval.mapper.js";
 import {
     listApprovals,
     registerApproval,
 } from "../approvals/pendingApprovals.js";
 import { readPendingAction } from "../approvals/readPendingAction.js";
-import type { ChatResponseDTO } from "../dto/agent.response.dto.js";
+import type { ChatResponseDTO } from "../dto/index.js";
 import { ApprovalPendingError } from "../errors/index.js";
 import { SubagentMapper } from "../mappers/subagent.mapper.js";
 import { getDefaultModelName } from "../../../core/llm/index.js";
@@ -145,7 +145,7 @@ export const chatWithOrchestratorService = async (
             agent,
         });
 
-        const dto = toApprovalDTO(approval);
+        const dto = ApprovalMapper.toResponseDTO(approval);
 
         return {
             reply: `${dto.title}: ${dto.summary}. ¿Autorizas?`,

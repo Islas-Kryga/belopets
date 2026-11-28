@@ -6,7 +6,7 @@ import {
 } from "../../../core/http/errors/index.js";
 import { getDefaultModelName } from "../../../core/llm/index.js";
 import { takeLastExecution } from "../../../core/tools/data/executions.js";
-import { toApprovalDTO } from "../approvals/approval.types.js";
+import { ApprovalMapper } from "../approvals/mappers/approval.mapper.js";
 import {
     lookupApproval,
     markResolving,
@@ -14,7 +14,7 @@ import {
     removeApproval,
 } from "../approvals/pendingApprovals.js";
 import { readPendingAction } from "../approvals/readPendingAction.js";
-import type { ChatResponseDTO } from "../dto/agent.response.dto.js";
+import type { ChatResponseDTO } from "../dto/index.js";
 import {
     ApprovalAlreadyResolvedError,
     ApprovalExpiredError,
@@ -124,7 +124,7 @@ export const resolveApprovalService = async (
             agent: pending.agent,
         });
 
-        const dto = toApprovalDTO(approval);
+        const dto = ApprovalMapper.toResponseDTO(approval);
 
         return {
             reply: `${reply !== "" ? reply : ""} ${dto.title}: ${dto.summary}. ¿Autorizas?`.trim(),

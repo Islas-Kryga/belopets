@@ -65,21 +65,37 @@ Consecuencia práctica: si un error de `core` necesita una clase, la clase vive 
 ```
 src/features/<nombre>/
 ├── dto/
-│   ├── <nombre>.request.dto.ts     # schemas Zod de entrada (+ type inferido)
-│   └── <nombre>.response.dto.ts    # interfaces de salida (nunca la entidad cruda)
+│   ├── <nombre>.request.dto.ts     # schemas Zod de entrada (agrupados por endpoint)
+│   ├── <Nombre>ResponseDTO.ts      # UN DTO de respuesta por archivo (PascalCase)
+│   └── index.ts                    # barril de los DTOs de respuesta
 ├── types/                          # tipos de dominio: UNO por archivo (PascalCase)
 │   ├── <Entidad>.ts                #   ej. Transaction.ts
 │   ├── Create<Entidad>Input.ts     #   ej. CreateTransactionInput.ts
 │   └── index.ts                    #   barril: único punto de import
 ├── mappers/
 │   └── <nombre>.mapper.ts          # entidad -> DTO de respuesta
+├── errors/                         # errores de negocio: UNA clase por archivo
+│   ├── <Entidad>NotFoundError.ts   #   ej. UserNotFoundError.ts
+│   ├── <Entidad>AlreadyExistsError.ts
+│   └── index.ts                    #   barril: único punto de import
+├── repositories/                   # persistencia: un archivo por repositorio
+│   ├── <Entidad>Repository.ts      #   interfaz
+│   ├── Drizzle<Entidad>Repository.ts
+│   └── index.ts                    #   barril
 ├── services/
 │   └── <accion><Entidad>.service.ts  # lógica; lanza AppError; async
+├── prompts/                        # solo si el feature habla con un LLM
+│   ├── orchestratorBasePrompt.ts   #   un archivo por prompt o builder
+│   ├── subagentGuardrails.ts
+│   ├── buildFinancialOrchestratorPrompt.ts
+│   └── index.ts                    #   barril
 ├── controller/
 │   └── <Nombre>Controller.ts       # sólo HTTP: parsea, llama servicio, responde
 └── routes/
     └── <Nombre>Routes.ts           # extiende BaseRoutes y registra métodos
 ```
+
+Regla de `prompts/`: **un archivo por prompt o por función que lo arma**, y el archivo se llama como el símbolo en camelCase (`ORCHESTRATOR_BASE_PROMPT` → `orchestratorBasePrompt.ts`, `buildSubagentSystemPrompt` → `buildSubagentSystemPrompt.ts`). Se importa desde el barril. Prohibido un `financial.prompt.ts` con varios prompts dentro.
 
 Regla de `types/`: **un `interface` o `type` por archivo**, con el nombre del símbolo en PascalCase, y un `index.ts` que reexporta. El detalle completo está en §3.7.
 
@@ -160,9 +176,10 @@ private registerRoutes(): void {
 
 ### 3.6 DTOs y mapper
 
-- `dto/*.request.dto.ts`: solo Zod + `export type X = z.infer<typeof schema>`.
-- `dto/*.response.dto.ts`: interfaces `readonly`, sin `Date` (usa ISO string), sin campos internos (`userId` no se devuelve salvo que el frontend lo necesite).
-- El mapper es la **única** traducción entidad → DTO.
+- `dto/<nombre>.request.dto.ts`: solo Zod + `export type X = z.infer<typeof schema>`. Se **agrupan por endpoint** (todos los schemas de entrada del feature en un archivo), porque cada schema pertenece a una ruta concreta.
+- DTOs de **respuesta**: **un archivo por interfaz**, en PascalCase (`dto/SubagentResponseDTO.ts`), con un `dto/index.ts` que reexporta. Se importa siempre desde el barril: `import type { ChatResponseDTO } from "../dto/index.js"`.
+- Los DTOs son `readonly`, sin `Date` (usa ISO string) y sin campos internos (`userId` no se devuelve salvo que el frontend lo necesite).
+- El mapper es la **única** traducción entidad → DTO. Si el mapper necesita helpers de formato (moneda, fechas), viven en el mismo archivo del mapper.
 
 ### 3.7 Tipos de dominio (`types/`)
 
@@ -217,11 +234,18 @@ src/core/http/errors/
 └── zodIssues.ts       # formato de issues de Zod
 ```
 
-Un error de negocio se declara **en su feature** y extiende la clase HTTP de core:
+Un error de negocio se declara **en su feature**, **una clase por archivo**, dentro de `errors/`:
+
+```
+src/features/pets/errors/
+├── PetNameTakenError.ts
+├── PetNotFoundError.ts
+└── index.ts                 # barril: único punto de import
+```
 
 ```ts
-// features/pets/errors.ts
-import { ConflictError } from "../../core/http/errors/index.js";
+// features/pets/errors/PetNameTakenError.ts
+import { ConflictError } from "../../../core/http/errors/index.js";
 
 export class PetNameTakenError extends ConflictError {
     constructor(name: string) {
@@ -232,6 +256,21 @@ export class PetNameTakenError extends ConflictError {
     }
 }
 ```
+
+```ts
+// features/pets/errors/index.ts
+export { PetNameTakenError } from "./PetNameTakenError.js";
+export { PetNotFoundError } from "./PetNotFoundError.js";
+```
+
+Reglas:
+
+- Se importa **siempre desde el barril**: `import { PetNotFoundError } from "../errors/index.js"`.
+- **Prohibido el archivo agregado** (`errors.ts` con varias clases dentro). Si existe uno, se parte en `errors/` y se borran las referencias viejas.
+- Nombre del archivo = nombre de la clase. Si una clase deja de usarse, se **borra el archivo**.
+- El prefijo va por sujeto, no por capa: `UserNotFoundError`, `AccountAlreadyExistsError`, `ApprovalPendingError`.
+- **Excepción**: `core/http/errors/AppError.ts` conserva la jerarquía base (la clase `AppError` y sus subclases HTTP) junta, porque se leen como una familia. Lo que se parte es el error *de negocio*, no la base.
+- **`core/db/errors.ts` no se parte**: no son clases, son helpers (`isDuplicateEntryError`, `isDatabaseUnavailableError`). Se queda como módulo de funciones.
 
 Reglas:
 
@@ -374,10 +413,19 @@ Reglas:
 - **Solo** `import { getDb } from ".../core/db/index.js"`. Nunca importes `client.ts` ni `schema/` desde fuera de `core/db`.
 - Una tabla nueva: `core/db/schema/<tabla>.ts` + exportarla en `schema/index.ts` y en `db/index.ts`.
 - Migraciones: `npm run db:generate` y luego `npm run db:migrate`. El SQL se versiona en `drizzle/`. En el hackatón puedes usar `npm run db:push`.
-- El repositorio **vive en el feature**:
-  - `features/<x>/<algo>/<Nombre>Repository.ts` → interfaz
-  - `.../Drizzle<Nombre>Repository.ts` → implementación
-  - `.../index.ts` → elige implementación (`PERSISTENCE=drizzle|memory`)
+- El repositorio **vive en el feature**, dentro de su propia carpeta `repositories/`:
+
+```
+features/<x>/repositories/
+├── <Nombre>Repository.ts            # interfaz (contrato)
+├── Drizzle<Nombre>Repository.ts     # implementación MySQL
+├── InMemory<Nombre>Repository.ts    # opcional, para demo/tests
+└── index.ts                         # barril: interfaz + implementaciones
+```
+
+  - Se importa **desde el barril**: `import type { XRepository } from "../repositories/index.js"`.
+  - La **instancia única** (el singleton con el `PERSISTENCE=...`) vive en `features/<x>/index.ts`, no en `repositories/`.
+  - Un archivo por repositorio, con el nombre del símbolo en PascalCase. Prohibido un `x.repository.ts` suelto en la raíz del feature.
 - Toda consulta filtra por `userId`. No existe `findById(id)` sin `userId`: es la defensa contra IDOR.
 - `created_at` va en `datetime(3)` y la sesión se fija en UTC. **Nunca** `timestamp` (topa en 2038).
 - Columnas indexables: `varchar(n)`, nunca `text` (MySQL no indexa `text` sin prefijo).
@@ -444,6 +492,10 @@ Un archivo existe porque **alguien lo importa**. Si no, no se crea.
 5. `userId` propagado explícitamente desde el controller hasta el repositorio.
 6. Comentario `⚠️ PUNTO DE CONEXIÓN A ...` donde haya mock que luego se reemplaza.
 7. **Un `interface`/`type` de dominio por archivo** dentro de `types/`, con barril `index.ts` (§3.7).
+8. **Una clase de error por archivo** dentro de `errors/`, con barril `index.ts` (§4). Nunca un `errors.ts` con varias clases.
+9. **Un repositorio por archivo** dentro de `repositories/`, con barril `index.ts` (§7). El singleton se queda en `features/<x>/index.ts`.
+10. **Un DTO de respuesta por archivo** dentro de `dto/`, con barril `index.ts` (§3.6). Los schemas Zod sí se agrupan por endpoint en `<nombre>.request.dto.ts`.
+11. **Un prompt (o un builder de prompt) por archivo** dentro de `prompts/`, con barril `index.ts` (§3.1).
 
 ---
 
@@ -471,7 +523,7 @@ Antes de decir "listo":
 1. `npm run create:tool -- <nombre> --category <cat> --description "..."` → 2. llenar `schema.ts` con `.describe()` → 3. implementar `execute` devolviendo string → 4. `npm run build` → 5. verificar en `GET /api/agents/tools`.
 
 **Nueva tabla**
-1. `core/db/schema/<tabla>.ts` → 2. exportar en `schema/index.ts` y `db/index.ts` → 3. `npm run db:generate` → 4. `npm run db:migrate` → 5. interfaz de repositorio en el feature → 6. implementación Drizzle → 7. wiring en `index.ts` del repositorio.
+1. `core/db/schema/<tabla>.ts` → 2. exportar en `schema/index.ts` y `db/index.ts` → 3. `npm run db:generate` → 4. `npm run db:migrate` → 5. `types/` de la entidad → 6. `repositories/<Entidad>Repository.ts` (interfaz) → 7. `repositories/Drizzle<Entidad>Repository.ts` → 8. singleton en `features/<x>/index.ts`.
 
 **Nuevo feature**
 1. Crear `features/<x>/` copiando el layout de `agents/` → 2. `XController` + `XRoutes` → 3. registrar en `ApiRouter` → 4. si necesita errores, `features/<x>/errors.ts` extendiendo los de core.

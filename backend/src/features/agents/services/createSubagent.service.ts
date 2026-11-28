@@ -7,7 +7,7 @@ import {
     SubagentSlugConflictError,
 } from "../errors/index.js";
 import { userSubagentRepository } from "../subagents/index.js";
-import type { UserSubagent } from "../subagents/subagent.types.js";
+import type { UserSubagent } from "../subagents/types/index.js";
 import { toSubagentSlug } from "../utils/slug.js";
 
 export interface CreateSubagentCommand {

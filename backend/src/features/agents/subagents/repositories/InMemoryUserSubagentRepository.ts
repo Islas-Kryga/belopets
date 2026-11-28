@@ -3,7 +3,7 @@ import type { UserSubagentRepository } from "./UserSubagentRepository.js";
 import type {
     CreateUserSubagentInput,
     UserSubagent,
-} from "./subagent.types.js";
+} from "../types/index.js";
 
 /**
  * Implementación temporal en memoria.

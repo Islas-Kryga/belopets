@@ -1,7 +1,7 @@
 import type {
     CreateUserSubagentInput,
     UserSubagent,
-} from "./subagent.types.js";
+} from "../types/index.js";
 
 /**
  * Contrato de persistencia de `user_subagents`.

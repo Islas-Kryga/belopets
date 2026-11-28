@@ -1,5 +1,5 @@
 import { userSubagentRepository } from "../subagents/index.js";
-import type { UserSubagent } from "../subagents/subagent.types.js";
+import type { UserSubagent } from "../subagents/types/index.js";
 import { SubagentNotFoundError } from "../errors/index.js";
 
 /**

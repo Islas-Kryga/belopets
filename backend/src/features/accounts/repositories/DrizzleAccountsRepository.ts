@@ -4,11 +4,11 @@ import {
     getDb,
     isDuplicateEntryError,
     schema,
-} from "../../core/db/index.js";
-import type { AccountRow } from "../../core/db/index.js";
-import { AccountAlreadyExistsError } from "./errors/index.js";
-import type { Account, CreateAccountInput } from "./types/index.js";
-import type { AccountsRepository } from "./accounts.repository.js";
+} from "../../../core/db/index.js";
+import type { AccountRow } from "../../../core/db/index.js";
+import { AccountAlreadyExistsError } from "../errors/index.js";
+import type { Account, CreateAccountInput } from "../types/index.js";
+import type { AccountsRepository } from "./AccountsRepository.js";
 
 const table = schema.accounts;
 

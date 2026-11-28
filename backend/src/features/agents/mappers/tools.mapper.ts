@@ -1,4 +1,4 @@
-import type { ToolsCatalogResponseDTO } from "../dto/agent.response.dto.js";
+import type { ToolsCatalogResponseDTO } from "../dto/index.js";
 import type { AvailableToolDTO } from "../../../core/tools/types.js";
 
 export class ToolsMapper {

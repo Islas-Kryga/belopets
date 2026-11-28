@@ -5,7 +5,7 @@ import type {
     ChatResponseDTO,
     SubagentResponseDTO,
     ToolsCatalogResponseDTO,
-} from "../dto/agent.response.dto.js";
+} from "../dto/index.js";
 import {
     chatRequestSchema,
     createSubagentSchema,
@@ -14,7 +14,7 @@ import {
     subagentIdParamsSchema,
     updateSubagentStatusSchema,
 } from "../dto/agent.request.dto.js";
-import { toApprovalDTO } from "../approvals/approval.types.js";
+import { ApprovalMapper } from "../approvals/mappers/approval.mapper.js";
 import { listApprovals } from "../approvals/pendingApprovals.js";
 import { resolveApprovalService } from "../services/resolveApproval.service.js";
 import { SubagentMapper } from "../mappers/subagent.mapper.js";
@@ -132,7 +132,11 @@ export class AgentsController {
 
         ApiResponse.ok(
             res,
-            { approvals: approvals.map(toApprovalDTO) },
+            {
+                approvals: approvals.map((approval) =>
+                    ApprovalMapper.toResponseDTO(approval),
+                ),
+            },
             "Solicitudes pendientes obtenidas correctamente",
         );
     };
