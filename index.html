@@ -341,7 +341,7 @@ footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between;
       <div class="lock"><span class="num-chip">02</span><b>Aprobación humana</b><p>Todo movimiento de dinero espera tu <b>Aprobar</b>. El interruptor “Pedir mi aprobación siempre” no se puede apagar.</p></div>
       <div class="lock"><span class="num-chip">03</span><b>Explicación simple</b><p>Qué hizo, por qué (qué regla se activó), saldo antes y después. En una frase, sin tecnicismos.</p></div>
     </div>
-    <p class="mvp-note"><b>Esto es un MVP, no 100% funcional.</b> La demo muestra el concepto funcionando con datos simulados. Lo decimos con honestidad: lo que ves aquí es el plan y la vista previa, no la app final de Belo.</p>
+    <p class="mvp-note"><b>Esto es un MVP, no 100% funcional.</b> La demo muestra el concepto funcionando con datos simulados. Lo decimos con honestidad: lo que ves aquí es el plan y la vista previa, no el apartado final de Belopets dentro de la app de Belo.</p>
     <p class="sim-note">La cifra de rendimiento es real: MEXt paga 4,50% en la app de Belo, así que los $100 que Piggie mueve generan $4.50 al año. El MCP real de Belo sí existe para los equipos del reto (documentación en Notion vía HackRadar); el acceso está pendiente de aprobación, así que la demo corre sobre un MCP simulado, etiquetado como tal.</p>
   </div>
 </section>
@@ -363,6 +363,7 @@ footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between;
         <p>Un agente que <b>pague, ahorre o invierta por la persona, con reglas claras</b>: impuestos, ahorro y suscripciones resueltos en la billetera Belo, con el usuario aprobando cada movimiento y entendiéndolo en una frase.</p>
       </div>
     </div>
+    <p class="demo-note" style="margin-top:14px"><b>Belopets NO es un sistema aparte:</b> es un apartado —un anexo— <b>dentro de la misma aplicación de Belo</b>. El usuario no descarga otra app ni crea otra cuenta: entra a su app de Belo y ahí está la sección de Belopets, con sus mascotas, sus cajitas y su chat con Belo Bot.</p>
     <div class="callout">
       <h3>El corazón del concepto — como lo dijo Julio</h3>
       <blockquote>“Belo Bot analiza CADA MOVIMIENTO que se realiza y elige la mascota específica que lo atiende. Cada mascota es como un tamagotchi que hace su tarea específica.”</blockquote>
@@ -505,7 +506,7 @@ footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between;
   <div class="wrap">
     <p class="eyebrow">Arquitectura · Comunidad</p>
     <h2>Belo Bot es la mascota de Belo</h2>
-    <p class="sub">El orquestador es en sí la mascota principal de Belo. Llama a los pequeños subpaquetes —las mascotas— que realizan las operaciones. Tú le mandas el mensaje a Belo Bot (o Belo Core) con lo que quieres que haga.</p>
+    <p class="sub">El orquestador es en sí la mascota principal de Belo. Llama a los pequeños subpaquetes —las mascotas— que realizan las operaciones. Tú le mandas el mensaje a Belo Bot (o Belo Core) con lo que quieres que haga. Belopets vive <b>dentro de la app de Belo</b>, como un apartado de ella — no es un sistema aparte.</p>
     <div class="grid2">
       <div class="card box">
         <h3>Una experiencia conversacional</h3>
@@ -539,7 +540,7 @@ footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between;
       </div>
       <div class="card sec-q">
         <h3>Qué es MVP y qué no</h3>
-        <p>Esto es un <b>MVP, no 100% funcional</b>: la demo muestra el concepto funcionando con datos simulados. Lo que sí está: el flujo completo (pedir → delegar → aprobar → ejecutar → historial), los topes, el Auditor y la vista previa de la app.</p>
+        <p>Esto es un <b>MVP, no 100% funcional</b>: la demo muestra el concepto funcionando con datos simulados. Lo que sí está: el flujo completo (pedir → delegar → aprobar → ejecutar → historial), los topes, el Auditor y la vista previa del apartado. <b>El login se omite o se fakea en este MVP:</b> manejar muchos usuarios es innecesario; el foco está en crear las funcionalidades.</p>
       </div>
     </div>
   </div>
@@ -573,6 +574,7 @@ footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between;
       <h3>Reglas de organización (Julio, 27 nov)</h3>
       <p><b>Reutilización:</b> los componentes —por ejemplo los filtros— se <b>reutilizan en las diferentes partes</b> de la app, según se pongan de acuerdo.</p>
       <p style="margin-top:8px"><b>Antes de empezar:</b> hay que hacer el <b>análisis de qué va a realizar cada uno</b> —checar antes las funcionalidades que va a haber— para que <b>nadie llegue sin saber qué feature le toca hacer</b>. Es regla del equipo y parte de esta división propuesta.</p>
+      <p style="margin-top:8px"><b>Comunicación por WhatsApp (Julio, 27 nov):</b> cada vez que alguien haga algo, <b>manda mensaje en el grupo de WhatsApp</b> en vez de pedir una reunión: “ok, ya tenemos esta vista, ¿qué procede?”, o solo para comentar qué está haciendo, qué terminó o qué pendiente tiene. Es fin de semana y a cualquiera le puede surgir algo —comprar comida, ir al súper—; así todos están enterados.</p>
     </div>
   </div>
 </section>
@@ -664,7 +666,7 @@ setInterval(<span class="k">async</span> () =&gt; {
       </div>
       <div class="card box">
         <h3>Frontend CERRADO: web app responsiva (React + v0)</h3>
-        <p>Panel en <b>React web</b>: las vistas se generan con <b>v0</b> y luego se programan. <b>Web app responsiva, sin app nativa</b> — sin Capacitor (diferido), sin React Native ni Kotlin. Las capturas de Luis son <b>vistas de escritorio de la misma app web responsive</b>: como la app de Belo, con operaciones de ingresar dinero, enviar dinero, compartir las cajitas de ahorro y todos los movimientos.</p>
+        <p>Panel en <b>React web</b> —el apartado de Belopets dentro de la app de Belo—: las vistas se generan con <b>v0</b> y luego se programan. <b>Web app responsiva, sin app nativa</b> — sin Capacitor (diferido), sin React Native ni Kotlin. Las capturas de Luis son <b>vistas de escritorio de la misma app web responsive</b>: como la app de Belo, con operaciones de ingresar dinero, enviar dinero, compartir las cajitas de ahorro y todos los movimientos.</p>
         <p style="margin-top:8px">Endpoints mínimos: <code>GET /pets</code>, <code>POST /proposals/{id}/approve</code>, <code>POST /proposals/{id}/reject</code>, <code>POST /proposals/{id}/undo</code>, <code>POST /pause-all</code>, <code>GET /movements</code>, <code>POST /simulate/income</code>.</p>
       </div>
       <div class="card box">
@@ -805,8 +807,8 @@ setInterval(<span class="k">async</span> () =&gt; {
 <section>
   <div class="wrap">
     <p class="eyebrow">Parte 2 · Cómo va a quedar</p>
-    <h2>Así se ve la app: pícale, es interactiva</h2>
-    <p class="sub">Vista previa interactiva del prototipo de Luis (v0). Las capturas de Luis son <b style="color:var(--ink)">vistas de escritorio de la misma app web responsive</b> —como la app de Belo, con operaciones de ingresar dinero, enviar dinero, compartir las cajitas de ahorro y todos los movimientos— y aquí la ves en su vista móvil. Aprueba las 3 tarjetas, apaga un pet, abre el chat y escríbele a Belo Bot: “quiero ahorrar 500 cada mes”.</p>
+    <h2>Así se ve Belopets dentro de Belo: pícale, es interactiva</h2>
+    <p class="sub">Vista previa interactiva del prototipo de Luis (v0). Las capturas de Luis son <b style="color:var(--ink)">vistas de escritorio del apartado de Belopets dentro de la app de Belo</b> —con operaciones de ingresar dinero, enviar dinero, compartir las cajitas de ahorro y todos los movimientos— y aquí la ves en su vista móvil. Aprueba las 3 tarjetas, apaga un pet, abre el chat y escríbele a Belo Bot: “quiero ahorrar 500 cada mes”.</p>
     <p class="demo-note">Nota: los valores de esta vista previa son los del prototipo de Luis (tope de Piggie $200 por movimiento); la demo de 60 segundos de abajo usa el tope del plan ($100).</p>
     <div class="phone-zone">
       <div class="phone">
