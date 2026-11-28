@@ -130,6 +130,24 @@ export interface Status {
   paused: boolean
 }
 
+/** One line of the monthly pets debate. */
+export interface DebateLine {
+  pet: WorkerPetType | 'auditor'
+  text: string
+}
+
+/** The end-of-month debate: the pets discuss the month's stats and deliver a report. */
+export interface MonthlyDebate {
+  month: string
+  lines: DebateLine[]
+  report: {
+    spentLess: number
+    subscriptionsMore: number
+    incomeDown: boolean
+    saved: number
+  }
+}
+
 export interface Settings {
   name: string
   belotag: string
