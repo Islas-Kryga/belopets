@@ -117,6 +117,18 @@ export interface Movement {
   status: 'done' | 'rejected' | 'undone'
 }
 
+/** Propuesta proactiva de Pupi: convertir solo lo necesario para la semana, con tu aprobación. */
+export interface ProactiveConversion {
+  id: string
+  petType: 'belo'
+  kind: 'conversion'
+  amount: number
+  currency: string
+  rate: number
+  reason: string
+  fxHint: string
+}
+
 export interface Subscription {
   id: string
   name: string

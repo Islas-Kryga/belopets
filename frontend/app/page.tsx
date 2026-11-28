@@ -2,6 +2,7 @@ import { PendingProposals } from '@/features/approvals/pending-proposals'
 import { BeloBotCard } from '@/features/belo-bot/belo-bot-card'
 import { BalanceCard } from '@/features/home/balance-card'
 import { MoneySummary } from '@/features/home/money-summary'
+import { ProactiveBudget } from '@/features/home/proactive-budget'
 import { RecentTransactions } from '@/features/wallet/recent-transactions'
 import { WalletActions } from '@/features/wallet/wallet-actions'
 
@@ -14,6 +15,7 @@ export default function WalletPage() {
         <BalanceCard />
         <WalletActions />
         <PendingProposals />
+        <ProactiveBudget />
         <RecentTransactions limit={6} />
         <BeloBotCard />
       </div>
