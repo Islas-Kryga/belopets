@@ -134,3 +134,20 @@ export interface Settings {
   name: string
   belotag: string
 }
+
+/** Live transcription session: a single-use token (expires in `expiresIn` s) for Buildsol's WebSocket. */
+export interface VoiceSession {
+  token: string
+  url: string
+  expiresIn: number
+  maxSeconds: number
+  /** Audio goes as PCM16 little-endian, mono, at this rate. */
+  sampleRate: number
+}
+
+/** Belo Bot's answer to one spoken (or typed) turn. Voice never approves: proposals show as cards. */
+export interface VoiceTurn {
+  replyText: string
+  proposals: Proposal[]
+  intent: string
+}

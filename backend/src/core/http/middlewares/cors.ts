@@ -13,7 +13,7 @@ import { METACONFIG } from "../../metaconfig/index.js";
  * Se controla con `CORS_ORIGINS` (lista separada por comas; `*` por defecto).
  */
 const ALLOWED_METHODS = "GET, POST, PATCH, PUT, DELETE, OPTIONS";
-const ALLOWED_HEADERS = "Content-Type, Authorization, x-user-id";
+const ALLOWED_HEADERS = "Content-Type, Authorization, x-user-id, Idempotency-Key";
 const PREFLIGHT_MAX_AGE_SECONDS = "600";
 
 export const cors: RequestHandler = (request, response, next): void => {

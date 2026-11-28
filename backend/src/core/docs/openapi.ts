@@ -62,6 +62,10 @@ export const OPENAPI_SPEC = {
         "/settings": { get: withUser("Nombre y $belotag"), patch: withUser("Body { name }: cambia el nombre visible") },
         "/wallet/deposit": { post: withUser("Body { amount }: ingreso simulado al saldo libre") },
         "/wallet/send": { post: withUser("Body { to, amount }: envío simulado desde el saldo libre") },
+        "/voice/session": { post: withUser("Token de un solo uso (60 s) para transcripción en vivo con Buildsol") },
+        "/voice/transcribe": { post: withUser("Body: audio WebM crudo. Plan B: transcribe un turno grabado") },
+        "/voice/turn": { post: withUser("Body { text, sessionId?, approvedProposalId? }: Belo Bot responde { replyText, proposals }. La voz nunca aprueba") },
+        "/voice/speak": { post: withUser("Body { text }: voz generada por IA en streaming (audio/mpeg, no usa el sobre)") },
         "/wallet/convert": { post: withUser("Body { amount }: conversión simulada a MXN (tasa fija 18.2)") },
     },
 } as const;

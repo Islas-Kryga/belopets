@@ -15,6 +15,8 @@ import type {
   Settings,
   Status,
   Subscription,
+  VoiceSession,
+  VoiceTurn,
 } from '@/core/types'
 
 /**
@@ -49,6 +51,24 @@ function unwrap<T>(json: unknown): T {
   const isEnvelope =
     typeof json === 'object' && json !== null && 'data' in json && 'code' in json && 'msg' in json
   return (isEnvelope ? (json as { data: T }).data : json) as T
+}
+
+/**
+ * Binary calls for the voice call (raw audio in, streamed audio/mpeg out). Voice needs the real
+ * backend: in mock mode this throws and the call keeps going in text.
+ */
+async function rawRequest(path: string, init: RequestInit): Promise<Response> {
+  if (USE_MOCK) throw new Error('La voz necesita el backend. Sigamos por texto.')
+  const res = await fetch(`${API_URL}${path}`, { ...init, headers: { 'x-user-id': USER_ID, ...init.headers } })
+  if (!res.ok) {
+    let message = 'La voz no está disponible ahora. Sigamos por texto.'
+    try {
+      const data = await res.json()
+      message = data.msg ?? message
+    } catch {}
+    throw new Error(message)
+  }
+  return res
 }
 
 export const fetcher = <T,>(path: string) => request<T>('GET', path)
@@ -87,4 +107,24 @@ export const api = {
   deposit: (amount: number) => request<Movement>('POST', '/wallet/deposit', { amount }),
   send: (to: string, amount: number) => request<Movement>('POST', '/wallet/send', { to, amount }),
   convert: (amount: number) => request<Movement>('POST', '/wallet/convert', { amount }),
+
+  voiceSession: () => request<VoiceSession>('POST', '/voice/session'),
+  voiceTurn: (body: { text: string; sessionId?: string; approvedProposalId?: string }) =>
+    request<VoiceTurn>('POST', '/voice/turn', body),
+  voiceTranscribe: async (audio: Blob, idempotencyKey: string) => {
+    const res = await rawRequest('/voice/transcribe', {
+      method: 'POST',
+      headers: { 'Content-Type': audio.type || 'audio/webm', 'Idempotency-Key': idempotencyKey },
+      body: audio,
+    })
+    return unwrap<{ text: string }>(await res.json())
+  },
+  /** Streams Belo Bot's AI-generated voice (audio/mpeg). Abort the signal to cut it (barge-in). */
+  voiceSpeak: (text: string, signal: AbortSignal) =>
+    rawRequest('/voice/speak', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text }),
+      signal,
+    }),
 }

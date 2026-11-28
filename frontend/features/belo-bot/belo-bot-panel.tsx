@@ -1,6 +1,6 @@
 'use client'
 
-import { Check, ChevronRight, SendHorizontal } from 'lucide-react'
+import { Check, ChevronRight, Phone, SendHorizontal } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { createContext, useContext, useMemo, useState } from 'react'
 import { Button } from '@/components/ui/button'
@@ -20,6 +20,7 @@ import { ACTOR_NAMES } from '@/core/pets'
 import type { CustomPet, Proposal, WorkerPetType } from '@/core/types'
 import { cn } from '@/lib/utils'
 import { IconTile } from '@/components/common'
+import { CallScreen } from '@/features/belo-bot/call/call-screen'
 
 const PanelContext = createContext<{ open: boolean; setOpen: (open: boolean) => void } | null>(null)
 
@@ -162,6 +163,7 @@ function BeloBotPanel({ open, onOpenChange }: { open: boolean; onOpenChange: (op
   const { data: customPets = [] } = useCustomPets()
   const [chat, setChat] = useState<ChatMsg[]>([])
   const [draft, setDraft] = useState('')
+  const [calling, setCalling] = useState(false)
 
   const ask = (text: string) => {
     if (!text.trim()) return
@@ -177,14 +179,19 @@ function BeloBotPanel({ open, onOpenChange }: { open: boolean; onOpenChange: (op
       >
         <SheetHeader className="flex-row items-center gap-3 p-5 pb-3">
           <IconTile icon="belo" size="lg" />
-          <div>
+          <div className="flex-1">
             <SheetTitle className="text-lg font-bold">Belo Bot</SheetTitle>
             <SheetDescription className="flex items-center gap-1.5">
               <span aria-hidden className="size-1.5 rounded-full bg-primary" />
               Orquestando {3 + customPets.length} pets · Tu agente general
             </SheetDescription>
           </div>
+          <Button size="lg" className="rounded-xl" onClick={() => setCalling(true)}>
+            <Phone aria-hidden />
+            Llamar a Belo Bot
+          </Button>
         </SheetHeader>
+        <CallScreen open={calling} onOpenChange={setCalling} fallback={(t) => route(t).text} />
 
         <div className="flex flex-col gap-5 px-5 pb-6">
           <p className="rounded-2xl rounded-tl-sm bg-violet p-4 text-base leading-relaxed font-medium text-white">
