@@ -602,6 +602,14 @@ footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between;
       <p>Todas las partes del sistema son <b>componentes y features</b>. Los botones y demás componentes viven en una librería compartida, <b>common</b>, y <b>solo se usan desde ahí</b>: dentro de una feature <b>no se pueden crear botones propios ni componentes nuevos</b>; hay que apegarse a lo que hay en common. Esto también sirve para <b>automatizar parte del proceso con IA</b>: las vistas generadas (v0) usan los componentes de common.</p>
       <p><b>Ejemplo concreto: el botón de common.</b> Es lo más reutilizable posible: variantes <code>primary</code> (su color) y <code>secondary</code> (su color), una tercera si hace falta; sus tamaños y medidas; y se le pasan el <b>texto</b> y el <b>evento de clic</b> (<code>onClick</code>). Uso: <code>&lt;Button variant="primary" size="md" onClick={aprobar}&gt;Aprobar&lt;/Button&gt;</code>. Los <b>íconos y vectores también salen de common</b>, no se crean nuevos. Todo para que el diseño de la aplicación se vea <b>homologado</b> (consistente).</p>
     </div>
+    <div class="callout" style="margin-top:18px">
+      <h3>Plan de trabajo de frontend en 3 etapas (Julio, 27 nov)</h3>
+      <p><b>Etapa 1 — Design system y mockup:</b> primero se diseña el design system y se crea el <b>mockup</b>. Es el primer trabajo del frontend.</p>
+      <p style="margin-top:8px"><b>Etapa 2 — Core y common (solo con el mockup aprobado):</b> cuando digamos “ok, ya está chido, ya está aprobado”, se <b>delegan las features</b> y se construyen el <b>core</b> y el <b>common</b>. Esta es la parte donde van a enfrentar <b>más conflictos</b> al desarrollar, por eso va antes de las features.</p>
+      <p style="margin-top:8px"><b>Etapa 3 — Features:</b> con el core y el common listos, hacer las features es más fácil: cada quien mete <b>su propia lógica en su feature</b>, usando los componentes de common y el core. La IA puede hacer lo suyo dentro de cada feature, pero recordando que <b>tiene que usar common</b>.</p>
+      <p style="margin-top:8px"><b>Regla Git (Carlos, aceptada por Julio):</b> cada quien crea <b>su propia rama</b> para trabajar.</p>
+      <p style="margin-top:8px"><b>Trabajo pendiente por escrito:</b> Julio va a poner por escrito el trabajo pendiente para que no se les olvide. Esta lista de pendientes de la página es ese registro.</p>
+    </div>
   </div>
 </section>
 
@@ -763,6 +771,8 @@ setInterval(<span class="k">async</span> () =&gt; {
       <div class="card box">
         <h3>Pendientes abiertos</h3>
         <ul>
+          <li><b>Etapa 1 del plan de frontend:</b> diseñar el design system y crear el mockup.</li>
+          <li><b>Etapa 2 del plan de frontend:</b> con el mockup aprobado, delegar las features y construir el core y el common (la parte con más conflictos).</li>
           <li><b>División de tareas sigue abierta</b> (preguntó el número de Ana, sin resolver).</li>
           <li><b>Decisión técnica pendiente:</b> ¿cómo se crea un agente? Por petición (desde una plantilla, preconstruido) o programado desde cero.</li>
           <li><b>¿Luis sube las vistas al repo?</b> Julio preguntó “¿Lo estás subiendo al repo del git?” — sin respuesta todavía.</li>
