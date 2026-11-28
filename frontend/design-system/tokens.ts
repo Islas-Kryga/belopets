@@ -53,6 +53,7 @@ export const agents = {
   piggie: { color: '#F472B6', gradient: ['#F472B6', '#BE185D'], image: agentIcon('piggie') },
   spike: { color: '#14B8A6', gradient: ['#2DD4BF', '#0F766E'], image: agentIcon('spike') },
   taxie: { color: '#FB923C', gradient: ['#FDBA74', '#EA580C'], image: agentIcon('taxie') },
+  pulpi: { color: '#0EA5E9', gradient: ['#38BDF8', '#0369A1'], image: agentIcon('pulpi') },
   auditor: { color: '#A78BFA', gradient: ['#A78BFA', '#6D28D9'], image: agentIcon('auditor') },
   belo: { color: palette.violet[600], gradient: [palette.violet[500], palette.violet[600]], image: agentIcon('belo') },
   user: { color: palette.neutral[400], gradient: [palette.neutral[600], palette.neutral[800]], image: agentIcon('user') },
