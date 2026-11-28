@@ -598,7 +598,9 @@ footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between;
     <p class="demo-note"><b>La demo: un solo arco, 60 segundos.</b> 1) Llega el pago: $500 USDC. 2) Taxie separa $75 (15%). 3) Piggie mueve $100 a rendimiento (4,50% → $4.50/año; saldo después: $325 libres). 4) Spike: suscripción de música cobrada dos veces, ¿congelo el duplicado? 5) Cierre con Pausar todos. Regla de oro: una sola operación se ejecuta completa en vivo (la de Piggie). Si algo falla, el video pregrabado del sábado es el respaldo.</p>
     <div class="callout" style="margin-top:18px">
       <h3>Regla del design system: todo sale de common</h3>
+      <p><b>Orden de trabajo (Julio, 27 nov): PRIMERO se diseña el design system.</b> Antes de construir las features, primero se diseñan los componentes de common (botones, íconos, etc.). Es el <b>paso 1 del plan de construcción</b>.</p>
       <p>Todas las partes del sistema son <b>componentes y features</b>. Los botones y demás componentes viven en una librería compartida, <b>common</b>, y <b>solo se usan desde ahí</b>: dentro de una feature <b>no se pueden crear botones propios ni componentes nuevos</b>; hay que apegarse a lo que hay en common. Esto también sirve para <b>automatizar parte del proceso con IA</b>: las vistas generadas (v0) usan los componentes de common.</p>
+      <p><b>Ejemplo concreto: el botón de common.</b> Es lo más reutilizable posible: variantes <code>primary</code> (su color) y <code>secondary</code> (su color), una tercera si hace falta; sus tamaños y medidas; y se le pasan el <b>texto</b> y el <b>evento de clic</b> (<code>onClick</code>). Uso: <code>&lt;Button variant="primary" size="md" onClick={aprobar}&gt;Aprobar&lt;/Button&gt;</code>. Los <b>íconos y vectores también salen de common</b>, no se crean nuevos. Todo para que el diseño de la aplicación se vea <b>homologado</b> (consistente).</p>
     </div>
   </div>
 </section>
