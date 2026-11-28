@@ -6,4 +6,4 @@ export const accountsRepository: AccountsRepository =
     new DrizzleAccountsRepository();
 
 export type { AccountsRepository } from "./accounts.repository.js";
-export type { Account, CreateAccountInput } from "./account.types.js";
+export type { Account, CreateAccountInput } from "./types/index.js";

@@ -1,8 +1,8 @@
 import { asc, eq } from "drizzle-orm";
 import { getDb, isDuplicateEntryError, schema } from "../../core/db/index.js";
 import type { UserRow } from "../../core/db/index.js";
-import { UserAlreadyExistsError } from "./errors.js";
-import type { CreateUserInput, User } from "./user.types.js";
+import { UserAlreadyExistsError } from "./errors/index.js";
+import type { CreateUserInput, User } from "./types/index.js";
 import type { UsersRepository } from "./users.repository.js";
 
 const table = schema.users;

@@ -6,7 +6,4 @@ export const transactionsRepository: TransactionsRepository =
     new DrizzleTransactionsRepository();
 
 export type { TransactionsRepository } from "./transactions.repository.js";
-export type {
-    CreateTransactionInput,
-    Transaction,
-} from "./transaction.types.js";
+export type { CreateTransactionInput, Transaction } from "./types/index.js";

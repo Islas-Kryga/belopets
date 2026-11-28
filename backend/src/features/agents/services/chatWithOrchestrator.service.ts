@@ -11,7 +11,7 @@ import {
 } from "../approvals/pendingApprovals.js";
 import { readPendingAction } from "../approvals/readPendingAction.js";
 import type { ChatResponseDTO } from "../dto/agent.response.dto.js";
-import { ApprovalPendingError } from "../errors.js";
+import { ApprovalPendingError } from "../errors/index.js";
 import { SubagentMapper } from "../mappers/subagent.mapper.js";
 import { getDefaultModelName } from "../../../core/llm/index.js";
 import { createFinancialOrchestrator } from "../orchestrator.js";

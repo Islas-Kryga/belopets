@@ -1,4 +1,4 @@
-import { InvalidSubagentNameError } from "../errors.js";
+import { InvalidSubagentNameError } from "../errors/index.js";
 import { RESERVED_TOOL_NAMES } from "../../../core/tools/index.js";
 
 /** Longitud máxima: mantiene el slug legible dentro del prompt del LLM. */

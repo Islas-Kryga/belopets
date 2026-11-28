@@ -1,4 +1,4 @@
-import type { Account } from "../account.types.js";
+import type { Account } from "../types/index.js";
 import type { AccountResponseDTO } from "../dto/account.response.dto.js";
 
 export class AccountMapper {

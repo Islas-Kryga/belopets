@@ -1,4 +1,4 @@
-import { UnsupportedProviderError } from "./errors.js";
+import { UnsupportedProviderError } from "./errors/index.js";
 import { deepseekProvider } from "./providers/deepseekProvider.js";
 import { geminiProvider } from "./providers/geminiProvider.js";
 import type { LlmProvider, ProviderDefinition } from "./types.js";

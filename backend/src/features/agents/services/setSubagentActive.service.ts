@@ -1,6 +1,6 @@
 import { userSubagentRepository } from "../subagents/index.js";
 import type { UserSubagent } from "../subagents/subagent.types.js";
-import { SubagentNotFoundError } from "../errors.js";
+import { SubagentNotFoundError } from "../errors/index.js";
 
 /**
  * Activa o desactiva un subagente del usuario.

@@ -1,5 +1,5 @@
 import { accountsRepository } from "../index.js";
-import type { Account } from "../account.types.js";
+import type { Account } from "../types/index.js";
 
 /** Cuentas del usuario autenticado. */
 export const listAccountsService = async (

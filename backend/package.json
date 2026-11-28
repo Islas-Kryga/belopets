@@ -33,6 +33,7 @@
     "@langchain/langgraph": "^1.7.5",
     "@langchain/langgraph-checkpoint": "^1.2.3",
     "@langchain/openai": "^1.8.5",
+    "@scalar/express-api-reference": "^0.10.43",
     "deepagents": "^1.17.1",
     "dotenv": "^18.0.10",
     "drizzle-orm": "^0.45.4",

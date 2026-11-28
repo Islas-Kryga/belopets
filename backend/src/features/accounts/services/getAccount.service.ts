@@ -1,6 +1,6 @@
 import { accountsRepository } from "../index.js";
-import { AccountNotFoundError } from "../errors.js";
-import type { Account } from "../account.types.js";
+import { AccountNotFoundError } from "../errors/index.js";
+import type { Account } from "../types/index.js";
 
 /**
  * Una cuenta del usuario autenticado.

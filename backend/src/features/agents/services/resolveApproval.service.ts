@@ -19,7 +19,7 @@ import {
     ApprovalAlreadyResolvedError,
     ApprovalExpiredError,
     ApprovalNotFoundError,
-} from "../errors.js";
+} from "../errors/index.js";
 import { extractFinalReply, findToolResult } from "../utils/messages.js";
 
 export type ApprovalDecision = "approve" | "reject";

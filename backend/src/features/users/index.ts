@@ -5,4 +5,4 @@ import type { UsersRepository } from "./users.repository.js";
 export const usersRepository: UsersRepository = new DrizzleUsersRepository();
 
 export type { UsersRepository } from "./users.repository.js";
-export type { CreateUserInput, User } from "./user.types.js";
+export type { CreateUserInput, User } from "./types/index.js";

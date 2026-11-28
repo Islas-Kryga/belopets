@@ -67,6 +67,10 @@ src/features/<nombre>/
 ├── dto/
 │   ├── <nombre>.request.dto.ts     # schemas Zod de entrada (+ type inferido)
 │   └── <nombre>.response.dto.ts    # interfaces de salida (nunca la entidad cruda)
+├── types/                          # tipos de dominio: UNO por archivo (PascalCase)
+│   ├── <Entidad>.ts                #   ej. Transaction.ts
+│   ├── Create<Entidad>Input.ts     #   ej. CreateTransactionInput.ts
+│   └── index.ts                    #   barril: único punto de import
 ├── mappers/
 │   └── <nombre>.mapper.ts          # entidad -> DTO de respuesta
 ├── services/
@@ -77,7 +81,9 @@ src/features/<nombre>/
     └── <Nombre>Routes.ts           # extiende BaseRoutes y registra métodos
 ```
 
-No crees carpetas que queden vacías ni `types/` si el tipo cabe en el DTO.
+Regla de `types/`: **un `interface` o `type` por archivo**, con el nombre del símbolo en PascalCase, y un `index.ts` que reexporta. El detalle completo está en §3.7.
+
+No crees carpetas que queden vacías: si el feature no tiene tipos de dominio propios (por ejemplo `welcome`), no necesita `types/`.
 
 ### 3.2 Controller
 
@@ -157,6 +163,43 @@ private registerRoutes(): void {
 - `dto/*.request.dto.ts`: solo Zod + `export type X = z.infer<typeof schema>`.
 - `dto/*.response.dto.ts`: interfaces `readonly`, sin `Date` (usa ISO string), sin campos internos (`userId` no se devuelve salvo que el frontend lo necesite).
 - El mapper es la **única** traducción entidad → DTO.
+
+### 3.7 Tipos de dominio (`types/`)
+
+Un **archivo por `interface` o `type`**, con el nombre del símbolo en PascalCase, más un barril `index.ts`:
+
+```
+src/features/transactions/types/
+├── Transaction.ts
+├── CreateTransactionInput.ts
+└── index.ts
+```
+
+```ts
+// types/Transaction.ts  — un solo símbolo, con el nombre del archivo
+import type { TransactionType } from "../../../core/db/index.js";
+
+export interface Transaction {
+    readonly id: string;
+    readonly type: TransactionType;
+    readonly amount: number;
+    readonly occurredAt: Date;
+}
+```
+
+```ts
+// types/index.ts  — barril, único punto de import
+export type { Transaction } from "./Transaction.js";
+export type { CreateTransactionInput } from "./CreateTransactionInput.js";
+```
+
+Reglas:
+
+- Se importa **siempre desde el barril**: `import type { Transaction } from "../types/index.js"`. Nunca `../types/Transaction.js` desde fuera de la carpeta.
+- **Prohibido el archivo agregado** (`transaction.types.ts` con varios tipos dentro). Si existe uno, se parte en `types/` y se borran las referencias viejas.
+- Nombre del archivo = nombre del símbolo exportado. Si un tipo deja de usarse, se **borra el archivo**; no se deja comentado.
+- `types/` es para el **dominio** (entidades e inputs de creación). Los DTOs HTTP viven en `dto/`, no aquí.
+- Si el feature no tiene tipos propios (como `welcome`), **no** crea `types/` vacío.
 
 ---
 
@@ -380,7 +423,7 @@ Un archivo existe porque **alguien lo importa**. Si no, no se crea.
 ### Prohibido
 
 1. **Archivos placeholder**: vacíos, `export {}`, `// TODO` sin dueño, `//export barril`.
-2. **Barrels innecesarios**: `index.ts` solo si es la API pública de un módulo (`core/db`, `core/tools`, `core/llm`, `core/http/errors`). No hagas `index.ts` dentro de `services/` o `dto/`.
+2. **Barrels innecesarios**: `index.ts` solo si es la API pública de un módulo (`core/db`, `core/tools`, `core/llm`, `core/http/errors`). No hagas `index.ts` dentro de `services/` o `dto/`. **Excepción obligatoria**: `types/index.ts` (§3.7).
 3. **Helpers de un solo uso**: si una función tiene un consumidor, no la extraigas a `utils/`.
 4. **Abstracciones especulativas**: sin factories, strategies, interfaces ni capas "por si acaso". La interfaz de repositorio existe porque ya hay **dos** implementaciones.
 5. **Duplicar**: `ApiResponse`, el formato de issues de Zod, el mapeo de errores a HTTP, la lectura de `.env`, la creación de modelos LLM y el pool de MySQL ya existen. Imports, no copias.
@@ -400,6 +443,7 @@ Un archivo existe porque **alguien lo importa**. Si no, no se crea.
 4. Errores de negocio como clases que extienden las de `core/http/errors`.
 5. `userId` propagado explícitamente desde el controller hasta el repositorio.
 6. Comentario `⚠️ PUNTO DE CONEXIÓN A ...` donde haya mock que luego se reemplaza.
+7. **Un `interface`/`type` de dominio por archivo** dentro de `types/`, con barril `index.ts` (§3.7).
 
 ---
 
@@ -414,13 +458,14 @@ Antes de decir "listo":
 - [ ] `grep` sin referencias al código que reemplazaste.
 - [ ] Sin archivos nuevos que nadie importe.
 - [ ] Si tocaste el schema: migración generada y aplicada, y `GET /api/health` en `ok`.
+- [ ] Si agregaste o cambiaste un endpoint: actualizaste `src/core/docs/openapi.ts` (se publica en `GET /api/docs`).
 
 ---
 
 ## 12. Checklist rápido por tarea
 
 **Nuevo endpoint**
-1. `dto` (Zod + DTO respuesta) → 2. `mapper` → 3. `service` → 4. `controller` → 5. `routes` → 6. registrar en `ApiRouter` → 7. `curl`.
+1. `dto` (Zod + DTO respuesta) → 2. si hay entidad propia, `types/` con un archivo por tipo + barril → 3. `mapper` → 4. `service` → 5. `controller` → 6. `routes` → 7. registrar en `ApiRouter` → 8. actualizar `core/docs/openapi.ts` → 9. `curl`.
 
 **Nueva tool**
 1. `npm run create:tool -- <nombre> --category <cat> --description "..."` → 2. llenar `schema.ts` con `.describe()` → 3. implementar `execute` devolviendo string → 4. `npm run build` → 5. verificar en `GET /api/agents/tools`.

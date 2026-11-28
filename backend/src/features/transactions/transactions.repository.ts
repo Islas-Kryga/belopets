@@ -1,4 +1,4 @@
-import type { Transaction, CreateTransactionInput } from "./transaction.types.js";
+import type { Transaction, CreateTransactionInput } from "./types/index.js";
 
 /**
  * Contrato de persistencia de `transactions`.

@@ -1,4 +1,4 @@
-import type { CreateAccountInput, Account } from "./account.types.js";
+import type { CreateAccountInput, Account } from "./types/index.js";
 
 /**
  * Contrato de persistencia de `accounts`.

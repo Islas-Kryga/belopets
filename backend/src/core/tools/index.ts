@@ -26,7 +26,7 @@ export type {
     ToolOptions,
 } from "./decorators/Tool.js";
 
-export { UnknownToolError } from "./errors.js";
+export { UnknownToolError } from "./errors/index.js";
 
 export {
     countRegisteredTools,

@@ -1,5 +1,5 @@
 import type { StructuredTool } from "@langchain/core/tools";
-import { UnknownToolError } from "./errors.js";
+import { UnknownToolError } from "./errors/index.js";
 import type {
     AgentToolDefinition,
     AvailableToolDTO,

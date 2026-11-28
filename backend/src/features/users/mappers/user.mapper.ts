@@ -1,5 +1,5 @@
 import type { UserResponseDTO } from "../dto/user.response.dto.js";
-import type { User } from "../user.types.js";
+import type { User } from "../types/index.js";
 
 export class UserMapper {
     public static toResponseDTO(user: User): UserResponseDTO {

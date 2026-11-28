@@ -1,4 +1,4 @@
-import type { AccountKind } from "../../core/db/index.js";
+import type { AccountKind } from "../../../core/db/index.js";
 
 /**
  * Cuenta (o cajita) de un usuario.
@@ -15,12 +15,4 @@ export interface Account {
     readonly balance: number;
     readonly isActive: boolean;
     readonly createdAt: Date;
-}
-
-export interface CreateAccountInput {
-    readonly userId: string;
-    readonly kind: AccountKind;
-    readonly alias: string;
-    readonly currency: string;
-    readonly balance: number;
 }

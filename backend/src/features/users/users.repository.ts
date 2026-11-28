@@ -1,4 +1,4 @@
-import type { CreateUserInput, User } from "./user.types.js";
+import type { CreateUserInput, User } from "./types/index.js";
 
 /**
  * Contrato de persistencia de `users`.

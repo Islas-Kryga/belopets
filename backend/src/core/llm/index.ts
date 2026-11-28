@@ -1,6 +1,6 @@
 import type { BaseChatModel } from "@langchain/core/language_models/chat_models";
 import { METACONFIG } from "../metaconfig/index.js";
-import { LlmConfigurationError } from "./errors.js";
+import { LlmConfigurationError } from "./errors/index.js";
 import { getProvider } from "./registry.js";
 import type { LlmProvider, ProviderDefinition } from "./types.js";
 

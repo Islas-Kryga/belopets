@@ -6,7 +6,7 @@ import {
     schema,
     type UserSubagentRow,
 } from "../../../core/db/index.js";
-import { SubagentSlugConflictError } from "../errors.js";
+import { SubagentSlugConflictError } from "../errors/index.js";
 import type { UserSubagentRepository } from "./UserSubagentRepository.js";
 import type {
     CreateUserSubagentInput,

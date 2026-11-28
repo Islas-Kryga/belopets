@@ -1,11 +1,11 @@
 import { METACONFIG } from "../../../core/metaconfig/index.js";
 import { getDefaultSubagentModelName } from "../../../core/llm/index.js";
-import { UnknownToolError } from "../../../core/tools/errors.js";
+import { UnknownToolError } from "../../../core/tools/errors/index.js";
 import { findUnknownToolIds } from "../../../core/tools/index.js";
 import {
     SubagentLimitReachedError,
     SubagentSlugConflictError,
-} from "../errors.js";
+} from "../errors/index.js";
 import { userSubagentRepository } from "../subagents/index.js";
 import type { UserSubagent } from "../subagents/subagent.types.js";
 import { toSubagentSlug } from "../utils/slug.js";

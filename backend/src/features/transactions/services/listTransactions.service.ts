@@ -1,5 +1,5 @@
 import { transactionsRepository } from "../index.js";
-import type { Transaction } from "../transaction.types.js";
+import type { Transaction } from "../types/index.js";
 
 /** Movimientos del usuario autenticado, del más reciente al más antiguo. */
 export const listTransactionsService = async (

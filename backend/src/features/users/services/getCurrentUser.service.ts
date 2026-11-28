@@ -1,6 +1,6 @@
 import { usersRepository } from "../index.js";
-import { UserNotFoundError } from "../errors.js";
-import type { User } from "../user.types.js";
+import { UserNotFoundError } from "../errors/index.js";
+import type { User } from "../types/index.js";
 
 /**
  * Usuario autenticado.

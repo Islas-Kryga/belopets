@@ -1,4 +1,4 @@
-import type { Transaction } from "../transaction.types.js";
+import type { Transaction } from "../types/index.js";
 import type { TransactionResponseDTO } from "../dto/transaction.response.dto.js";
 
 export class TransactionMapper {

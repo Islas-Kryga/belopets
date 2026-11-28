@@ -4,6 +4,7 @@ import { AgentsRoutes } from "../../features/agents/routes/AgentsRoutes.js";
 import { TransactionsRoutes } from "../../features/transactions/routes/TransactionsRoutes.js";
 import { UsersRoutes } from "../../features/users/routes/UsersRoutes.js";
 import { WelcomeRoute } from "../../features/welcome/routes/WelcomeRoutes.js";
+import { DocsRoutes } from "../docs/DocsRoutes.js";
 import { HealthRoutes } from "./HealthRoutes.js";
 
 export class ApiRouter {
@@ -21,6 +22,7 @@ export class ApiRouter {
     const usersRoutes = new UsersRoutes();
     const accountsRoutes = new AccountsRoutes();
     const transactionsRoutes = new TransactionsRoutes();
+    const docsRoutes = new DocsRoutes();
 
     this.router.use("/health", healthRoutes.router);
     this.router.use("/welcome", welcomeRoute.router);
@@ -28,5 +30,7 @@ export class ApiRouter {
     this.router.use("/users", usersRoutes.router);
     this.router.use("/accounts", accountsRoutes.router);
     this.router.use("/transactions", transactionsRoutes.router);
+    // Documentación interactiva: /api/docs
+    this.router.use("/docs", docsRoutes.router);
   }
 }

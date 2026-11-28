@@ -6,8 +6,8 @@ import {
     schema,
 } from "../../core/db/index.js";
 import type { AccountRow } from "../../core/db/index.js";
-import { AccountAlreadyExistsError } from "./errors.js";
-import type { Account, CreateAccountInput } from "./account.types.js";
+import { AccountAlreadyExistsError } from "./errors/index.js";
+import type { Account, CreateAccountInput } from "./types/index.js";
 import type { AccountsRepository } from "./accounts.repository.js";
 
 const table = schema.accounts;

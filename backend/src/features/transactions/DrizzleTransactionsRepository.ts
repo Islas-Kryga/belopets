@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { desc, eq } from "drizzle-orm";
 import { getDb, schema } from "../../core/db/index.js";
 import type { TransactionRow } from "../../core/db/index.js";
-import type { CreateTransactionInput, Transaction } from "./transaction.types.js";
+import type { CreateTransactionInput, Transaction } from "./types/index.js";
 import type { TransactionsRepository } from "./transactions.repository.js";
 
 const table = schema.transactions;
