@@ -57,23 +57,25 @@ export function HeroCard({
         <div className={cn('relative z-10 flex min-h-[180px] flex-col p-5 pr-32 text-white sm:pr-36', contentClassName)}>
           {children}
         </div>
-      </div>
 
-      <motion.div
-        aria-hidden
-        variants={{ rest: { rotate: 0, scale: 1 }, hover: { rotate: -8, scale: 1.05 } }}
-        transition={{ type: 'spring', stiffness: 260, damping: 18 }}
-        className="pointer-events-none absolute -right-3 -bottom-3 z-20 size-[132px] sm:size-[140px]"
-      >
-        <motion.img
-          src={image}
-          alt=""
-          draggable={false}
-          className="size-full object-contain drop-shadow-[0_12px_18px_rgba(0,0,0,0.35)]"
-          animate={reduceMotion ? undefined : { y: [0, -6, 0] }}
-          transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
-        />
-      </motion.div>
+        {/* Mascot sits inside the card (white line art), in the bottom-right corner. */}
+        <div aria-hidden className="pointer-events-none absolute right-4 bottom-4 z-10">
+          <motion.div
+            variants={{ rest: { rotate: 0, scale: 1 }, hover: { rotate: -6, scale: 1.06 } }}
+            transition={{ type: 'spring', stiffness: 260, damping: 18 }}
+            className="size-24 sm:size-28"
+          >
+            <motion.img
+              src={image}
+              alt=""
+              draggable={false}
+              className="size-full object-contain"
+              animate={reduceMotion ? undefined : { y: [0, -5, 0] }}
+              transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
+            />
+          </motion.div>
+        </div>
+      </div>
 
       {badge}
     </motion.div>

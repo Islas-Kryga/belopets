@@ -1,7 +1,10 @@
 import { UNDO_WINDOW_MS } from '@/core/config'
 import { formatUSDShort } from '@/core/format'
+import { PET_TOOLS } from '@/core/tools'
 import type {
   Box,
+  CustomPet,
+  NewCustomPet,
   BoxId,
   Movement,
   Pet,
@@ -31,6 +34,7 @@ type ProposalState = {
 
 interface MockDB {
   pets: Pet[]
+  customPets: CustomPet[]
   rules: RuleSet
   boxes: Box[]
   subscriptions: Subscription[]
@@ -49,6 +53,7 @@ const initialPets = (): Pet[] => [
     can: ['Encuentra plata quieta en tu cuenta', 'Te propone moverla a rendimiento'],
     cannot: ['Nunca mueve dinero sin tu aprobación', 'No envía plata a otras cuentas'],
     maxPerMove: 200,
+    mode: 'equilibrado',
     enabled: true,
     locked: false,
   },
@@ -60,6 +65,7 @@ const initialPets = (): Pet[] => [
     can: ['Detecta cobros duplicados o raros', 'Te propone congelar o cancelar'],
     cannot: ['Nunca cancela nada sin tu aprobación', 'No ve tus claves ni datos de acceso'],
     maxPerMove: 200,
+    mode: 'equilibrado',
     enabled: true,
     locked: false,
   },
@@ -71,6 +77,7 @@ const initialPets = (): Pet[] => [
     can: ['Separa tu % de impuestos al llegar un pago', 'Te muestra cuánto llevas guardado'],
     cannot: ['Nunca mueve dinero sin tu aprobación', 'No paga impuestos ni da asesoría fiscal'],
     maxPerMove: 200,
+    mode: 'equilibrado',
     enabled: true,
     locked: false,
   },
@@ -82,6 +89,7 @@ const initialPets = (): Pet[] => [
     can: ['Revisa cada propuesta contra tus topes', 'Escribe la explicación en simple'],
     cannot: ['No mueve dinero', 'No aprueba nada por ti'],
     maxPerMove: 0,
+    mode: 'cauteloso',
     enabled: true,
     locked: true,
   },
@@ -109,6 +117,7 @@ const pending = (): ProposalState => ({ status: 'pending', approvedAt: null, mov
 
 const createDB = (): MockDB => ({
   pets: initialPets(),
+  customPets: [],
   rules: initialRules(),
   boxes: initialBoxes(),
   subscriptions: initialSubscriptions(),
@@ -272,11 +281,82 @@ const routes: { method: string; pattern: string; handler: Handler }[] = [
   {
     method: 'PATCH',
     pattern: '/pets/:tipo',
-    handler: ({ tipo }, body: { maxPerMove?: number }) => {
+    handler: ({ tipo }, body: { maxPerMove?: number; mode?: Pet['mode'] }) => {
       const p = pet(tipo)
       if (!p) throw new MockApiError('No encontramos ese pet.')
       if (typeof body?.maxPerMove === 'number') p.maxPerMove = Math.max(0, Math.round(body.maxPerMove))
+      if (body?.mode) {
+        p.mode = body.mode
+        if (p.type === 'piggie') db.rules.piggie.mode = body.mode
+      }
       return p
+    },
+  },
+  { method: 'GET', pattern: '/tools', handler: () => PET_TOOLS },
+  { method: 'GET', pattern: '/custom-pets', handler: () => db.customPets },
+  {
+    method: 'POST',
+    pattern: '/custom-pets',
+    handler: (_, body: NewCustomPet) => {
+      const name = body?.name?.trim()
+      if (!name) throw new MockApiError('Ponle un nombre a tu Belopet.')
+      if (!body.tools?.length) throw new MockApiError('Elige al menos una herramienta.')
+      const unknown = body.tools.filter((t) => !PET_TOOLS.some((tool) => tool.id === t))
+      if (unknown.length) throw new MockApiError('Hay herramientas que no existen.')
+      const custom: CustomPet = {
+        id: nextId('cp'),
+        name,
+        job: body.job?.trim() || 'Mi Belopet',
+        icon: body.icon,
+        tools: body.tools,
+        maxPerMove: Math.max(0, Math.round(body.maxPerMove ?? 0)),
+        mode: body.mode ?? 'cauteloso',
+        enabled: true,
+        createdAt: new Date().toISOString(),
+      }
+      db.customPets.push(custom)
+      return custom
+    },
+  },
+  {
+    method: 'POST',
+    pattern: '/custom-pets/:id/toggle',
+    handler: ({ id }) => {
+      const c = db.customPets.find((p) => p.id === id)
+      if (!c) throw new MockApiError('No encontramos ese pet.')
+      c.enabled = !c.enabled
+      return c
+    },
+  },
+  {
+    method: 'PATCH',
+    pattern: '/custom-pets/:id',
+    handler: ({ id }, body: Partial<NewCustomPet>) => {
+      const c = db.customPets.find((p) => p.id === id)
+      if (!c) throw new MockApiError('No encontramos ese pet.')
+      if (body?.name !== undefined) {
+        const name = body.name.trim()
+        if (!name) throw new MockApiError('Ponle un nombre a tu Belopet.')
+        c.name = name
+      }
+      if (body?.tools !== undefined) {
+        if (!body.tools.length) throw new MockApiError('Elige al menos una herramienta.')
+        if (body.tools.some((t) => !PET_TOOLS.some((tool) => tool.id === t))) throw new MockApiError('Hay herramientas que no existen.')
+        c.tools = body.tools
+      }
+      if (body?.job !== undefined) c.job = body.job.trim() || 'Mi Belopet'
+      if (body?.icon) c.icon = body.icon
+      if (typeof body?.maxPerMove === 'number') c.maxPerMove = Math.max(0, Math.round(body.maxPerMove))
+      if (body?.mode) c.mode = body.mode
+      return c
+    },
+  },
+  {
+    method: 'DELETE',
+    pattern: '/custom-pets/:id',
+    handler: ({ id }) => {
+      db.customPets = db.customPets.filter((p) => p.id !== id)
+      return { ok: true }
     },
   },
   { method: 'GET', pattern: '/rules', handler: () => db.rules },
@@ -286,6 +366,7 @@ const routes: { method: string; pattern: string; handler: Handler }[] = [
     handler: (_, body: RuleUpdate) => {
       if (!body || !(body.petType in db.rules)) throw new MockApiError('Regla no válida.')
       Object.assign(db.rules[body.petType], body.rules)
+      if (body.petType === 'piggie' && body.rules.mode) pet('piggie')!.mode = body.rules.mode
       return db.rules
     },
   },
@@ -380,11 +461,12 @@ const routes: { method: string; pattern: string; handler: Handler }[] = [
     method: 'POST',
     pattern: '/simulate/income',
     handler: () => {
-      const { settings, rules, pets } = db
+      const { settings, rules, pets, customPets } = db
       db = createDB()
       db.settings = settings
       db.rules = rules
       db.pets = pets
+      db.customPets = customPets
       return { ok: true }
     },
   },
@@ -417,6 +499,8 @@ export async function mockRequest<T>(method: string, path: string, body?: unknow
 export function mockSnapshot() {
   return clone({
     '/pets': db.pets,
+    '/custom-pets': db.customPets,
+    '/tools': PET_TOOLS,
     '/rules': db.rules,
     '/proposals': serializeProposals(),
     '/movements': db.movements,

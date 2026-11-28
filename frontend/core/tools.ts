@@ -1,0 +1,17 @@
+import type { PetTool } from '@/core/types'
+
+/**
+ * Tool catalog a Belopet can use (examples for the demo).
+ * The backend defines the real list; users only combine these, they never create tools.
+ * Any tool with movesMoney: true goes through the Auditor and the user's approval.
+ */
+export const PET_TOOLS: PetTool[] = [
+  { id: 'leer_saldo', name: 'Leer saldo', description: 'Ve cuánto tienes libre y reservado.', movesMoney: false },
+  { id: 'leer_movimientos', name: 'Leer movimientos', description: 'Revisa tus ingresos y gastos recientes.', movesMoney: false },
+  { id: 'detectar_suscripciones', name: 'Detectar suscripciones', description: 'Encuentra cobros recurrentes, duplicados o sin uso.', movesMoney: false },
+  { id: 'enviar_aviso', name: 'Enviarte un aviso', description: 'Te escribe cuando algo merece tu atención.', movesMoney: false },
+  { id: 'mover_alcancia', name: 'Mover a una alcancía', description: 'Propone separar plata en una alcancía.', movesMoney: true },
+  { id: 'mover_rendimiento', name: 'Mover a rendimiento', description: 'Propone poner plata quieta a rendir.', movesMoney: true },
+  { id: 'convertir_moneda', name: 'Convertir moneda', description: 'Propone cambiar entre USD₮ y tu moneda local.', movesMoney: true },
+  { id: 'pagar_servicio', name: 'Pagar un servicio', description: 'Propone pagar un gasto fijo dentro de tu presupuesto.', movesMoney: true },
+]

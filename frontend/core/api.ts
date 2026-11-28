@@ -2,6 +2,10 @@ import { API_URL, USE_MOCK } from '@/core/config'
 import { mockRequest } from '@/core/mock-data'
 import type {
   Box,
+  CustomPet,
+  NewCustomPet,
+  PetMode,
+  PetTool,
   Movement,
   Pet,
   PetType,
@@ -42,7 +46,14 @@ export const fetcher = <T,>(path: string) => request<T>('GET', path)
 export const api = {
   getPets: () => request<Pet[]>('GET', '/pets'),
   togglePet: (tipo: PetType) => request<Pet>('POST', `/pets/${tipo}/toggle`),
-  updatePet: (tipo: PetType, data: { maxPerMove: number }) => request<Pet>('PATCH', `/pets/${tipo}`, data),
+  updatePet: (tipo: PetType, data: { maxPerMove?: number; mode?: PetMode }) => request<Pet>('PATCH', `/pets/${tipo}`, data),
+
+  getTools: () => request<PetTool[]>('GET', '/tools'),
+  getCustomPets: () => request<CustomPet[]>('GET', '/custom-pets'),
+  createCustomPet: (data: NewCustomPet) => request<CustomPet>('POST', '/custom-pets', data),
+  updateCustomPet: (id: string, data: Partial<NewCustomPet>) => request<CustomPet>('PATCH', `/custom-pets/${id}`, data),
+  toggleCustomPet: (id: string) => request<CustomPet>('POST', `/custom-pets/${id}/toggle`),
+  deleteCustomPet: (id: string) => request<{ ok: boolean }>('DELETE', `/custom-pets/${id}`),
 
   getRules: () => request<RuleSet>('GET', '/rules'),
   updateRules: (update: RuleUpdate) => request<RuleSet>('POST', '/rules', update),

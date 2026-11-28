@@ -39,14 +39,23 @@ export const colors = {
   warning: palette.yellow[400],
 } as const
 
+/**
+ * Icon style for every agent/pet image. Change this one value to switch the whole app:
+ * 'outline' = white line art (SVG) · 'flat' = simple 2D color (SVG) · '3d' = Fluent 3D (PNG)
+ */
+export const ICON_STYLE = 'flat' as 'outline' | 'flat' | '3d'
+
+export const agentIcon = (name: string) =>
+  ICON_STYLE === '3d' ? `/pets/${name}.png` : `/pets/${ICON_STYLE}/${name}.svg`
+
 /** One accent per agent. Gradients go from light (top-left) to dark (bottom-right). */
 export const agents = {
-  piggie: { color: '#F472B6', gradient: ['#F472B6', '#BE185D'], image: '/pets/piggie.png' },
-  spike: { color: '#14B8A6', gradient: ['#2DD4BF', '#0F766E'], image: '/pets/spike.png' },
-  taxie: { color: '#FB923C', gradient: ['#FDBA74', '#EA580C'], image: '/pets/taxie.png' },
-  auditor: { color: '#A78BFA', gradient: ['#A78BFA', '#6D28D9'], image: '/pets/auditor.png' },
-  belo: { color: palette.violet[600], gradient: [palette.violet[500], palette.violet[600]], image: '/pets/belo.png' },
-  user: { color: palette.neutral[400], gradient: [palette.neutral[600], palette.neutral[800]], image: '/pets/user.png' },
+  piggie: { color: '#F472B6', gradient: ['#F472B6', '#BE185D'], image: agentIcon('piggie') },
+  spike: { color: '#14B8A6', gradient: ['#2DD4BF', '#0F766E'], image: agentIcon('spike') },
+  taxie: { color: '#FB923C', gradient: ['#FDBA74', '#EA580C'], image: agentIcon('taxie') },
+  auditor: { color: '#A78BFA', gradient: ['#A78BFA', '#6D28D9'], image: agentIcon('auditor') },
+  belo: { color: palette.violet[600], gradient: [palette.violet[500], palette.violet[600]], image: agentIcon('belo') },
+  user: { color: palette.neutral[400], gradient: [palette.neutral[600], palette.neutral[800]], image: agentIcon('user') },
 } as const satisfies Record<string, { color: string; gradient: readonly [string, string]; image: string }>
 
 export const motion = {
