@@ -7,6 +7,7 @@ import { formatUSDShort } from '@/core/format'
 import type { PetMode, RuleUpdate, SpikeRules, TaxieRules, WorkerPetType } from '@/core/types'
 import { cn } from '@/lib/utils'
 import { Card, CheckRow, ChoiceCards, ChoiceChips, Field, IconTile, ProtectionList, Stepper } from '@/components/common'
+import { NaturalRule } from '@/features/settings/natural-rule'
 
 const MODES: readonly { id: PetMode; emoji: string; title: string; text: string }[] = [
   { id: 'cauteloso', emoji: '🐢', title: 'Cauteloso', text: 'Mueve poco y deja más libre.' },
@@ -191,6 +192,7 @@ export function PetSettings() {
           <h2 className="mb-4 font-semibold">Cómo te protegemos</h2>
           <ProtectionList />
         </Card>
+        <NaturalRule />
       </aside>
     </div>
   )

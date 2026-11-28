@@ -15,6 +15,10 @@ export interface Pet {
   mode: PetMode
   enabled: boolean
   locked: boolean
+  /** Nivel del pet: sube cuando cumples tus reglas varias quincenas seguidas. */
+  level?: number
+  /** Quincenas seguidas cumpliendo las reglas. */
+  streakWeeks?: number
 }
 
 /** A tool a pet can use. Tools that move money always need the user's approval. */
@@ -121,6 +125,8 @@ export interface Subscription {
   id: string
   name: string
   amount: number
+  /** Precio mensual anterior, cuando subió de precio. */
+  previousAmount?: number
   chargesThisMonth: number
   daysSinceLastUse: number
   duplicateFrozen: boolean

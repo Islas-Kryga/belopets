@@ -38,7 +38,7 @@ interface MockDB {
   rules: RuleSet
   boxes: Box[]
   subscriptions: Subscription[]
-  proposals: Record<WorkerPetType, ProposalState>
+  proposals: Record<string, ProposalState>
   movements: Movement[]
   status: Status
   settings: Settings
@@ -56,6 +56,8 @@ const initialPets = (): Pet[] => [
     mode: 'equilibrado',
     enabled: true,
     locked: false,
+    level: 2,
+    streakWeeks: 3,
   },
   {
     type: 'spike',
@@ -68,6 +70,8 @@ const initialPets = (): Pet[] => [
     mode: 'equilibrado',
     enabled: true,
     locked: false,
+    level: 2,
+    streakWeeks: 2,
   },
   {
     type: 'taxie',
@@ -80,6 +84,8 @@ const initialPets = (): Pet[] => [
     mode: 'equilibrado',
     enabled: true,
     locked: false,
+    level: 1,
+    streakWeeks: 1,
   },
   {
     type: 'auditor',
@@ -213,7 +219,7 @@ const pastMovements = (): Movement[] => [
 
 const initialSubscriptions = (): Subscription[] => [
   { id: 's-musica', name: 'Música+', amount: 9.99, chargesThisMonth: 2, daysSinceLastUse: 1, duplicateFrozen: false },
-  { id: 's-video', name: 'Cine en casa', amount: 7.5, chargesThisMonth: 1, daysSinceLastUse: 74, duplicateFrozen: false },
+  { id: 's-video', name: 'Cine en casa', amount: 7.5, previousAmount: 5.99, chargesThisMonth: 1, daysSinceLastUse: 74, duplicateFrozen: false },
   { id: 's-nube', name: 'Nube de fotos', amount: 2.99, chargesThisMonth: 1, daysSinceLastUse: 3, duplicateFrozen: false },
 ]
 
@@ -225,7 +231,7 @@ const createDB = (): MockDB => ({
   rules: initialRules(),
   boxes: initialBoxes(),
   subscriptions: initialSubscriptions(),
-  proposals: { taxie: pending(), piggie: pending(), spike: pending() },
+  proposals: { taxie: pending(), piggie: pending(), spike: pending(), 'spike-precio': pending() },
   movements: [
     {
       id: 'm-income',
@@ -336,6 +342,38 @@ function buildProposal(type: WorkerPetType): Proposal | null {
   }
 }
 
+/** Spike caza subidas de precio: la suscripción subió y propone congelarla. */
+function buildPriceHikeProposal(): Proposal | null {
+  const state = db.proposals['spike-precio']
+  const sub = db.subscriptions.find((s) => s.id === 's-video')!
+  const oldPrice = sub.previousAmount ?? sub.amount
+  if (sub.amount <= oldPrice) return null
+  const increase = round(sub.amount - oldPrice)
+  return {
+    id: 'p-spike-precio',
+    petType: 'spike',
+    order: 4,
+    title: `Tu suscripción de ${sub.name} subió de ${formatUSDShort(oldPrice)} a ${formatUSDShort(sub.amount)}`,
+    ruleTitle: 'Avisarme de gastos raros',
+    explanation: `Spike notó que ${sub.name} pasó de ${formatUSDShort(oldPrice)} a ${formatUSDShort(sub.amount)} al mes (+${formatUSDShort(increase)}). ¿La congelo para que no te cobre el aumento?`,
+    amount: sub.amount,
+    reviewedByAuditor: true,
+    status: state.status,
+    approvedAt: state.approvedAt,
+    auditorBlocked: null,
+    effect: { kind: 'freeze-duplicate', subscriptionId: sub.id },
+    before: { label: 'precio mensual', value: sub.amount, unit: 'usd' },
+    after: [{ label: 'precio mensual', value: oldPrice, unit: 'usd' }],
+    doneTitle: `Congeló el aumento de ${sub.name}`,
+    doneWhy: `Spike congeló ${sub.name} para que no te cobre el aumento de ${formatUSDShort(oldPrice)} a ${formatUSDShort(sub.amount)}.`,
+  }
+}
+
+function buildProposalByKey(key: string): Proposal | null {
+  if (key === 'spike-precio') return buildPriceHikeProposal()
+  return buildProposal(key as WorkerPetType)
+}
+
 function auditorCheck(p: Proposal): string | null {
   if (p.status !== 'pending' || p.effect.kind !== 'move') return null
   const cap = pet(p.petType)?.maxPerMove ?? 0
@@ -348,6 +386,7 @@ function auditorCheck(p: Proposal): string | null {
 function serializeProposals(): Proposal[] {
   return (['taxie', 'piggie', 'spike'] as const)
     .map(buildProposal)
+    .concat(buildPriceHikeProposal())
     .filter((p): p is Proposal => p !== null)
     .map((p) => ({ ...p, auditorBlocked: auditorCheck(p) }))
 }
@@ -359,11 +398,12 @@ function addMovement(m: Omit<Movement, 'id' | 'createdAt'>) {
 }
 
 function findProposal(id: string) {
-  const type = id.replace(/^p-/, '') as WorkerPetType
-  if (!(type in db.proposals)) throw new MockApiError('No encontramos esa propuesta.')
-  const proposal = buildProposal(type)
+  const key = id.replace(/^p-/, '')
+  if (!(key in db.proposals)) throw new MockApiError('No encontramos esa propuesta.')
+  const proposal = buildProposalByKey(key)
   if (!proposal) throw new MockApiError('Esa propuesta ya no está activa.')
-  return { type, proposal: { ...proposal, auditorBlocked: auditorCheck(proposal) } }
+  const petType: WorkerPetType = key === 'spike-precio' ? 'spike' : (key as WorkerPetType)
+  return { key, petType, proposal: { ...proposal, auditorBlocked: auditorCheck(proposal) } }
 }
 
 function applyEffect(p: Proposal, direction: 1 | -1) {
@@ -491,52 +531,52 @@ const routes: { method: string; pattern: string; handler: Handler }[] = [
     pattern: '/proposals/:id/approve',
     handler: ({ id }) => {
       if (db.status.paused) throw new MockApiError('Tus pets están en pausa.')
-      const { type, proposal } = findProposal(id)
+      const { key, petType, proposal } = findProposal(id)
       if (proposal.status !== 'pending') throw new MockApiError('Esta propuesta ya no está pendiente.')
-      if (!pet(type)?.enabled) throw new MockApiError(`${pet(type)?.name} está apagado.`)
+      if (!pet(petType)?.enabled) throw new MockApiError(`${pet(petType)?.name} está apagado.`)
       if (proposal.auditorBlocked) throw new MockApiError(proposal.auditorBlocked)
       applyEffect(proposal, 1)
       const movement = addMovement({
-        actor: type,
+        actor: petType,
         title: proposal.doneTitle,
         amount: proposal.amount,
         direction: proposal.effect.kind === 'move' ? 'internal' : 'none',
         why: proposal.doneWhy,
         status: 'done',
       })
-      db.proposals[type] = {
+      db.proposals[key] = {
         status: 'approved',
         approvedAt: new Date().toISOString(),
         movementId: movement.id,
         appliedAmount: proposal.amount,
       }
-      return buildProposal(type)
+      return buildProposalByKey(key)
     },
   },
   {
     method: 'POST',
     pattern: '/proposals/:id/reject',
     handler: ({ id }) => {
-      const { type, proposal } = findProposal(id)
+      const { key, proposal } = findProposal(id)
       if (proposal.status !== 'pending') throw new MockApiError('Esta propuesta ya no está pendiente.')
-      db.proposals[type] = { ...pending(), status: 'rejected' }
+      db.proposals[key] = { ...pending(), status: 'rejected' }
       addMovement({
-        actor: type,
+        actor: proposal.petType,
         title: `${proposal.title} · Rechazado por ti`,
         amount: proposal.amount,
         direction: 'none',
         why: 'Lo rechazaste, así que no se movió nada.',
         status: 'rejected',
       })
-      return buildProposal(type)
+      return buildProposalByKey(key)
     },
   },
   {
     method: 'POST',
     pattern: '/proposals/:id/undo',
     handler: ({ id }) => {
-      const { type, proposal } = findProposal(id)
-      const state = db.proposals[type]
+      const { key, proposal } = findProposal(id)
+      const state = db.proposals[key]
       if (state.status !== 'approved' || !state.approvedAt) throw new MockApiError('No hay nada que deshacer.')
       if (Date.now() - new Date(state.approvedAt).getTime() > UNDO_WINDOW_MS + 2000) {
         throw new MockApiError('Pasaron más de 30 segundos; ya no se puede deshacer.')
@@ -547,8 +587,8 @@ const routes: { method: string; pattern: string; handler: Handler }[] = [
         movement.status = 'undone'
         movement.why = 'Lo deshiciste a tiempo. Todo volvió a como estaba.'
       }
-      db.proposals[type] = pending()
-      return buildProposal(type)
+      db.proposals[key] = pending()
+      return buildProposalByKey(key)
     },
   },
   {

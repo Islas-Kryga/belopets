@@ -178,6 +178,8 @@ export function PetsGrid() {
                   (p) => p.petType === pet.type && p.status === "pending",
                 ).length
               }
+              level={pet.level}
+              streakWeeks={pet.streakWeeks}
             />
             <PetDetails
               can={pet.can}
