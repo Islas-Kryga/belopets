@@ -205,11 +205,35 @@ pre .k{color:#fbbf24}
 .pause-banner.show{display:block}
 .demo-note{font-size:.85rem;color:var(--muted);margin-top:12px}
 
-/* PHONE PREVIEW (estilo v0 de Luis) */
-.phone-zone{display:grid;grid-template-columns:380px 1fr;gap:28px;margin-top:26px;align-items:start}
-@media(max-width:900px){.phone-zone{grid-template-columns:1fr}}
-.phone{width:380px;max-width:100%;margin:0 auto;background:#000;border:1px solid #262626;border-radius:36px;padding:12px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
-.phone-screen{background:#0a0a0a;border-radius:26px;overflow:hidden;position:relative;display:flex;flex-direction:column;height:720px}
+/* BROWSER PREVIEW — WEB APP CON PWA (estilo v0 de Luis) */
+/* BROWSER PREVIEW — WEB APP CON PWA (estilo v0 de Luis) */
+.browser-zone{display:block;margin-top:26px}
+.browser{border:1px solid var(--line2);border-radius:14px;overflow:hidden;background:var(--card);box-shadow:var(--shadow)}
+.browser-chrome{display:flex;align-items:center;gap:12px;padding:10px 14px;background:var(--card2);border-bottom:1px solid var(--line)}
+.bc-dots{display:flex;gap:6px;flex:none}
+.bc-dots span{width:12px;height:12px;border-radius:50%;display:block}
+.bc-dots span:nth-child(1){background:#ff5f57}.bc-dots span:nth-child(2){background:#febc2e}.bc-dots span:nth-child(3){background:#28c840}
+.bc-url{flex:1;display:flex;align-items:center;gap:7px;background:var(--bg2);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:.82rem;color:var(--muted);min-width:0;white-space:nowrap;overflow:hidden}
+.bc-url svg{width:13px;height:13px;flex:none}
+.bc-install{flex:none;background:var(--green);color:#fff;border:0;border-radius:999px;padding:8px 14px;font-weight:800;font-size:.82rem;cursor:pointer;font-family:inherit;transition:filter .2s,transform .2s}
+.bc-install:hover{filter:brightness(1.1);transform:translateY(-1px)}
+.bc-install:disabled{opacity:.75;cursor:default;transform:none}
+.bc-install-msg{display:none;background:var(--green-soft);color:var(--green-text);font-size:.82rem;padding:8px 14px;border-bottom:1px solid var(--line)}
+.browser-screen{background:#0a0a0a;overflow:hidden;position:relative;display:flex;flex-direction:row;height:720px}
+.pv-side{width:210px;flex:none;background:#0d0d0d;border-right:1px solid #1f1f1f;padding:18px 12px;display:flex;flex-direction:column;gap:4px}
+.pv-brand{display:flex;align-items:center;gap:10px;padding:2px 8px 14px;margin-bottom:6px}
+.pv-brand-dot{width:36px;height:36px;border-radius:10px;background:#1e1b2e;color:#c4b5fd;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:.8rem;flex:none}
+.pv-brand b{display:block;color:#fff;font-size:.95rem;line-height:1.2}
+.pv-brand small{color:#737373;font-size:.72rem}
+.pv-side .pv-nav{flex:none;flex-direction:row;justify-content:flex-start;gap:10px;padding:11px 12px;border-radius:10px;font-size:.88rem;text-align:left}
+.pv-side .pv-nav.active{background:#1e1b2e;color:#c4b5fd}
+.pv-side .pv-nav:hover{background:#171717;color:#e5e5e5}
+.pv-side-foot{margin-top:auto;padding-top:12px;border-top:1px solid #1f1f1f;color:#737373;font-size:.75rem;line-height:1.5}
+.pv-main{flex:1;display:flex;flex-direction:column;min-width:0}
+.browser-screen .pv-botbar{display:none}
+@media(max-width:760px){.pv-side{display:none}.browser-screen .pv-botbar{display:flex}.browser-screen{height:680px}.bc-url{font-size:.75rem}}
+.pv-side-cards{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}
+@media(max-width:760px){.pv-side-cards{grid-template-columns:1fr}}
 .pv-top{padding:16px 16px 10px;border-bottom:1px solid #1f1f1f}
 .pv-top .hello{font-size:.85rem;color:#a3a3a3}
 .pv-top .hello b{color:#fff}
@@ -218,9 +242,9 @@ pre .k{color:#fbbf24}
 .pv-badge{font-size:.72rem;font-weight:700;padding:5px 10px;border-radius:999px;border:1px solid #262626;color:#d4d4d4;background:#171717}
 .pv-badge.sim{color:#facc15;border-color:#3f3f1a}
 .pv-badge.pause{color:#f87171;border-color:#451a1a;cursor:pointer;background:#1c0f0f}
-.pv-body{flex:1;overflow-y:auto;padding:14px 14px 8px}
-.pv-screen{display:none}
-.pv-screen.active{display:block}
+.pv-body{flex:1;overflow-y:auto;padding:14px 14px 8px;min-height:0}
+.pv-screen{display:none;width:100%;max-width:720px;margin:0 auto}
+.pv-screen.active{display:block;animation:pvFade .35s ease}
 .pv-botbar{display:flex;border-top:1px solid #1f1f1f;background:#0a0a0a}
 .pv-nav{flex:1;background:none;border:0;color:#737373;font-size:.72rem;font-weight:700;padding:12px 2px 14px;cursor:pointer;font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:4px}
 .pv-nav.active{color:#a78bfa}
@@ -286,7 +310,7 @@ pre .k{color:#fbbf24}
 .pv-box .meta{font-size:.72rem;color:#737373}
 .pv-box .meta em{font-style:normal;color:#facc15}
 .pv-box .bar{height:5px;background:#262626;border-radius:99px;margin-top:8px;overflow:hidden}
-.pv-box .bar i{display:block;height:100%;background:var(--purple);border-radius:99px}
+.pv-box .bar i{display:block;height:100%;background:var(--purple);border-radius:99px;transition:width .6s ease}
 .pv-donut-wrap{display:flex;align-items:center;gap:18px;background:#171717;border:1px solid #262626;border-radius:16px;padding:16px}
 .pv-donut-wrap .legend{font-size:.82rem;color:#a3a3a3}
 .pv-donut-wrap .legend b{color:#fff}
@@ -311,6 +335,29 @@ input[type=range].pv-range{width:100%;accent-color:var(--purple)}
 .pv-field:disabled{color:#a3a3a3}
 .pv-save{width:100%;background:var(--purple);color:#fff;border:0;border-radius:999px;padding:12px;font-weight:800;margin-top:14px;cursor:pointer;font-family:inherit}
 .pv-note{font-size:.8rem;color:#737373;margin-top:10px}
+
+/* ---------- ANIMACIONES DE LA VISTA PREVIA ---------- */
+@keyframes pvFade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes pvPop{from{opacity:0;transform:scale(.94) translateY(6px)}to{opacity:1;transform:none}}
+@keyframes pvSlide{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+@keyframes pvFlash{0%{background:rgba(0,230,118,.28)}100%{background:transparent}}
+.pv-modal.show .pv-modal-card{animation:pvPop .28s ease}
+.pv-notif,.pv-prog{animation:pvSlide .3s ease}
+.pv-bal.flash{animation:pvFlash .8s ease;border-radius:8px}
+.pv-approve,.pv-reject,.pv-chip,.pv-mode,.pv-nav,.pv-save{transition:filter .2s,transform .2s,background .2s}
+.pv-approve:hover:not(:disabled){filter:brightness(1.1);transform:translateY(-1px)}
+.pv-reject:hover:not(:disabled),.pv-chip:hover,.pv-mode:hover{filter:brightness(1.25)}
+.pv-nav:hover{filter:brightness(1.3)}
+#pv-seg-dis,#pv-seg-tax,#pv-seg-ren{transition:stroke-dasharray .6s ease,stroke-dashoffset .6s ease}
+.log li{animation:pvFade .3s ease}
+.browser-screen.light .pv-side{background:#eef3ef;border-right-color:#dde5de}
+.browser-screen.light .pv-brand b{color:#15211a}
+.browser-screen.light .pv-brand small{color:#7c8c81}
+.browser-screen.light .pv-brand-dot{background:#efecfd;color:#5b4bc4}
+.browser-screen.light .pv-side .pv-nav{color:#55665c}
+.browser-screen.light .pv-side .pv-nav.active{background:#efecfd;color:#5b4bc4}
+.browser-screen.light .pv-side .pv-nav:hover{background:#e2ebe4;color:#15211a}
+.browser-screen.light .pv-side-foot{color:#7c8c81;border-top-color:#dde5de}
 
 /* GALLERY */
 .gallery{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-top:26px}
@@ -357,77 +404,77 @@ footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between;
 [data-theme="dark"] .pill-violet{color:#c4b5fd}
 [data-theme="dark"] .callout p{color:#d1e7d8}
 [data-theme="dark"] .callout p b,[data-theme="dark"] .callout blockquote{color:#fff}
-[data-theme="light"] .phone{box-shadow:0 20px 60px rgba(18,32,25,.18)}
-.phone-screen.light .pv-card p b{color:#15211a}
+[data-theme="light"] .browser{box-shadow:0 20px 60px rgba(18,32,25,.18)}
+.browser-screen.light .pv-card p b{color:#15211a}
 
 /* ---------- VISTA PREVIA: MODO CLARO DEL TELÉFONO ---------- */
-.phone-screen.light{background:#f4f6f4}
-.phone-screen.light .pv-top{border-bottom-color:#dde5de}
-.phone-screen.light .hello{color:#55665c}
-.phone-screen.light .hello b,.phone-screen.light .pv-bal{color:#15211a}
-.phone-screen.light .pv-badge{border-color:#c9d6cd;color:#3d4a42;background:#fff}
-.phone-screen.light .pv-badge.sim{color:#854d0e;border-color:#e8d48a;background:#fdf6e0}
-.phone-screen.light .pv-badge.pause{color:#b91c1c;border-color:#f3c2c2;background:#fde8e8}
-.phone-screen.light .pv-bubble{background:#eef4f0;border-color:#d5e2d9;color:#223129}
-.phone-screen.light .pv-bubble .pv-botname{color:#5b4bc4}
-.phone-screen.light .pv-delegate{color:#55665c}
-.phone-screen.light .pv-delegate b{color:#15211a}
-.phone-screen.light .pv-sec-title{color:#15211a}
-.phone-screen.light .pv-sec-title span{color:#55665c}
-.phone-screen.light .pv-card{background:#fff;border-color:#dde5de}
-.phone-screen.light .pv-card h4{color:#15211a !important}
-.phone-screen.light .pv-pet{color:#15211a}
-.phone-screen.light .pv-pend{color:#854d0e;border-color:#e8d48a;background:#fdf6e0}
-.phone-screen.light .pv-rulechip{background:#eef3ef;color:#3d4a42}
-.phone-screen.light .pv-card p{color:#55665c !important}
-.phone-screen.light .pv-beforeafter{background:#f4f6f4;border-color:#dde5de}
-.phone-screen.light .pv-beforeafter .row{color:#15211a}
-.phone-screen.light .pv-beforeafter .row small{color:#55665c}
-.phone-screen.light .pv-beforeafter .arrow{color:#7c8c81}
-.phone-screen.light .pv-tag.low{background:#e0f2e9;color:#0b6e4c}
-.phone-screen.light .pv-tag.med{background:#fdf1de;color:#854d0e}
-.phone-screen.light .pv-tag.aud{background:#efecfd;color:#5b4bc4}
-.phone-screen.light .pv-reject{background:#eef3ef;color:#15211a}
-.phone-screen.light .pv-expire{color:#7c8c81}
-.phone-screen.light .pv-done.ok{color:#0b6e4c}
-.phone-screen.light .pv-done.no{color:#b91c1c}
-.phone-screen.light .pv-chatbar input{background:#fff;border-color:#c9d6cd;color:#15211a}
-.phone-screen.light .pv-chip{background:#efecfd;border-color:#d5cdef;color:#5b4bc4}
-.phone-screen.light .pv-msg.bot{background:#eef4f0;border-color:#d5e2d9;color:#223129}
-.phone-screen.light .pv-msg.bot b{color:#15211a}
-.phone-screen.light .pv-msg.sys{background:#fff;border-color:#dde5de;color:#55665c}
-.phone-screen.light .pv-prog{background:#e0f2e9;border-color:#bfe0cd;color:#14532d}
-.phone-screen.light .pv-notif{background:#fdf6e0;border-color:#e8d48a;color:#5c4a12}
-.phone-screen.light .pv-notif b{color:#15211a}
-.phone-screen.light .pv-notif .no{background:#eef3ef;color:#15211a}
-.phone-screen.light .pv-box{background:#fff;border-color:#dde5de}
-.phone-screen.light .pv-box small{color:#55665c}
-.phone-screen.light .pv-box b{color:#15211a}
-.phone-screen.light .pv-box .meta{color:#7c8c81}
-.phone-screen.light .pv-box .meta em{color:#854d0e !important}
-.phone-screen.light .pv-box .bar{background:#dde5de}
-.phone-screen.light .pv-donut-wrap{background:#fff;border-color:#dde5de}
-.phone-screen.light .pv-donut-wrap .legend{color:#55665c}
-.phone-screen.light .pv-donut-wrap .legend b{color:#15211a}
-.phone-screen.light .pv-donut-wrap circle[stroke="#262626"]{stroke:#dde5de}
-.phone-screen.light .pv-donut-wrap div b{color:#15211a !important}
-.phone-screen.light .pv-donut-wrap div small{color:#7c8c81 !important}
-.phone-screen.light .pv-botbar{border-top-color:#dde5de;background:#fff}
-.phone-screen.light .pv-nav{color:#7c8c81}
-.phone-screen.light .pv-nav.active{color:#6d28d9}
-.phone-screen.light .pv-switch-row{border-bottom-color:#dde5de;color:#15211a}
-.phone-screen.light .pv-switch-row small{color:#7c8c81}
-.phone-screen.light .pv-modal{background:rgba(21,33,26,.45)}
-.phone-screen.light .pv-modal-card{background:#fff;border-color:#dde5de}
-.phone-screen.light .pv-modal-card h4{color:#15211a}
-.phone-screen.light .pv-modal-card p{color:#55665c}
-.phone-screen.light .pv-mode{background:#eef3ef;color:#3d4a42}
-.phone-screen.light .pv-mode.active{background:#6d28d9;color:#fff}
-.phone-screen.light .pv-cando{color:#55665c}
-.phone-screen.light .pv-cando b{color:#15211a}
-.phone-screen.light .pv-field{background:#fff;border-color:#c9d6cd;color:#15211a}
-.phone-screen.light .pv-field:disabled{color:#7c8c81}
-.phone-screen.light .pv-note{color:#7c8c81}
+.browser-screen.light{background:#f4f6f4}
+.browser-screen.light .pv-top{border-bottom-color:#dde5de}
+.browser-screen.light .hello{color:#55665c}
+.browser-screen.light .hello b,.browser-screen.light .pv-bal{color:#15211a}
+.browser-screen.light .pv-badge{border-color:#c9d6cd;color:#3d4a42;background:#fff}
+.browser-screen.light .pv-badge.sim{color:#854d0e;border-color:#e8d48a;background:#fdf6e0}
+.browser-screen.light .pv-badge.pause{color:#b91c1c;border-color:#f3c2c2;background:#fde8e8}
+.browser-screen.light .pv-bubble{background:#eef4f0;border-color:#d5e2d9;color:#223129}
+.browser-screen.light .pv-bubble .pv-botname{color:#5b4bc4}
+.browser-screen.light .pv-delegate{color:#55665c}
+.browser-screen.light .pv-delegate b{color:#15211a}
+.browser-screen.light .pv-sec-title{color:#15211a}
+.browser-screen.light .pv-sec-title span{color:#55665c}
+.browser-screen.light .pv-card{background:#fff;border-color:#dde5de}
+.browser-screen.light .pv-card h4{color:#15211a !important}
+.browser-screen.light .pv-pet{color:#15211a}
+.browser-screen.light .pv-pend{color:#854d0e;border-color:#e8d48a;background:#fdf6e0}
+.browser-screen.light .pv-rulechip{background:#eef3ef;color:#3d4a42}
+.browser-screen.light .pv-card p{color:#55665c !important}
+.browser-screen.light .pv-beforeafter{background:#f4f6f4;border-color:#dde5de}
+.browser-screen.light .pv-beforeafter .row{color:#15211a}
+.browser-screen.light .pv-beforeafter .row small{color:#55665c}
+.browser-screen.light .pv-beforeafter .arrow{color:#7c8c81}
+.browser-screen.light .pv-tag.low{background:#e0f2e9;color:#0b6e4c}
+.browser-screen.light .pv-tag.med{background:#fdf1de;color:#854d0e}
+.browser-screen.light .pv-tag.aud{background:#efecfd;color:#5b4bc4}
+.browser-screen.light .pv-reject{background:#eef3ef;color:#15211a}
+.browser-screen.light .pv-expire{color:#7c8c81}
+.browser-screen.light .pv-done.ok{color:#0b6e4c}
+.browser-screen.light .pv-done.no{color:#b91c1c}
+.browser-screen.light .pv-chatbar input{background:#fff;border-color:#c9d6cd;color:#15211a}
+.browser-screen.light .pv-chip{background:#efecfd;border-color:#d5cdef;color:#5b4bc4}
+.browser-screen.light .pv-msg.bot{background:#eef4f0;border-color:#d5e2d9;color:#223129}
+.browser-screen.light .pv-msg.bot b{color:#15211a}
+.browser-screen.light .pv-msg.sys{background:#fff;border-color:#dde5de;color:#55665c}
+.browser-screen.light .pv-prog{background:#e0f2e9;border-color:#bfe0cd;color:#14532d}
+.browser-screen.light .pv-notif{background:#fdf6e0;border-color:#e8d48a;color:#5c4a12}
+.browser-screen.light .pv-notif b{color:#15211a}
+.browser-screen.light .pv-notif .no{background:#eef3ef;color:#15211a}
+.browser-screen.light .pv-box{background:#fff;border-color:#dde5de}
+.browser-screen.light .pv-box small{color:#55665c}
+.browser-screen.light .pv-box b{color:#15211a}
+.browser-screen.light .pv-box .meta{color:#7c8c81}
+.browser-screen.light .pv-box .meta em{color:#854d0e !important}
+.browser-screen.light .pv-box .bar{background:#dde5de}
+.browser-screen.light .pv-donut-wrap{background:#fff;border-color:#dde5de}
+.browser-screen.light .pv-donut-wrap .legend{color:#55665c}
+.browser-screen.light .pv-donut-wrap .legend b{color:#15211a}
+.browser-screen.light .pv-donut-wrap circle[stroke="#262626"]{stroke:#dde5de}
+.browser-screen.light .pv-donut-wrap div b{color:#15211a !important}
+.browser-screen.light .pv-donut-wrap div small{color:#7c8c81 !important}
+.browser-screen.light .pv-botbar{border-top-color:#dde5de;background:#fff}
+.browser-screen.light .pv-nav{color:#7c8c81}
+.browser-screen.light .pv-nav.active{color:#6d28d9}
+.browser-screen.light .pv-switch-row{border-bottom-color:#dde5de;color:#15211a}
+.browser-screen.light .pv-switch-row small{color:#7c8c81}
+.browser-screen.light .pv-modal{background:rgba(21,33,26,.45)}
+.browser-screen.light .pv-modal-card{background:#fff;border-color:#dde5de}
+.browser-screen.light .pv-modal-card h4{color:#15211a}
+.browser-screen.light .pv-modal-card p{color:#55665c}
+.browser-screen.light .pv-mode{background:#eef3ef;color:#3d4a42}
+.browser-screen.light .pv-mode.active{background:#6d28d9;color:#fff}
+.browser-screen.light .pv-cando{color:#55665c}
+.browser-screen.light .pv-cando b{color:#15211a}
+.browser-screen.light .pv-field{background:#fff;border-color:#c9d6cd;color:#15211a}
+.browser-screen.light .pv-field:disabled{color:#7c8c81}
+.browser-screen.light .pv-note{color:#7c8c81}
 
 </style>
 </head>
@@ -671,25 +718,24 @@ footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between;
     <p class="eyebrow">Equipo Sirio Code · 5/5 · Válido</p>
     <h2>Quién hace qué</h2>
     <div class="team">
-      <div class="card member"><div class="avatar">JI</div><b>Julio César Islas Espino</b><small>Coordinación: repo, página, integración final y envío en HackRadar</small><span class="pill pill-green">Belotag $islaskryga ✓ listo</span></div>
-      <div class="card member"><div class="avatar">LA</div><b>Luis Eduardo Ascanio Jimenez</b><small>Frontend: web app responsiva, vistas en v0</small><span class="pill pill-green">Belotag ✓ listo</span></div>
-      <div class="card member"><div class="avatar">CR</div><b>Carlos Mario Ruiz Pinacho</b><small>Backend / agentes: LangGraph, MCP simulado, tools por pet, Auditor, design system</small><span class="pill pill-amber">Belotag pendiente</span></div>
-      <div class="card member"><div class="avatar">JS</div><b>Josias Santiago Segura Villamarin</b><small>Full stack con IA: apoyo backend/frontend, integración MCP, eval harness</small><span class="pill pill-amber">Belotag pendiente</span></div>
-      <div class="card member"><div class="avatar">AS</div><b>Adriano Fabrizio Saavedra Guerra</b><small>Negocio y pitch: guion, video de 3 min, presentación, README</small><span class="pill pill-amber">Belotag pendiente</span></div>
+      <div class="card member"><div class="avatar">JI</div><b>Julio César Islas Espino</b><small>Frontend con Luis (features Configuración y Pets) · Coordinación: repo, página, integración final y envío en HackRadar</small><span class="pill pill-green">Belotag $islaskryga ✓ listo</span></div>
+      <div class="card member"><div class="avatar">LA</div><b>Luis Eduardo Ascanio Jimenez</b><small>Frontend con Julio: web app responsiva, vistas en v0, design system y mockup</small><span class="pill pill-green">Belotag ✓ listo</span></div>
+      <div class="card member"><div class="avatar">CR</div><b>Carlos Mario Ruiz Pinacho</b><small>Backend con Santiago: LangGraph, MCP, tools por pet, Auditor, endpoints</small><span class="pill pill-amber">Belotag pendiente</span></div>
+      <div class="card member"><div class="avatar">JS</div><b>Josias Santiago Segura Villamarin</b><small>Backend con Carlos: full stack con IA, integración MCP, eval harness</small><span class="pill pill-amber">Belotag pendiente</span></div>
+      <div class="card member"><div class="avatar">AS</div><b>Adriano Fabrizio Saavedra Guerra</b><small>Pitch: guion, video de 3 min, presentación, README</small><span class="pill pill-amber">Belotag pendiente</span></div>
     </div>
-    <p class="demo-note"><b>Ana Villamarin — por aclarar:</b> se unió al grupo de WhatsApp (+57 312 5169688, Colombia), pero NO es integrante del equipo en HackRadar (5/5 completo). Sus mensajes van firmados “Josias” y el rol declarado (full stack con IA) coincide con el de Josias. No se le asigna rol.</p>
+    <p class="demo-note"><b>Ana Villamarin — por aclarar:</b> se unió al grupo de WhatsApp (+57 312 5169688, Colombia), pero NO es integrante del equipo en HackRadar (5/5 completo). Sus mensajes van firmados “Josias” y el rol declarado (full stack con IA) coincide con el de Josias. No se le asigna rol formal. Sí está ayudando: mandó el PDF de pantallas y endpoints y está configurando la API de Meta para comunicación por WhatsApp.</p>
     <div class="tbl-wrap">
       <table class="t">
-        <tr><th colspan="4" style="color:var(--yellow)">Propuesta de división de tareas — PROPUESTA, NO DECIDIDA (el grupo aún no la decide)</th></tr>
+        <tr><th colspan="4" style="color:var(--yellow)">División de tareas — ACORDADA 27 nov 19:57 (Julio)</th></tr>
         <tr><th>Persona</th><th>Construye</th><th>Entregable concreto</th><th>Depende de</th></tr>
-        <tr><td><b>Luis — Frontend</b></td><td>Vistas de v0 en React web responsiva: panel, cards de pets, tarjeta de aprobación, saldos, historial, navegación abajo.</td><td>Prototipo subido al repo + app web corriendo con la demo.</td><td>Nada: las vistas ya existen.</td></tr>
-        <tr><td><b>Carlos — Backend / agentes</b></td><td>LangGraph + Belo Bot, MCP simulado (FastMCP), tools por pet, Auditor y design system.</td><td>Servidor con endpoints y los 3 pets proponiendo.</td><td>Acordar endpoints con Luis.</td></tr>
-        <tr><td><b>Josias — Full stack con IA</b></td><td>Apoyo backend y frontend; integración del MCP (simulado ahora, real cuando aprueben el acceso) y mini eval harness con 3 escenarios.</td><td>MCP conectado + 3 pruebas que pasan antes del Demo Day.</td><td>MCP simulado de Carlos.</td></tr>
-        <tr><td><b>Adriano — Negocio y pitch</b></td><td>Guion del video de 3 minutos, presentación, README y grabación con Recordly.</td><td>Video pitch + presentación listos el sábado.</td><td>La demo funcionando.</td></tr>
-        <tr><td><b>Julio — Coordinación</b></td><td>Repo, página, integración final y envío en HackRadar. <b>Además mantiene dos features: Configuración y Pets (Tus Belopets).</b></td><td>Proyecto enviado antes del cierre + features de Configuración y Pets.</td><td>Todo lo anterior.</td></tr>
+        <tr><td><b>Julio + Luis — Frontend</b></td><td>Web app responsiva en React (vistas de v0): panel, cards de pets, tarjeta de aprobación, saldos, historial, navegación. Design system y mockup primero. <b>Julio además: features Configuración y Pets (Tus Belopets).</b></td><td>Prototipo subido al repo + app web corriendo con la demo.</td><td>Mockup aprobado para construir core y common.</td></tr>
+        <tr><td><b>Carlos + Santiago — Backend / agentes</b></td><td>LangGraph + Belo Bot, MCP simulado (FastMCP), tools por pet, Auditor, endpoints y mini eval harness con 3 escenarios.</td><td>Servidor con endpoints y los 3 pets proponiendo; MCP conectado.</td><td>Confirmar el lenguaje del backend; acordar endpoints con el frontend.</td></tr>
+        <tr><td><b>Adriano — Pitch</b></td><td>Guion del video de 3 minutos, presentación, README y grabación con Recordly.</td><td>Video pitch + presentación listos el sábado.</td><td>La demo funcionando.</td></tr>
+        <tr><td><b>Julio — Coordinación</b></td><td>Repo, página, integración final y envío en HackRadar.</td><td>Proyecto enviado antes del cierre.</td><td>Todo lo anterior.</td></tr>
       </table>
     </div>
-    <p class="demo-note"><b>Orden sugerido:</b> 1) Luis sube el prototipo al repo. 2) Carlos levanta el MCP simulado con datos precargados. 3) Josias conecta frontend con backend por polling. 4) Adriano graba el pitch sobre la demo real. 5) Julio integra, verifica y envía. <b>Falta decidir:</b> confirmar (o cambiar) esta propuesta; quién graba el video de respaldo; quién presenta en el Demo Day; el rol de Ana; qué hacer si el MCP real llega a mitad del fin de semana.</p>
+    <p class="demo-note"><b>Orden de trabajo:</b> 1) Frontend: design system + mockup (Julio + Luis). 2) Backend: MCP simulado con datos precargados (Carlos + Santiago). 3) Conectar frontend con backend por polling. 4) Adriano graba el pitch sobre la demo real. 5) Julio integra, verifica y envía. <b>Falta decidir:</b> quién graba el video de respaldo; quién presenta en el Demo Day; qué hacer si el MCP real llega a mitad del fin de semana.</p>
     <div class="callout" style="margin-top:18px">
       <h3>Reglas de organización (Julio, 27 nov)</h3>
       <p><b>Reutilización:</b> los componentes —por ejemplo los filtros— se <b>reutilizan en las diferentes partes</b> de la app, según se pongan de acuerdo.</p>
@@ -705,16 +751,16 @@ footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between;
     <h2>Un feature, un responsable, un tope</h2>
     <div class="tbl-wrap">
       <table class="t">
-        <tr><th>Feature</th><th>Qué hace</th><th>Tools y topes</th><th>Lo construye (propuesta)</th></tr>
-        <tr><td><b>Piggie</b></td><td>Detecta dinero quieto (libre &gt; $300) y lo mueve a rendimiento, tope $100. Automatiza Mis alcancías; MEXt 4,50%.</td><td><code>leerSaldoLibre</code>, <code>moverARendimiento</code>, <code>crearAlcancia</code>. Tope $100 por movimiento.</td><td>Carlos (backend) + Luis (card)</td></tr>
-        <tr><td><b>Spike</b></td><td>Vigila duplicados y gastos raros. Propone congelar o cancelar; nunca cancela solo.</td><td><code>listarSuscripciones</code>, <code>detectarDuplicados</code>, <code>congelarCargo</code>. Solo propone.</td><td>Carlos + Luis</td></tr>
-        <tr><td><b>Taxie</b></td><td>Al llegar un pago separa 15% para impuestos (siempre etiquetado como estimación).</td><td><code>detectarPago</code>, <code>separarImpuestos</code>, <code>resumenEstimacion</code>. 15% del pago entrante.</td><td>Carlos + Luis</td></tr>
-        <tr><td><b>Pagos programados</b></td><td>Paga a trabajadores y programa sus pagos.</td><td><code>programar_pago</code>, <code>pagar_trabajador</code>. Solo con aprobación.</td><td>Carlos + Luis</td></tr>
-        <tr><td><b>Auditor</b></td><td>Revisa cada propuesta contra los topes y escribe la explicación simple; detiene lo que no cuadra.</td><td>Revisión de reglas + explicación. Es un freno, no un gasto.</td><td>Carlos (+ Josias)</td></tr>
-        <tr><td><b>Belo Bot</b></td><td>Chatbot: recibe el pedido en lenguaje normal y lo delega al pet correcto.</td><td>Orquestación LangGraph. No mueve dinero por su cuenta.</td><td>Carlos</td></tr>
-        <tr><td><b>Tarjeta de aprobación</b></td><td>Propuesta, regla, explicación y saldo después. Aprobar / Rechazar y Deshacer.</td><td><code>GET /api/proposals?status=pending&amp;since=…</code> (polling cada 2–3 s). Mismo formato para todos los pets.</td><td>Luis</td></tr>
-        <tr><td><b>Pausar todos</b></td><td>Un toque y ningún pet propone nada; cada card tiene su propio interruptor.</td><td><code>POST /api/pause-all</code>, <code>POST /api/pets/{tipo}/toggle</code>.</td><td>Luis + Carlos</td></tr>
-        <tr><td><b>Historial y saldos</b></td><td>Registro explicado de todo: quién, qué regla, cuánto, saldo antes y después, con recibo.</td><td><code>GET /api/movements</code>, <code>GET /api/boxes</code>, <code>GET /api/subscriptions</code>.</td><td>Luis + Carlos</td></tr>
+        <tr><th>Feature</th><th>Qué hace</th><th>Tools y topes</th><th>Lo construye (acordado 27 nov)</th></tr>
+        <tr><td><b>Piggie</b></td><td>Detecta dinero quieto (libre &gt; $300) y lo mueve a rendimiento, tope $100. Automatiza Mis alcancías; MEXt 4,50%.</td><td><code>leerSaldoLibre</code>, <code>moverARendimiento</code>, <code>crearAlcancia</code>. Tope $100 por movimiento.</td><td>Backend: Carlos + Santiago · Card: Julio + Luis</td></tr>
+        <tr><td><b>Spike</b></td><td>Vigila duplicados y gastos raros. Propone congelar o cancelar; nunca cancela solo.</td><td><code>listarSuscripciones</code>, <code>detectarDuplicados</code>, <code>congelarCargo</code>. Solo propone.</td><td>Backend: Carlos + Santiago · Card: Julio + Luis</td></tr>
+        <tr><td><b>Taxie</b></td><td>Al llegar un pago separa 15% para impuestos (siempre etiquetado como estimación).</td><td><code>detectarPago</code>, <code>separarImpuestos</code>, <code>resumenEstimacion</code>. 15% del pago entrante.</td><td>Backend: Carlos + Santiago · Card: Julio + Luis</td></tr>
+        <tr><td><b>Pagos programados</b></td><td>Paga a trabajadores y programa sus pagos.</td><td><code>programar_pago</code>, <code>pagar_trabajador</code>. Solo con aprobación.</td><td>Backend: Carlos + Santiago · Card: Julio + Luis</td></tr>
+        <tr><td><b>Auditor</b></td><td>Revisa cada propuesta contra los topes y escribe la explicación simple; detiene lo que no cuadra.</td><td>Revisión de reglas + explicación. Es un freno, no un gasto.</td><td>Carlos + Santiago</td></tr>
+        <tr><td><b>Belo Bot</b></td><td>Chatbot: recibe el pedido en lenguaje normal y lo delega al pet correcto.</td><td>Orquestación LangGraph. No mueve dinero por su cuenta.</td><td>Carlos + Santiago</td></tr>
+        <tr><td><b>Tarjeta de aprobación</b></td><td>Propuesta, regla, explicación y saldo después. Aprobar / Rechazar y Deshacer.</td><td><code>GET /api/proposals?status=pending&amp;since=…</code> (polling cada 2–3 s). Mismo formato para todos los pets.</td><td>Julio + Luis</td></tr>
+        <tr><td><b>Pausar todos</b></td><td>Un toque y ningún pet propone nada; cada card tiene su propio interruptor.</td><td><code>POST /api/pause-all</code>, <code>POST /api/pets/{tipo}/toggle</code>.</td><td>Julio + Luis + Carlos + Santiago</td></tr>
+        <tr><td><b>Historial y saldos</b></td><td>Registro explicado de todo: quién, qué regla, cuánto, saldo antes y después, con recibo.</td><td><code>GET /api/movements</code>, <code>GET /api/boxes</code>, <code>GET /api/subscriptions</code>.</td><td>Julio + Luis + Carlos + Santiago</td></tr>
       </table>
     </div>
     <p class="demo-note"><b>La demo: un solo arco, 60 segundos.</b> 1) Llega el pago: $500 USDC. 2) Taxie separa $75 (15%). 3) Piggie mueve $100 a rendimiento (4,50% → $4.50/año; saldo después: $325 libres). 4) Spike: suscripción de música cobrada dos veces, ¿congelo el duplicado? 5) Cierre con Pausar todos. Regla de oro: una sola operación se ejecuta completa en vivo (la de Piggie). Si algo falla, el video pregrabado del sábado es el respaldo.</p>
@@ -726,7 +772,7 @@ footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between;
     </div>
     <div class="callout" style="margin-top:18px">
       <h3>Plan de trabajo de frontend en 3 etapas (Julio, 27 nov)</h3>
-      <p><b>Etapa 1 — Design system y mockup:</b> primero se diseña el design system y se crea el <b>mockup</b>. Es el primer trabajo del frontend.</p>
+      <p><b>Etapa 1 — Design system y mockup (Julio + Luis):</b> primero se diseña el design system y se crea el <b>mockup</b>. Es el primer trabajo del frontend.</p>
       <p style="margin-top:8px"><b>Etapa 2 — Core y common (solo con el mockup aprobado):</b> cuando digamos “ok, ya está chido, ya está aprobado”, se <b>delegan las features</b> y se construyen el <b>core</b> y el <b>common</b>. Esta es la parte donde van a enfrentar <b>más conflictos</b> al desarrollar, por eso va antes de las features.</p>
       <p style="margin-top:8px"><b>Etapa 3 — Features:</b> con el core y el common listos, hacer las features es más fácil: cada quien mete <b>su propia lógica en su feature</b>, usando los componentes de common y el core. La IA puede hacer lo suyo dentro de cada feature, pero recordando que <b>tiene que usar common</b>.</p>
       <p style="margin-top:8px"><b>Regla Git (Carlos, aceptada por Julio):</b> cada quien crea <b>su propia rama</b> para trabajar.</p>
@@ -816,6 +862,21 @@ setInterval(<span class="k">async</span> () =&gt; {
     <p class="eyebrow">Para construir · Empieza aquí</p>
     <h2>Si vas a construir esto, empieza por aquí</h2>
     <p class="sub">Esta página es el documento para construir: el plan (Parte 1) y cómo queda (Parte 2). El código vive en el repo <a href="https://github.com/Islas-Kryga/belopets" target="_blank" rel="noopener">Islas-Kryga/belopets</a>. Esta página es el archivo <code>index.html</code> en la raíz del repo — se edita solo ese archivo y se publica en GitHub Pages.</p>
+    <div class="callout" style="margin-top:18px">
+      <h3>Decisiones acordadas — así se construye (Julio y el equipo, 27 nov)</h3>
+      <p>Si una IA (Claude u otra) va a construir este proyecto, estas son las maneras en las que el equipo y Julio quedaron. Sin ambigüedad: se construye así.</p>
+      <ul>
+        <li><b>Web app responsiva con PWA:</b> el apartado de Belopets dentro de la app de Belo. Se instala desde el navegador (botón “Instalar app”), con ícono en inicio y a pantalla completa. <b>Sin app nativa, sin APK, sin tienda de apps, sin Capacitor.</b> La misma app en escritorio y en teléfono.</li>
+        <li><b>Frontend — Julio + Luis:</b> React + v0 (Next.js 16 + React 19 + Tailwind 4 + shadcn/ui). Julio además lleva las features Configuración y Pets.</li>
+        <li><b>Backend — Carlos + Santiago:</b> LangGraph + LangChain, un solo MCP (simulado ahora, real cuando aprueben el acceso), tool calling por pet, Auditor, polling a <code>GET /api/proposals</code> cada 2–3 s.</li>
+        <li><b>Lenguaje del backend — PENDIENTE DE CONFIRMACIÓN:</b> acordado Python + FastAPI, pero el scaffold del repo es Node + TypeScript + LangChain JS. No se escribe código de backend hasta que el equipo lo confirme.</li>
+        <li><b>MCP real:</b> <code>https://b2b.belo.app/mcp</code>, OAuth, sin client ID ni secreto. Aprobación en 2 pasos: el agente pide cotización y el usuario aprueba con link de Belo + código por correo; sin aprobación nada se ejecuta; el link vence en 15 minutos.</li>
+        <li><b>Datos sintéticos</b> en la demo (nada real de usuarios ni de Belo). <b>Login omitido o falso</b> para el MVP: no se gestionan muchos usuarios.</li>
+        <li><b>Los 3 candados:</b> “Pedir mi aprobación siempre” no se puede apagar; topes por movimiento y por día; el Auditor revisa cada propuesta.</li>
+        <li><b>Design system:</b> todo sale de <code>components/common</code>; dentro de una feature no se crean botones ni componentes nuevos. Plan en 3 etapas: 1) design system + mockup, 2) core y common (solo con el mockup aprobado), 3) features. Cada quien en su propia rama.</li>
+        <li><b>Pitch — Adriano:</b> video de 3 minutos grabado con Recordly sobre la app real, presentación y README.</li>
+      </ul>
+    </div>
     <div class="grid2">
       <div class="card box">
         <h3>Qué es LangGraph, en 30 segundos</h3>
@@ -848,7 +909,7 @@ setInterval(<span class="k">async</span> () =&gt; {
     <div class="honest" style="margin-top:18px">
       <h3>Dos cosas por confirmar antes de avanzar</h3>
       <p><b>1 · Lenguaje del backend.</b> La decisión inicial era Python + FastAPI, y el README del frontend también dice FastAPI. Pero el scaffold real que está en el repo (<code>backend/package.json</code>) es <b>Node + TypeScript + LangChain JS</b> (<code>@langchain/core</code>, <code>langchain</code>). El equipo debe confirmar el lenguaje: si se queda Node, el grafo sería LangGraph JS (<code>@langchain/langgraph</code>, aún no en las dependencias); si se cambia a Python, hay que rehacer el scaffold. No se escribe código de backend hasta decidirlo.</p>
-      <p style="margin-top:8px"><b>2 · División de roles.</b> El <code>README.md</code> del repo trae otra división (Julio = backend + agentes, Carlos = frontend, Luis = fullstack y móvil) que <b>no coincide</b> con lo pusheado (Luis subió el frontend, Carlos el scaffold del backend) ni con lo acordado en el Meet (Luis frontend, Carlos backend/agentes, Julio coordinación + features Configuración y Pets). Esta página sigue lo acordado y lo pusheado; el README hay que corregirlo cuando el equipo confirme.</p>
+      <p style="margin-top:8px"><b>2 · División de roles — ACORDADA 27 nov 19:57.</b> Frontend: Julio + Luis; Backend: Carlos + Santiago; Pitch: Adriano. El <code>README.md</code> del repo trae otra división (Julio = backend + agentes, Carlos = frontend, Luis = fullstack y móvil) que <b>no coincide</b> con lo acordado ni con lo pusheado; el README hay que corregirlo.</p>
     </div>
     <div class="grid2" style="margin-top:18px">
       <div class="card box">
@@ -990,12 +1051,28 @@ setInterval(<span class="k">async</span> () =&gt; {
 <section>
   <div class="wrap">
     <p class="eyebrow">Parte 2 · Cómo va a quedar</p>
-    <h2>Así se ve Belopets dentro de Belo: pícale, es interactiva</h2>
-    <p class="sub">Vista previa interactiva del prototipo de Luis (v0). Las capturas de Luis son <b style="color:var(--ink)">vistas de escritorio del apartado de Belopets dentro de la app de Belo</b> —con operaciones de ingresar dinero, enviar dinero, compartir las cajitas de ahorro y todos los movimientos— y aquí la ves en su vista móvil. Aprueba las 3 tarjetas, apaga un pet, abre el chat y escríbele a Belo Bot: “quiero ahorrar 500 cada mes”.</p>
+    <h2>Así se ve Belopets dentro de Belo: web app con PWA — pícale, es interactiva</h2>
+    <p class="sub">Vista previa interactiva del prototipo de Luis (v0). Las capturas de Luis son <b style="color:var(--ink)">vistas de escritorio del apartado de Belopets dentro de la app de Belo</b> —con operaciones de ingresar dinero, enviar dinero, compartir las cajitas de ahorro y todos los movimientos— y aquí la ves como se ve en el navegador de escritorio, con su menú lateral. En el teléfono es la misma app, responsiva, con la barra de abajo. Aprueba las 3 tarjetas, apaga un pet, abre el chat y escríbele a Belo Bot: “quiero ahorrar 500 cada mes”.</p>
     <p class="demo-note">Nota: los valores de esta vista previa son los del prototipo de Luis. <b>El $200 NO contradice el $100:</b> $200 es el <b>tope máximo por movimiento</b> de cada pet en el dashboard; $100 es lo que <b>la regla de Piggie mueve</b> cuando el saldo libre &gt; $300. La demo de 60 segundos de abajo usa la regla ($100).</p>
-    <div class="phone-zone">
-      <div class="phone">
-        <div class="phone-screen light">
+    <div class="browser-zone">
+      <div class="browser">
+        <div class="browser-chrome">
+          <div class="bc-dots"><span></span><span></span><span></span></div>
+          <div class="bc-url"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>belo.app/belopets</div>
+          <button class="bc-install" id="bc-install" onclick="pvInstall()">↓ Instalar app</button>
+        </div>
+        <div class="bc-install-msg" id="bc-install-msg">PWA instalada (demo): Belopets quedó en tu pantalla de inicio y se abre como app, sin tienda ni APK.</div>
+        <div class="browser-screen light">
+          <div class="pv-side">
+            <div class="pv-brand"><span class="pv-brand-dot">BB</span><div><b>Belo Bot</b><small>Belopets · web app</small></div></div>
+            <button class="pv-nav active" data-screen="inicio" onclick="pvShow('inicio')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5V21H3z"/></svg>Inicio</button>
+            <button class="pv-nav" data-screen="pets" onclick="pvShow('pets')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>Pets</button>
+            <button class="pv-nav" data-screen="cajitas" onclick="pvShow('cajitas')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>Cajitas</button>
+            <button class="pv-nav" data-screen="chat" onclick="pvShow('chat')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-8 8H5l-2 2V12a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8z"/></svg>Chat</button>
+            <button class="pv-nav" data-screen="config" onclick="pvShow('config')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2z"/></svg>Config</button>
+            <div class="pv-side-foot">Web app · PWA<br>Sin APK · sin tienda</div>
+          </div>
+          <div class="pv-main">
           <div class="pv-top">
             <div class="hello">Hola, <b>Valeria</b></div>
             <div class="pv-bal" id="pv-bal-top">$500.00 USDC</div>
@@ -1171,6 +1248,14 @@ setInterval(<span class="k">async</span> () =&gt; {
               </div>
             </div>
           </div>
+          <div class="pv-botbar">
+            <button class="pv-nav active" data-screen="inicio" onclick="pvShow('inicio')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5V21H3z"/></svg>Inicio</button>
+            <button class="pv-nav" data-screen="pets" onclick="pvShow('pets')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>Pets</button>
+            <button class="pv-nav" data-screen="cajitas" onclick="pvShow('cajitas')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>Cajitas</button>
+            <button class="pv-nav" data-screen="chat" onclick="pvShow('chat')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-8 8H5l-2 2V12a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8z"/></svg>Chat</button>
+            <button class="pv-nav" data-screen="config" onclick="pvShow('config')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2z"/></svg>Config</button>
+          </div>
+          </div>
           <div class="pv-modal" id="pv-modal">
             <div class="pv-modal-card">
               <h4 id="pv-modal-title">Piggie quiere ahorrar por ti</h4>
@@ -1179,24 +1264,21 @@ setInterval(<span class="k">async</span> () =&gt; {
               <button class="pv-reject" onclick="pvModalReject()">Ahora no</button>
             </div>
           </div>
-          <div class="pv-botbar">
-            <button class="pv-nav active" data-screen="inicio" onclick="pvShow('inicio')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5V21H3z"/></svg>Inicio</button>
-            <button class="pv-nav" data-screen="pets" onclick="pvShow('pets')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>Pets</button>
-            <button class="pv-nav" data-screen="cajitas" onclick="pvShow('cajitas')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>Cajitas</button>
-            <button class="pv-nav" data-screen="chat" onclick="pvShow('chat')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-8 8H5l-2 2V12a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8z"/></svg>Chat</button>
-            <button class="pv-nav" data-screen="config" onclick="pvShow('config')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2z"/></svg>Config</button>
-          </div>
         </div>
       </div>
-      <div>
+      <div class="pv-side-cards">
         <div class="card box">
           <h3>Qué estás viendo</h3>
-          <p>La vista previa recrea el prototipo de Luis en v0: dashboard oscuro, saldo arriba, Belo Bot avisando, tarjetas de aprobación protagonistas, Cajitas con dona y Configuración con los topes. En escritorio el menú es lateral (Inicio, Pets, Cajitas, Reglas, Configuración); en móvil es la barra de abajo que ves aquí.</p>
+          <p>La vista previa recrea el prototipo de Luis en v0 como web app de escritorio: ventana del navegador con el botón de instalar PWA, menú lateral (Inicio, Pets, Cajitas, Chat, Configuración), saldo arriba, Belo Bot avisando, tarjetas de aprobación protagonistas, Cajitas con dona y Configuración con los topes. En el teléfono la misma app es responsiva y el menú pasa a la barra de abajo.</p>
           <p style="margin-top:8px"><b>Prueba esto:</b> 1) Aprueba las 3 tarjetas en Inicio y mira cómo se mueven las Cajitas y la dona. 2) Apaga un pet en Pets y su tarjeta se bloquea. 3) Abre el Chat y escribe “quiero ahorrar 500 cada mes”: Belo Bot llama a Piggie y aparece el modal de confirmación. 4) En Configuración, mueve los topes —el interruptor de aprobación no se puede apagar.</p>
         </div>
-        <div class="card box" style="margin-top:18px">
+        <div class="card box">
           <h3>El chatbot de Belo Bot</h3>
           <p>Belo Bot es la mascota de Belo: tú le escribes en lenguaje normal y él delega a la mascota correcta. Si escribes “quiero ahorrar 500 cada mes de mi salario de 2000”, llama a Piggie y aparece el modal: “Piggie está queriendo acceder a tus cuentas para ahorrarte esta cantidad, ¿deseas aplicar?” Al aceptar, Piggie ejecuta. Cada quincena, Piggie detecta el movimiento y te notifica: “¿quieres que de tu quincena ahorremos esta cantidad?”</p>
+        </div>
+        <div class="card box">
+          <h3>Web app con PWA — qué significa</h3>
+          <p>Belopets <b>no es una app de teléfono</b>: es una <b>web app</b> que se instala desde el navegador con el botón “Instalar app” de arriba. Queda con su ícono en la pantalla de inicio y se abre como app, a pantalla completa. <b>Sin tienda de apps, sin APK, sin Capacitor.</b> La misma app se ve en escritorio y en teléfono: es responsiva.</p>
         </div>
       </div>
     </div>
@@ -1446,7 +1528,7 @@ setInterval(<span class="k">async</span> () =&gt; {
   <div class="wrap">
     <p class="eyebrow">Diseño · reglas del equipo</p>
     <h2>Se ve como una app de banco, no como una landing de IA</h2>
-    <p class="sub">Dirección acordada el 27 nov. Esta página se ve como información de banco: fondo claro y limpio, verde Belo solo como acento, con modo oscuro disponible (interruptor arriba). La vista previa del teléfono sigue el prototipo de Luis (fondo oscuro, acento morado en la navegación, verde para Aprobar) y cambia a claro cuando la página está en modo claro. En las dos: iconos reales, cero emojis, datos densos.</p>
+    <p class="sub">Dirección acordada el 27 nov. Esta página se ve como información de banco: fondo claro y limpio, verde Belo solo como acento, con modo oscuro disponible (interruptor arriba). La vista previa de la web app sigue el prototipo de Luis (fondo oscuro, acento morado en la navegación, verde para Aprobar) y cambia a claro cuando la página está en modo claro. En las dos: iconos reales, cero emojis, datos densos.</p>
     <div class="grid2">
       <div class="card box">
         <h3>Así sí</h3>
@@ -1496,8 +1578,8 @@ function showTab(n){
 
 /* ---------- TEMA CLARO / OSCURO ---------- */
 let pvManualTheme=false;
-function applyPhoneTheme(){
-  const screen=document.querySelector('.phone-screen');
+function applyBrowserTheme(){
+  const screen=document.querySelector('.browser-screen');
   if(!screen) return;
   if(pvManualTheme) return;
   const pageDark=document.documentElement.getAttribute('data-theme')==='dark';
@@ -1514,13 +1596,13 @@ function toggleTheme(){
   root.setAttribute('data-theme',next);
   try{ localStorage.setItem('belopets-theme',next); }catch(e){}
   pvManualTheme=false;
-  updateThemeBtn(); applyPhoneTheme();
+  updateThemeBtn(); applyBrowserTheme();
 }
 (function initTheme(){
   let saved=null;
   try{ saved=localStorage.getItem('belopets-theme'); }catch(e){}
   if(saved==='dark'||saved==='light'){ document.documentElement.setAttribute('data-theme',saved); }
-  updateThemeBtn(); applyPhoneTheme();
+  updateThemeBtn(); applyBrowserTheme();
 })();
 
 /* ---------- DEMO 60 s (lógica original, intacta) ---------- */
@@ -1641,8 +1723,8 @@ function pvDonut(){
   segs.forEach(([key,val])=>{
     const frac=val/total, len=frac*C;
     const el=$('pv-seg-'+key);
-    el.setAttribute('stroke-dasharray', len.toFixed(2)+' '+C.toFixed(2));
-    el.setAttribute('stroke-dashoffset', (-start*C).toFixed(2));
+    el.style.strokeDasharray = len.toFixed(2)+' '+C.toFixed(2);
+    el.style.strokeDashoffset = (-start*C).toFixed(2);
     start+=frac;
   });
   $('pv-caj-dis-val').textContent=pvFmt(b.libre);
@@ -1681,7 +1763,7 @@ function pvApprove(which,ok){
   PV.pend=Math.max(0,PV.pend-1);
   card.classList.add('locked');
   card.querySelectorAll('.pv-approve,.pv-reject').forEach(b=>{ b.disabled=true; });
-  pvPend(); pvDonut();
+  pvPend(); pvDonut(); pvFlashBal();
   if(PV.taxie!==null && PV.piggie!==null && PV.spike!==null){
     pvLog('<b>Belo Bot:</b> arco completo. Todo quedó en el historial explicado.');
   }
@@ -1719,7 +1801,7 @@ function pvMode(pet,btn){
 function pvTheme(btn){
   btn.parentElement.querySelectorAll('.pv-mode').forEach(b=>b.classList.remove('active'));
   btn.classList.add('active');
-  const screen=document.querySelector('.phone-screen');
+  const screen=document.querySelector('.browser-screen');
   if(!screen) return;
   pvManualTheme=true;
   screen.classList.toggle('light', btn.textContent.trim()==='Claro');
@@ -1727,6 +1809,15 @@ function pvTheme(btn){
 function pvValMov(v){ $('pv-val-mov').textContent='$'+Number(v).toLocaleString('en-US'); }
 function pvValDia(v){ $('pv-val-dia').textContent='$'+Number(v).toLocaleString('en-US'); }
 function pvSave(){ $('pv-save-msg').textContent='Cambios guardados.'; }
+function pvFlashBal(){
+  const el=$('pv-bal-top'); if(!el) return;
+  el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
+}
+function pvInstall(){
+  const msg=$('bc-install-msg'), btn=$('bc-install');
+  if(msg) msg.style.display='block';
+  if(btn){ btn.textContent='✓ Instalada (demo)'; btn.disabled=true; }
+}
 
 /* ---------- CHAT CON BELO BOT ---------- */
 function pvMsg(html, cls){
