@@ -1,0 +1,216 @@
+/*
+ * Belopets Design System — tokens
+ * Single source of truth for colors, type, radius and motion.
+ * Keep in sync with design-system/tokens.ts (same values, for JS/inline styles).
+ * Docs: /docs/design-system/README.md
+ */
+
+/* 1. Primitives — raw palette. Never use these directly in components; use the semantic tokens below. */
+:root {
+  --neutral-950: #0b0b0b;
+  --neutral-900: #181818; /* belo app background */
+  --neutral-850: #232323; /* belo cards */
+  --neutral-800: #2a2a2a; /* belo icon tiles */
+  --neutral-750: #2e2e2e; /* borders */
+  --neutral-600: #6e6e6e;
+  --neutral-400: #a0a0a0;
+  --neutral-0: #ffffff;
+
+  --mint-400: #75f5c1; /* belo interactive green */
+  --mint-500: #5eebb0;
+  --violet-500: #7c3aed;
+  --violet-600: #5d18d1; /* belo brand violet */
+  --violet-700: #4a12b0;
+  --red-500: #ff3a44;
+  --yellow-400: #ffda03;
+  --tether-500: #26a17b;
+
+  --pet-piggie: #f472b6;
+  --pet-piggie-dark: #be185d;
+  --pet-spike: #14b8a6;
+  --pet-spike-light: #2dd4bf;
+  --pet-spike-dark: #0f766e;
+  --pet-taxie: #fb923c;
+  --pet-taxie-light: #fdba74;
+  --pet-taxie-dark: #ea580c;
+  --pet-auditor: #a78bfa;
+  --pet-auditor-text: #b4a7e0;
+}
+
+/* 2. Semantic tokens — what components use. belo is dark-only, so both scopes share them. */
+:root,
+.dark {
+  color-scheme: dark;
+
+  /* surfaces */
+  --background: var(--neutral-900);
+  --card: var(--neutral-850);
+  --tile: var(--neutral-800);
+  --border: var(--neutral-750);
+  --input: var(--neutral-750);
+  --popover: var(--neutral-850);
+
+  /* text */
+  --foreground: var(--neutral-0);
+  --card-foreground: var(--neutral-0);
+  --popover-foreground: var(--neutral-0);
+  --muted-foreground: var(--neutral-400);
+  --tertiary: var(--neutral-600);
+
+  /* primary = belo mint: main CTA, links, active nav, positive amounts */
+  --primary: var(--mint-400);
+  --primary-hover: var(--mint-500);
+  --primary-foreground: var(--neutral-950);
+
+  /* secondary = dark pill with border */
+  --secondary: var(--neutral-800);
+  --secondary-foreground: var(--neutral-0);
+  --muted: var(--neutral-800);
+  --accent: var(--neutral-800);
+  --accent-foreground: var(--neutral-0);
+
+  /* brand = belo violet: Belo Bot, hero cards, illustrations */
+  --brand: var(--violet-600);
+  --brand-dark: var(--violet-700);
+  --brand-foreground: var(--neutral-0);
+
+  /* status */
+  --success: var(--mint-400);
+  --danger: var(--red-500);
+  --destructive: var(--red-500);
+  --warning: var(--yellow-400);
+  --warning-foreground: var(--neutral-950);
+
+  --ring: var(--mint-400);
+  --radius: 0.75rem;
+
+  --chart-1: var(--mint-400);
+  --chart-2: var(--pet-taxie);
+  --chart-3: var(--pet-piggie);
+  --chart-4: var(--pet-spike);
+  --chart-5: var(--pet-auditor);
+
+  --sidebar: var(--neutral-900);
+  --sidebar-foreground: var(--neutral-0);
+  --sidebar-primary: var(--mint-400);
+  --sidebar-primary-foreground: var(--neutral-950);
+  --sidebar-accent: var(--neutral-850);
+  --sidebar-accent-foreground: var(--neutral-0);
+  --sidebar-border: var(--neutral-750);
+  --sidebar-ring: var(--mint-400);
+
+  /* motion */
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-fast: 150ms;
+  --duration-base: 300ms;
+  --duration-slow: 700ms;
+}
+
+/* 3. Tailwind mapping — exposes tokens as classes (bg-card, text-primary, bg-piggie, …) */
+@theme inline {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-tile: var(--tile);
+  --color-elevated: var(--tile);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-tertiary: var(--tertiary);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-brand: var(--brand);
+  --color-brand-dark: var(--brand-dark);
+  --color-brand-foreground: var(--brand-foreground);
+  /* legacy aliases kept so existing classes keep working */
+  --color-violet: var(--brand);
+  --color-violet-dark: var(--brand-dark);
+
+  --color-success: var(--success);
+  --color-positive: var(--success);
+  --color-danger: var(--danger);
+  --color-negative: var(--danger);
+  --color-destructive: var(--destructive);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-caution: var(--warning);
+  --color-tether: var(--tether-500);
+
+  --color-piggie: var(--pet-piggie);
+  --color-spike: var(--pet-spike);
+  --color-taxie: var(--pet-taxie);
+  --color-auditor: var(--pet-auditor);
+  --color-auditor-text: var(--pet-auditor-text);
+  --color-belo: var(--brand);
+
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+/* 4. Type scale — use these instead of ad-hoc font sizes. */
+@utility text-display {
+  font-size: 3rem;
+  line-height: 1;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+@utility text-page-title {
+  font-size: 1.875rem;
+  line-height: 2.25rem;
+  font-weight: 700;
+}
+@utility text-section {
+  font-size: 1.25rem;
+  line-height: 1.75rem;
+  font-weight: 600;
+}
+@utility text-card-title {
+  font-size: 1.125rem;
+  line-height: 1.5rem;
+  font-weight: 700;
+}
+@utility text-overline {
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+@utility text-amount {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}

@@ -1,0 +1,197 @@
+'use client'
+
+import { toast } from 'sonner'
+import { Switch } from '@/components/ui/switch'
+import { api, useAction, usePets, useRules, useSettings, useStatus } from '@/core/hooks/use-belopets'
+import { formatUSDShort } from '@/core/format'
+import type { PetMode, RuleUpdate, SpikeRules, TaxieRules, WorkerPetType } from '@/core/types'
+import { cn } from '@/lib/utils'
+import { Card, CheckRow, ChoiceCards, ChoiceChips, Field, IconTile, ProtectionList, Stepper } from '@/components/common'
+
+const MODES: readonly { id: PetMode; emoji: string; title: string; text: string }[] = [
+  { id: 'cauteloso', emoji: '🐢', title: 'Cauteloso', text: 'Mueve poco y deja más libre.' },
+  { id: 'equilibrado', emoji: '⚖️', title: 'Equilibrado', text: 'Lo justo según tu regla.' },
+  { id: 'intenso', emoji: '🚀', title: 'Intenso', text: 'Pone a rendir todo lo que puede.' },
+]
+
+/* ---------- per-pet section ---------- */
+
+function PetSection({
+  type,
+  children,
+}: {
+  type: WorkerPetType
+  children: React.ReactNode
+}) {
+  const { data: pets = [] } = usePets()
+  const run = useAction()
+  const pet = pets.find((p) => p.type === type)
+  if (!pet) return null
+
+  const setCap = (maxPerMove: number) =>
+    run(async () => {
+      await api.updatePet(type, { maxPerMove })
+      toast.success(`Tope actualizado. ${pet.name} no moverá más de ${formatUSDShort(maxPerMove)} por movimiento.`)
+    })
+
+  return (
+    <Card as="section" padding="none" id={type} aria-labelledby={`${type}-title`} className="scroll-mt-24">
+      <header className="flex items-center gap-3 border-b border-border p-4">
+        <IconTile icon={type} size="md" />
+        <div className="flex-1">
+          <h2 id={`${type}-title`} className="font-semibold">
+            {pet.name}
+          </h2>
+          <p className="text-sm text-muted-foreground">{pet.job}</p>
+        </div>
+        <Switch
+          checked={pet.enabled}
+          aria-label={`Encender ${pet.name}`}
+          onCheckedChange={() => run(async () => void (await api.togglePet(type)))}
+        />
+      </header>
+      <div className={cn('flex flex-col gap-5 p-4 transition-opacity', !pet.enabled && 'pointer-events-none opacity-50')}>
+        {children}
+        <Field label="Tope por movimiento">
+          <Stepper label="Tope por movimiento" value={pet.maxPerMove} step={50} min={50} max={1000} format={formatUSDShort} onChange={setCap} />
+        </Field>
+      </div>
+    </Card>
+  )
+}
+
+/* ---------- page body ---------- */
+
+export function PetSettings() {
+  const { data: rules } = useRules()
+  const { data: status } = useStatus()
+  const { data: settings } = useSettings()
+  const run = useAction()
+
+  const save = (update: RuleUpdate, message: string) =>
+    run(async () => {
+      await api.updateRules(update)
+      toast.success(message)
+    })
+
+  if (!rules) return null
+  const { taxie, piggie, spike } = rules
+
+  const toggleSpike = (key: keyof SpikeRules, label: string) => {
+    const next = !spike[key]
+    save({ petType: 'spike', rules: { [key]: next } }, next ? `Spike te avisará de ${label}.` : `Spike ya no vigila ${label}.`)
+  }
+
+  return (
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
+      <div className="flex flex-col gap-6">
+        <PetSection type="taxie">
+          <Field label="¿Qué porcentaje separo para impuestos?">
+            <ChoiceChips
+              label="Porcentaje de impuestos"
+              options={[10, 15, 20, 25] as const}
+              value={taxie.percent}
+              format={(v) => `${v}%`}
+              onChange={(percent: TaxieRules['percent']) =>
+                save({ petType: 'taxie', rules: { percent } }, `Regla actualizada. Taxie separará ${percent}% de tus próximos pagos.`)
+              }
+            />
+          </Field>
+          <Field label="¿Cuándo?">
+            <p className="text-sm text-muted-foreground">Cada vez que me pagan</p>
+          </Field>
+        </PetSection>
+
+        <PetSection type="piggie">
+          <Field label="Mantener libre al menos">
+            <Stepper
+              label="Mantener libre al menos"
+              value={piggie.minFree}
+              step={50}
+              max={2000}
+              format={formatUSDShort}
+              onChange={(minFree) =>
+                save({ petType: 'piggie', rules: { minFree } }, `Listo. Piggie siempre te dejará al menos ${formatUSDShort(minFree)} libres.`)
+              }
+            />
+          </Field>
+          <Field label="Mover a rendimiento hasta">
+            <ChoiceChips
+              label="Monto máximo a rendimiento"
+              options={[50, 100, 200, 500] as const}
+              value={piggie.maxToYield as 50 | 100 | 200 | 500}
+              format={(v) => formatUSDShort(v)}
+              onChange={(maxToYield) =>
+                save({ petType: 'piggie', rules: { maxToYield } }, `Listo. Piggie moverá hasta ${formatUSDShort(maxToYield)} por pago.`)
+              }
+            />
+          </Field>
+          <div className="flex flex-col gap-2.5">
+            <p className="text-sm font-medium">Modo</p>
+            <ChoiceCards
+              label="Modo de Piggie"
+              options={MODES}
+              value={piggie.mode}
+              onChange={(mode) =>
+                save({ petType: 'piggie', rules: { mode } }, `Piggie ahora está en modo ${MODES.find((m) => m.id === mode)?.title}.`)
+              }
+            />
+          </div>
+        </PetSection>
+
+        <PetSection type="spike">
+          <div className="flex flex-col gap-2.5">
+            <p className="text-sm font-medium">Avisarme de</p>
+            {(
+              [
+                ['duplicates', 'Cobros duplicados', 'cobros duplicados'],
+                ['unused', 'Suscripciones sin uso en 60 días', 'suscripciones sin uso'],
+                ['unusual', 'Gastos raros', 'gastos raros'],
+              ] as const
+            ).map(([key, title, label]) => (
+              <CheckRow key={key} checked={spike[key]} onChange={() => toggleSpike(key, label)}>
+                {title}
+              </CheckRow>
+            ))}
+          </div>
+        </PetSection>
+      </div>
+
+      <aside className="flex flex-col gap-6">
+        <Card as="section">
+          <h2 className="font-semibold">General</h2>
+          <label className="mt-4 flex items-center justify-between gap-3 rounded-xl bg-tile p-3">
+            <span>
+              <span className="block text-sm font-medium">Pausar todos</span>
+              <span className="block text-xs text-muted-foreground">Ningún pet podrá proponer nada.</span>
+            </span>
+            <Switch
+              checked={Boolean(status?.paused)}
+              className="data-checked:bg-danger"
+              onCheckedChange={(checked: boolean) =>
+                run(async () => {
+                  await api.pauseAll(checked)
+                  toast(checked ? 'Pets en pausa. Nada se moverá.' : 'Tus pets volvieron a trabajar.')
+                })
+              }
+            />
+          </label>
+          <dl className="mt-4 flex flex-col gap-2 text-sm">
+            <div className="flex justify-between">
+              <dt className="text-muted-foreground">Nombre</dt>
+              <dd className="font-medium">{settings?.name}</dd>
+            </div>
+            <div className="flex justify-between">
+              <dt className="text-muted-foreground">Belotag</dt>
+              <dd className="font-medium text-primary">{settings?.belotag}</dd>
+            </div>
+          </dl>
+        </Card>
+        <Card as="section">
+          <h2 className="mb-4 font-semibold">Cómo te protegemos</h2>
+          <ProtectionList />
+        </Card>
+      </aside>
+    </div>
+  )
+}

@@ -16,5 +16,12 @@ backend/uploads/
 backend/tmp/
 
 
+# --- frontend ---
+frontend/.next/
+frontend/out/
+frontend/next-env.d.ts
+frontend/*.tsbuildinfo
+frontend/.vercel/
 
-# frontend
+# --- docs (solo local, no se sube) ---
+docs/

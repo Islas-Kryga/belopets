@@ -1,0 +1,76 @@
+'use client'
+
+import { motion, useReducedMotion } from 'framer-motion'
+import { formatUSDShort } from '@/core/format'
+import { PET_GRADIENTS, PET_IMAGES } from '@/core/pets'
+import type { WorkerPetType } from '@/core/types'
+import { cn } from '@/lib/utils'
+import { AnimatedAmount, Chip, HeroCard } from '@/components/common'
+
+const formatInt = (v: number) => Math.round(v).toString()
+
+export function PetHeroCard({
+  type,
+  name,
+  job,
+  keyValue,
+  keyFormat = 'usd',
+  keyLabel,
+  active,
+  paused,
+  limit,
+  pendingCount = 0,
+}: {
+  type: WorkerPetType
+  name: string
+  job: string
+  keyValue: number
+  keyFormat?: 'usd' | 'int'
+  keyLabel: string
+  active: boolean
+  paused: boolean
+  limit: number
+  pendingCount?: number
+}) {
+  const reduceMotion = useReducedMotion()
+  const on = active && !paused
+
+  return (
+    <HeroCard
+      gradient={PET_GRADIENTS[type]}
+      image={PET_IMAGES[type]}
+      grayscale={paused}
+      badge={
+        pendingCount > 0 && on ? (
+          <motion.span
+            className="absolute top-4 right-4 z-30 inline-flex items-center gap-1.5 rounded-full bg-warning px-2.5 py-1 text-xs font-semibold text-black"
+            animate={reduceMotion ? undefined : { scale: [1, 1.08, 1] }}
+            transition={{ duration: 1.6, repeat: Infinity, ease: 'easeInOut' }}
+          >
+            <span className="size-1.5 rounded-full bg-black" aria-hidden />
+            {pendingCount} por aprobar
+          </motion.span>
+        ) : null
+      }
+    >
+      <div className="flex items-center gap-2">
+        <h2 className="text-[22px] leading-tight font-bold">{name}</h2>
+        <Chip tone={on ? 'glass' : 'glassDark'} size="sm">
+          {on ? 'Activo' : 'Pausado'}
+        </Chip>
+      </div>
+      <p className="mt-0.5 truncate text-sm font-medium text-white/90">{job}</p>
+      <p className="mt-3 flex items-baseline gap-1.5">
+        <AnimatedAmount
+          value={keyValue}
+          format={keyFormat === 'usd' ? formatUSDShort : formatInt}
+          className="text-3xl leading-none"
+        />
+        <span className="text-sm font-semibold text-white/90">{keyLabel}</span>
+      </p>
+      <Chip tone="glassDark" className="mt-auto font-medium">
+        Tope: {formatUSDShort(limit)} por movimiento
+      </Chip>
+    </HeroCard>
+  )
+}

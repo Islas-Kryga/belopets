@@ -1,0 +1,66 @@
+import { API_URL, USE_MOCK } from '@/core/config'
+import { mockRequest } from '@/core/mock-data'
+import type {
+  Box,
+  Movement,
+  Pet,
+  PetType,
+  Proposal,
+  RuleSet,
+  RuleUpdate,
+  Settings,
+  Status,
+  Subscription,
+} from '@/core/types'
+
+/**
+ * Single entry point for every backend call. When NEXT_PUBLIC_API_URL is set,
+ * requests go to the real backend; otherwise they are answered by the
+ * in-memory mock in `lib/mock-data.ts` using the same paths and shapes.
+ */
+export async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
+  if (USE_MOCK) return mockRequest<T>(method, path, body)
+
+  const res = await fetch(`${API_URL}${path}`, {
+    method,
+    headers: body !== undefined ? { 'Content-Type': 'application/json' } : undefined,
+    body: body !== undefined ? JSON.stringify(body) : undefined,
+  })
+  if (!res.ok) {
+    let message = 'Algo salió mal. Intenta de nuevo.'
+    try {
+      const data = await res.json()
+      message = data.detail ?? data.message ?? message
+    } catch {}
+    throw new Error(message)
+  }
+  return res.json() as Promise<T>
+}
+
+export const fetcher = <T,>(path: string) => request<T>('GET', path)
+
+export const api = {
+  getPets: () => request<Pet[]>('GET', '/pets'),
+  togglePet: (tipo: PetType) => request<Pet>('POST', `/pets/${tipo}/toggle`),
+  updatePet: (tipo: PetType, data: { maxPerMove: number }) => request<Pet>('PATCH', `/pets/${tipo}`, data),
+
+  getRules: () => request<RuleSet>('GET', '/rules'),
+  updateRules: (update: RuleUpdate) => request<RuleSet>('POST', '/rules', update),
+
+  getProposals: () => request<Proposal[]>('GET', '/proposals'),
+  approve: (id: string) => request<Proposal>('POST', `/proposals/${id}/approve`),
+  reject: (id: string) => request<Proposal>('POST', `/proposals/${id}/reject`),
+  undo: (id: string) => request<Proposal>('POST', `/proposals/${id}/undo`),
+
+  pauseAll: (paused: boolean) => request<Status>('POST', '/pause-all', { paused }),
+  getStatus: () => request<Status>('GET', '/status'),
+
+  getMovements: () => request<Movement[]>('GET', '/movements'),
+  getBoxes: () => request<Box[]>('GET', '/boxes'),
+  getSubscriptions: () => request<Subscription[]>('GET', '/subscriptions'),
+
+  getSettings: () => request<Settings>('GET', '/settings'),
+  updateSettings: (data: Partial<Settings>) => request<Settings>('PATCH', '/settings', data),
+
+  simulateIncome: () => request<{ ok: boolean }>('POST', '/simulate/income'),
+}
