@@ -1,4 +1,4 @@
-import { API_URL, USE_MOCK } from '@/core/config'
+import { API_URL, USE_MOCK, USER_ID } from '@/core/config'
 import { mockRequest } from '@/core/mock-data'
 import type {
   Box,
@@ -27,18 +27,28 @@ export async function request<T>(method: string, path: string, body?: unknown): 
 
   const res = await fetch(`${API_URL}${path}`, {
     method,
-    headers: body !== undefined ? { 'Content-Type': 'application/json' } : undefined,
+    headers: {
+      'x-user-id': USER_ID,
+      ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
+    },
     body: body !== undefined ? JSON.stringify(body) : undefined,
   })
   if (!res.ok) {
     let message = 'Algo salió mal. Intenta de nuevo.'
     try {
       const data = await res.json()
-      message = data.detail ?? data.message ?? message
+      message = data.msg ?? data.detail ?? data.message ?? message
     } catch {}
     throw new Error(message)
   }
-  return res.json() as Promise<T>
+  return unwrap<T>(await res.json())
+}
+
+/** The backend wraps every answer in `{ code, data, msg }`; plain JSON passes through. */
+function unwrap<T>(json: unknown): T {
+  const isEnvelope =
+    typeof json === 'object' && json !== null && 'data' in json && 'code' in json && 'msg' in json
+  return (isEnvelope ? (json as { data: T }).data : json) as T
 }
 
 export const fetcher = <T,>(path: string) => request<T>('GET', path)
