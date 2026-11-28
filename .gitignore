@@ -24,4 +24,4 @@ frontend/*.tsbuildinfo
 frontend/.vercel/
 
 # --- docs (solo local, no se sube) ---
-docs/
+/docs/
