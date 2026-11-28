@@ -1,0 +1,18 @@
+import type { PetMode } from "./PetMode.js";
+
+/** Reglas fijas de cada pet. Los montos salen de aquí, nunca del LLM. */
+export interface RuleSet {
+    readonly taxie: { readonly percent: 10 | 15 | 20 | 25 };
+    readonly piggie: {
+        /** Saldo libre que nunca se toca. */
+        readonly minFree: number;
+        /** Máximo a mover a rendimiento por pago. */
+        readonly maxToYield: number;
+        readonly mode: PetMode;
+    };
+    readonly spike: {
+        readonly duplicates: boolean;
+        readonly unused: boolean;
+        readonly unusual: boolean;
+    };
+}

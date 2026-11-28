@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { AccountsRoutes } from "../../features/accounts/routes/AccountsRoutes.js";
 import { AgentsRoutes } from "../../features/agents/routes/AgentsRoutes.js";
+import { BelopetsRoutes } from "../../features/belopets/routes/BelopetsRoutes.js";
 import { TransactionsRoutes } from "../../features/transactions/routes/TransactionsRoutes.js";
 import { UsersRoutes } from "../../features/users/routes/UsersRoutes.js";
 import { WelcomeRoute } from "../../features/welcome/routes/WelcomeRoutes.js";
@@ -32,5 +33,7 @@ export class ApiRouter {
     this.router.use("/transactions", transactionsRoutes.router);
     // Documentación interactiva: /api/docs
     this.router.use("/docs", docsRoutes.router);
+    // Contrato del frontend (/api/pets, /api/proposals, ...). Va al final: monta en la raíz.
+    this.router.use("/", new BelopetsRoutes().router);
   }
 }
