@@ -634,6 +634,11 @@ aprobacion = <span class="k">interrupt</span>(propuesta)  <span class="c"># paus
     ejecutar_movimiento(propuesta)</pre>
       </div>
       <div class="card box">
+        <h3>LangChain — el framework (decisión de Julio, 27 nov)</h3>
+        <p><b>LangChain es el framework; LangGraph es la orquestación sobre él.</b> LangGraph aporta el grafo con <code>interrupt()</code> humano en el loop; LangChain aporta las piezas: modelos, prompts y herramientas. <b>No es un cambio de stack</b>: es consistente con lo ya decidido.</p>
+        <p style="margin-top:8px">Con <b>langchain-mcp-adapters</b>, el MCP de Belo se conecta como herramientas de LangChain (real cuando aprueben el acceso; simulado mientras tanto). Y el LLM se puede cambiar: el asistente se conecta a tu IA favorita — <b>Gemini primero, DeepSeek de respaldo, u otro</b>.</p>
+      </div>
+      <div class="card box">
         <h3>Un solo MCP simulado, tools por pet</h3>
         <p>Un solo servidor MCP simulado de Belo (FastMCP) expone las herramientas; cada pet tiene las suyas y solo las suyas. <b>No un MCP por pet.</b> La aprobación llega al frontend por <b>polling a <code>GET /proposals</code> cada 2–3 s</b>.</p>
         <pre><span class="c"># polling — la tarjeta aparece sola</span>
