@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { PageHeader } from '@/components/common'
 import { HistoryList } from '@/features/history/history-list'
+import { HistoryTable } from '@/features/history/history-table'
 import { cn } from '@/lib/utils'
 
 const FILTERS = [
@@ -10,6 +11,8 @@ const FILTERS = [
   { id: 'piggie', label: 'Piggie' },
   { id: 'spike', label: 'Spike' },
   { id: 'taxie', label: 'Taxie' },
+  { id: 'belo', label: 'Belo Bot' },
+  { id: 'user', label: 'Tú' },
 ] as const
 
 export default function HistoryPage() {
@@ -34,7 +37,13 @@ export default function HistoryPage() {
           </button>
         ))}
       </div>
-      <HistoryList filter={filter} />
+      {/* Table on md+, card list on mobile where 6 columns don't fit. */}
+      <div className="hidden md:block">
+        <HistoryTable filter={filter} />
+      </div>
+      <div className="md:hidden">
+        <HistoryList filter={filter} />
+      </div>
     </div>
   )
 }

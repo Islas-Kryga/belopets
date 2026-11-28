@@ -101,10 +101,114 @@ const initialRules = (): RuleSet => ({
   spike: { duplicates: true, unused: false, unusual: false },
 })
 
+/** What past test movements already reserved (kept in sync with pastMovements). */
+const PAST_RESERVED = { impuestos: 108, rendimiento: 150 }
+
 const initialBoxes = (): Box[] => [
   { id: 'disponible', name: 'Libre', group: 'disponible', amount: PAYMENT.amount, petType: null },
-  { id: 'impuestos', name: 'Impuestos', group: 'reservado', amount: 0, petType: 'taxie', note: 'Estimación' },
-  { id: 'rendimiento', name: 'Rindiendo', group: 'reservado', amount: 0, petType: 'piggie', note: '≈ 4% anual · estimación' },
+  { id: 'impuestos', name: 'Impuestos', group: 'reservado', amount: PAST_RESERVED.impuestos, petType: 'taxie', note: 'Estimación' },
+  { id: 'rendimiento', name: 'Rindiendo', group: 'reservado', amount: PAST_RESERVED.rendimiento, petType: 'piggie', note: '≈ 4% anual · estimación' },
+]
+
+const daysAgo = (days: number, hour: number, minute = 0) => {
+  const d = new Date()
+  d.setDate(d.getDate() - days)
+  d.setHours(hour, minute, 0, 0)
+  return d.toISOString()
+}
+
+/** Test payment history so the demo starts with a few weeks of activity. */
+const pastMovements = (): Movement[] => [
+  {
+    id: 'm-past-musica-2',
+    actor: 'spike',
+    title: 'Música+ mensual · 2º cobro',
+    amount: 9.99,
+    direction: 'out',
+    createdAt: daysAgo(1, 10, 14),
+    why: 'Mismo monto dos minutos después. Spike lo marcó como posible duplicado y te propone congelarlo.',
+    status: 'done',
+  },
+  {
+    id: 'm-past-musica',
+    actor: 'spike',
+    title: 'Música+ mensual',
+    amount: 9.99,
+    direction: 'out',
+    createdAt: daysAgo(1, 10, 12),
+    why: 'Cobro de tu suscripción del mes.',
+    status: 'done',
+  },
+  {
+    id: 'm-past-super',
+    actor: 'user',
+    title: 'Supermercado Central',
+    amount: 42.3,
+    direction: 'out',
+    createdAt: daysAgo(2, 19, 40),
+    why: 'Consumo diario que pagaste tú.',
+    status: 'done',
+  },
+  {
+    id: 'm-past-piggie',
+    actor: 'piggie',
+    title: 'Apartado a ahorro con rendimiento',
+    amount: PAST_RESERVED.rendimiento,
+    direction: 'internal',
+    createdAt: daysAgo(4, 9, 5),
+    why: 'Tu regla dice dejar $300 libres. Piggie lo propuso y tú lo aprobaste.',
+    status: 'done',
+  },
+  {
+    id: 'm-past-taxie',
+    actor: 'taxie',
+    title: `Separó $${PAST_RESERVED.impuestos} para impuestos`,
+    amount: PAST_RESERVED.impuestos,
+    direction: 'internal',
+    createdAt: daysAgo(5, 9, 12),
+    why: '15% del pago de Estudio Norte. Taxie lo propuso y tú lo aprobaste.',
+    status: 'done',
+  },
+  {
+    id: 'm-past-estudio',
+    actor: 'belo',
+    title: 'Pago de Estudio Norte',
+    amount: 720,
+    direction: 'in',
+    createdAt: daysAgo(5, 9, 10),
+    why: 'Depósito de tu cliente. Belo Bot les pasó la tarea a tus pets.',
+    status: 'done',
+  },
+  {
+    id: 'm-past-cine',
+    actor: 'spike',
+    title: 'Cine en casa mensual',
+    amount: 7.5,
+    direction: 'out',
+    createdAt: daysAgo(8, 8, 0),
+    why: 'Spike notó que no la usas hace más de 2 meses. Te avisará antes del próximo cobro.',
+    status: 'done',
+  },
+  {
+    id: 'm-past-mama',
+    actor: 'user',
+    title: 'Envío a $mama',
+    amount: 120,
+    direction: 'out',
+    createdAt: daysAgo(9, 13, 30),
+    why: 'Lo enviaste tú. Los pets nunca envían dinero a otras cuentas.',
+    status: 'done',
+  },
+  {
+    id: 'm-past-spike-dup',
+    actor: 'spike',
+    title: 'Cobro duplicado de Nube de fotos · Rechazado por ti',
+    amount: 2.99,
+    direction: 'out',
+    createdAt: daysAgo(12, 11, 20),
+    why: 'Spike propuso congelarlo, pero preferiste dejarlo pasar.',
+    status: 'rejected',
+  },
 ]
 
 const initialSubscriptions = (): Subscription[] => [
@@ -133,6 +237,7 @@ const createDB = (): MockDB => ({
       why: `Llegó tu pago de ${PAYMENT.from}. Belo Bot les pasó la tarea a tus pets.`,
       status: 'done',
     },
+    ...pastMovements(),
   ],
   status: { paused: false },
   settings: { name: 'Valeria', belotag: '$valeria' },
@@ -146,6 +251,16 @@ const box = (id: BoxId) => db.boxes.find((b) => b.id === id)!
 const pet = (type: string) => db.pets.find((p) => p.type === type)
 
 class MockApiError extends Error {}
+
+/** Mock rate for "Convertir": 1 USD₮ in local currency. */
+export const USDT_TO_LOCAL = { currency: 'MXN', rate: 18.2 } as const
+
+function validAmount(amount: unknown, max?: number) {
+  const n = round(Number(amount))
+  if (!Number.isFinite(n) || n <= 0) throw new MockApiError('Escribe un monto mayor a 0.')
+  if (max !== undefined && n > max) throw new MockApiError('No te alcanza el saldo libre para ese monto.')
+  return n
+}
 
 function buildProposal(type: WorkerPetType): Proposal | null {
   const state = db.proposals[type]
@@ -455,6 +570,57 @@ const routes: { method: string; pattern: string; handler: Handler }[] = [
     handler: (_, body: Partial<Settings>) => {
       db.settings = { ...db.settings, ...body, belotag: db.settings.belotag }
       return db.settings
+    },
+  },
+  {
+    method: 'POST',
+    pattern: '/wallet/deposit',
+    handler: (_, body: { amount: number }) => {
+      const amount = validAmount(body?.amount)
+      box('disponible').amount = round(box('disponible').amount + amount)
+      return addMovement({
+        actor: 'user',
+        title: 'Ingreso a tu cuenta',
+        amount,
+        direction: 'in',
+        why: 'Ingresaste dinero. Tus pets lo revisarán y te propondrán qué hacer, sin mover nada sin tu sí.',
+        status: 'done',
+      })
+    },
+  },
+  {
+    method: 'POST',
+    pattern: '/wallet/send',
+    handler: (_, body: { to: string; amount: number }) => {
+      const to = body?.to?.trim()
+      if (!to) throw new MockApiError('¿A quién se lo envías? Escribe su $belotag.')
+      const amount = validAmount(body?.amount, box('disponible').amount)
+      box('disponible').amount = round(box('disponible').amount - amount)
+      return addMovement({
+        actor: 'user',
+        title: `Envío a ${to}`,
+        amount,
+        direction: 'out',
+        why: 'Lo enviaste tú. Los pets nunca envían dinero a otras cuentas.',
+        status: 'done',
+      })
+    },
+  },
+  {
+    method: 'POST',
+    pattern: '/wallet/convert',
+    handler: (_, body: { amount: number }) => {
+      const amount = validAmount(body?.amount, box('disponible').amount)
+      const local = round(amount * USDT_TO_LOCAL.rate)
+      box('disponible').amount = round(box('disponible').amount - amount)
+      return addMovement({
+        actor: 'user',
+        title: `Convertiste a ${USDT_TO_LOCAL.currency}`,
+        amount,
+        direction: 'out',
+        why: `Cambiaste ${amount} USD₮ por ${local.toLocaleString('es-MX', { minimumFractionDigits: 2 })} ${USDT_TO_LOCAL.currency} (tasa simulada ${USDT_TO_LOCAL.rate}).`,
+        status: 'done',
+      })
     },
   },
   {
