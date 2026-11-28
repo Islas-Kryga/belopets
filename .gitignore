@@ -1,0 +1,20 @@
+# compartido
+node_modules/
+
+# --- Variables de entorno global ---
+.env
+.env.local
+.env.*.local
+
+# --- backend  ---
+backend/dist/
+backend/build/
+backend/logs/
+backend/*.log
+backend/coverage/
+backend/uploads/
+backend/tmp/
+
+
+
+# frontend
