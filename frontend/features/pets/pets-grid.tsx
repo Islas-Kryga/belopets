@@ -9,6 +9,7 @@ import {
   useAction,
   useBoxes,
   useCustomPets,
+  useMovements,
   usePets,
   useProposals,
   useRules,
@@ -135,6 +136,7 @@ export function PetsGrid() {
   const { data: proposals = [] } = useProposals();
   const { data: boxes = [] } = useBoxes();
   const { data: subs = [] } = useSubscriptions();
+  const { data: movements = [] } = useMovements();
   const { data: status } = useStatus();
   const notify = useNotify();
   const paused = Boolean(status?.paused);
@@ -149,6 +151,11 @@ export function PetsGrid() {
     spike: {
       value: subs.length,
       label: "suscripciones vigiladas",
+      format: "int",
+    },
+    pulpi: {
+      value: movements.length,
+      label: "movimientos organizados",
       format: "int",
     },
   };
@@ -186,7 +193,7 @@ export function PetsGrid() {
               mode={pet.mode}
               rule={ruleSummary(pet.type, rules)}
               enabled={pet.enabled}
-              configureHref={`/configuracion#${pet.type}`}
+              configureHref={pet.type === 'pulpi' ? undefined : `/configuracion#${pet.type}`}
               onToggle={() =>
                 notify(async () => {
                   const p = await api.togglePet(pet.type);

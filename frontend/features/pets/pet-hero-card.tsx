@@ -1,5 +1,6 @@
 'use client'
 
+import { Calculator } from 'lucide-react'
 import { motion, useReducedMotion } from 'framer-motion'
 import { formatUSDShort } from '@/core/format'
 import { PET_GRADIENTS, PET_IMAGES } from '@/core/pets'
@@ -38,7 +39,8 @@ export function PetHeroCard({
   return (
     <HeroCard
       gradient={PET_GRADIENTS[type]}
-      image={PET_IMAGES[type]}
+      image={type === 'pulpi' ? undefined : PET_IMAGES[type]}
+      fallbackIcon={type === 'pulpi' ? <Calculator aria-hidden /> : undefined}
       grayscale={paused}
       badge={
         pendingCount > 0 && on ? (
@@ -69,7 +71,7 @@ export function PetHeroCard({
         <span className="text-sm font-semibold text-white/90">{keyLabel}</span>
       </p>
       <Chip tone="glassDark" className="mt-auto font-medium">
-        Tope: {formatUSDShort(limit)} por movimiento
+        {limit > 0 ? `Tope: ${formatUSDShort(limit)} por movimiento` : 'Solo lectura · no mueve dinero'}
       </Chip>
     </HeroCard>
   )
