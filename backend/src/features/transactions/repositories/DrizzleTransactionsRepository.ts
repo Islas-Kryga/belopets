@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
-import { desc, eq } from "drizzle-orm";
+import { and, desc, eq } from "drizzle-orm";
 import { getDb, schema } from "../../../core/db/index.js";
-import type { TransactionRow } from "../../../core/db/index.js";
+import type { TransactionRow, TransactionStatus } from "../../../core/db/index.js";
 import type { CreateTransactionInput, Transaction } from "../types/index.js";
 import type { TransactionsRepository } from "./TransactionsRepository.js";
 
@@ -19,6 +19,8 @@ function toDomain(row: TransactionRow): Transaction {
         currency: row.currency,
         occurredAt: row.occurredAt,
         agent: row.agent,
+        status: row.status,
+        note: row.note,
     };
 }
 
@@ -49,11 +51,25 @@ export class DrizzleTransactionsRepository implements TransactionsRepository {
             currency: input.currency,
             occurredAt: input.occurredAt,
             agent: input.agent,
+            status: input.status ?? "done",
+            note: input.note ?? null,
             createdAt: new Date(),
         };
 
         await getDb().insert(table).values(row);
 
         return toDomain(row);
+    }
+
+    public async updateStatus(
+        id: string,
+        userId: string,
+        status: TransactionStatus,
+        note: string,
+    ): Promise<void> {
+        await getDb()
+            .update(table)
+            .set({ status, note })
+            .where(and(eq(table.id, id), eq(table.userId, userId)));
     }
 }

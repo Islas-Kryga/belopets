@@ -9,6 +9,12 @@ import type { AccountKind } from "../schema/index.js";
 
 export const DEMO_USER_ID = "general";
 
+/**
+ * Usuaria del guion de Belopets (frontend: `NEXT_PUBLIC_USER_ID=valeria`).
+ * Opera en dólares (USDC simulado). Todo es simulado.
+ */
+export const BELOPETS_DEMO_USER_ID = "valeria";
+
 /* ------------------------------- usuarios ------------------------------- */
 
 export interface DemoUser {
@@ -33,6 +39,11 @@ export const DEMO_USERS: readonly DemoUser[] = [
         email: "beto@belo.local",
         displayName: "Beto Salas",
     },
+    {
+        id: BELOPETS_DEMO_USER_ID,
+        email: "valeria@belo.local",
+        displayName: "Valeria",
+    },
 ];
 
 /* -------------------------------- cuentas -------------------------------- */
@@ -42,6 +53,8 @@ export interface DemoAccount {
     readonly kind: AccountKind;
     readonly alias: string;
     readonly balance: number;
+    /** `MXN` si se omite. */
+    readonly currency?: string;
 }
 
 export const DEMO_ACCOUNTS: readonly DemoAccount[] = [
@@ -52,6 +65,10 @@ export const DEMO_ACCOUNTS: readonly DemoAccount[] = [
     { userId: "ana", kind: "ahorro", alias: "Cajita Ahorro", balance: 8200 },
     { userId: "ana", kind: "tarjeta", alias: "Tarjeta Belo", balance: 0 },
     { userId: "beto", kind: "debito", alias: "Cuenta principal", balance: 2350.75 },
+    // Saldos = resultado de los movimientos demo de valeria (ver abajo).
+    { userId: BELOPETS_DEMO_USER_ID, kind: "debito", alias: "Libre", balance: 272.22, currency: "USD" },
+    { userId: BELOPETS_DEMO_USER_ID, kind: "impuestos", alias: "Impuestos", balance: 108, currency: "USD" },
+    { userId: BELOPETS_DEMO_USER_ID, kind: "ahorro", alias: "Rindiendo", balance: 150, currency: "USD" },
 ];
 
 /* ------------------------------ movimientos ------------------------------ */
@@ -65,7 +82,31 @@ export interface DemoTransaction {
     readonly amount: number;
     readonly occurredAt: string;
     readonly agent: string | null;
+    /** `MXN` si se omite. */
+    readonly currency?: string;
+    readonly note?: string;
 }
+
+const usd = (
+    id: string,
+    type: DemoTransaction["type"],
+    description: string,
+    amount: number,
+    occurredAt: string,
+    agent: string | null,
+    note: string,
+): DemoTransaction => ({
+    id,
+    userId: BELOPETS_DEMO_USER_ID,
+    type,
+    description,
+    category: null,
+    amount,
+    occurredAt,
+    agent,
+    currency: "USD",
+    note,
+});
 
 export const DEMO_TRANSACTIONS: readonly DemoTransaction[] = [
     {
@@ -128,6 +169,22 @@ export const DEMO_TRANSACTIONS: readonly DemoTransaction[] = [
         occurredAt: "2026-11-25T16:05:00.000Z",
         agent: "Taxie",
     },
+    usd("tx-val-01", "income", "Pago de Estudio Norte", 720, "2026-11-23T15:10:00.000Z", "Belo",
+        "Depósito de tu cliente. Belo Bot les pasó la tarea a tus pets."),
+    usd("tx-val-02", "tax", "Separó $108 para impuestos", -108, "2026-11-23T15:12:00.000Z", "Taxie",
+        "15% del pago de Estudio Norte. Taxie lo propuso y tú lo aprobaste."),
+    usd("tx-val-03", "saving", "Apartado a ahorro con rendimiento", -150, "2026-11-24T15:05:00.000Z", "Piggie",
+        "Tu regla dice dejar $300 libres. Piggie lo propuso y tú lo aprobaste."),
+    usd("tx-val-04", "transfer", "Envío a $mama", -120, "2026-11-19T19:30:00.000Z", null,
+        "Lo enviaste tú. Los pets nunca envían dinero a otras cuentas."),
+    usd("tx-val-05", "expense", "Cine en casa mensual", -7.5, "2026-11-20T14:00:00.000Z", null,
+        "Spike notó que no la usas hace más de 2 meses."),
+    usd("tx-val-06", "expense", "Supermercado Central", -42.3, "2026-11-26T01:40:00.000Z", null,
+        "Consumo diario que pagaste tú."),
+    usd("tx-val-07", "expense", "Música+ mensual", -9.99, "2026-11-27T16:12:00.000Z", null,
+        "Cobro de tu suscripción del mes."),
+    usd("tx-val-08", "expense", "Música+ mensual · 2º cobro", -9.99, "2026-11-27T16:14:00.000Z", null,
+        "Mismo monto dos minutos después: posible cobro duplicado."),
 ];
 
 /* ------------------------------ subagentes ------------------------------ */

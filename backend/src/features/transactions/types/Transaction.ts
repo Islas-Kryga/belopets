@@ -1,4 +1,4 @@
-import type { TransactionType } from "../../../core/db/index.js";
+import type { TransactionStatus, TransactionType } from "../../../core/db/index.js";
 
 /**
  * Movimiento de un usuario.
@@ -16,4 +16,6 @@ export interface Transaction {
     readonly currency: string;
     readonly occurredAt: Date;
     readonly agent: string | null;
+    readonly status: TransactionStatus;
+    readonly note: string | null;
 }

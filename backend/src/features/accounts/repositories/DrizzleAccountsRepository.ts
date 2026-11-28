@@ -1,14 +1,15 @@
 import { randomUUID } from "node:crypto";
-import { and, asc, eq } from "drizzle-orm";
+import { and, asc, eq, inArray } from "drizzle-orm";
 import {
     getDb,
     isDuplicateEntryError,
     schema,
+    withTransaction,
 } from "../../../core/db/index.js";
 import type { AccountRow } from "../../../core/db/index.js";
 import { AccountAlreadyExistsError } from "../errors/index.js";
 import type { Account, CreateAccountInput } from "../types/index.js";
-import type { AccountsRepository } from "./AccountsRepository.js";
+import type { AccountDelta, AccountsRepository } from "./AccountsRepository.js";
 
 const table = schema.accounts;
 
@@ -71,5 +72,35 @@ export class DrizzleAccountsRepository implements AccountsRepository {
         }
 
         return toDomain(row);
+    }
+
+    public async applyDeltas(userId: string, deltas: readonly AccountDelta[]): Promise<boolean> {
+        const ids = deltas.map((d) => d.accountId);
+
+        return withTransaction(async (tx) => {
+            // FOR UPDATE: dos aprobaciones simultáneas no pueden leer el mismo saldo.
+            const rows = await tx
+                .select()
+                .from(table)
+                .where(and(eq(table.userId, userId), inArray(table.id, ids)))
+                .for("update");
+
+            const next = deltas.map((d) => {
+                const row = rows.find((r) => r.id === d.accountId);
+                return row ? { id: row.id, balance: Number(row.balance) + d.delta } : null;
+            });
+
+            if (next.some((n) => n === null || n.balance < -0.004)) return false;
+
+            for (const n of next) {
+                if (!n) continue;
+                await tx
+                    .update(table)
+                    .set({ balance: n.balance.toFixed(2) })
+                    .where(and(eq(table.id, n.id), eq(table.userId, userId)));
+            }
+
+            return true;
+        });
     }
 }
