@@ -133,4 +133,7 @@ export interface Status {
 export interface Settings {
   name: string
   belotag: string
+  streakQuincenas?: number
+  streakDaysLeft?: number
+  streakXp?: number
 }

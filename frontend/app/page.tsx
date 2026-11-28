@@ -2,6 +2,7 @@ import { PendingProposals } from '@/features/approvals/pending-proposals'
 import { BeloBotCard } from '@/features/belo-bot/belo-bot-card'
 import { BalanceCard } from '@/features/home/balance-card'
 import { MoneySummary } from '@/features/home/money-summary'
+import { StreakCard } from '@/features/home/streak-card'
 import { RecentTransactions } from '@/features/wallet/recent-transactions'
 import { WalletActions } from '@/features/wallet/wallet-actions'
 
@@ -11,6 +12,7 @@ export default function WalletPage() {
     <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
       <h1 className="sr-only">Cartera</h1>
       <div className="flex min-w-0 flex-col gap-8">
+        <StreakCard />
         <BalanceCard />
         <WalletActions />
         <PendingProposals />

@@ -240,7 +240,7 @@ const createDB = (): MockDB => ({
     ...pastMovements(),
   ],
   status: { paused: false },
-  settings: { name: 'Valeria', belotag: '$valeria' },
+  settings: { name: 'Valeria', belotag: '$valeria', streakQuincenas: 3, streakDaysLeft: 4, streakXp: 150 },
 })
 
 let db = createDB()
