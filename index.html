@@ -565,10 +565,15 @@ footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between;
         <tr><td><b>Carlos — Backend / agentes</b></td><td>LangGraph + Belo Bot, MCP simulado (FastMCP), tools por pet, Auditor y design system.</td><td>Servidor con endpoints y los 3 pets proponiendo.</td><td>Acordar endpoints con Luis.</td></tr>
         <tr><td><b>Josias — Full stack con IA</b></td><td>Apoyo backend y frontend; integración del MCP (simulado ahora, real cuando aprueben el acceso) y mini eval harness con 3 escenarios.</td><td>MCP conectado + 3 pruebas que pasan antes del Demo Day.</td><td>MCP simulado de Carlos.</td></tr>
         <tr><td><b>Adriano — Negocio y pitch</b></td><td>Guion del video de 3 minutos, presentación, README y grabación con Recordly.</td><td>Video pitch + presentación listos el sábado.</td><td>La demo funcionando.</td></tr>
-        <tr><td><b>Julio — Coordinación</b></td><td>Repo, página, integración final y envío en HackRadar.</td><td>Proyecto enviado antes del cierre.</td><td>Todo lo anterior.</td></tr>
+        <tr><td><b>Julio — Coordinación</b></td><td>Repo, página, integración final y envío en HackRadar. <b>Además mantiene dos features: Configuración y Pets (Tus Belopets).</b></td><td>Proyecto enviado antes del cierre + features de Configuración y Pets.</td><td>Todo lo anterior.</td></tr>
       </table>
     </div>
     <p class="demo-note"><b>Orden sugerido:</b> 1) Luis sube el prototipo al repo. 2) Carlos levanta el MCP simulado con datos precargados. 3) Josias conecta frontend con backend por polling. 4) Adriano graba el pitch sobre la demo real. 5) Julio integra, verifica y envía. <b>Falta decidir:</b> confirmar (o cambiar) esta propuesta; quién graba el video de respaldo; quién presenta en el Demo Day; el rol de Ana; qué hacer si el MCP real llega a mitad del fin de semana.</p>
+    <div class="callout" style="margin-top:18px">
+      <h3>Reglas de organización (Julio, 27 nov)</h3>
+      <p><b>Reutilización:</b> los componentes —por ejemplo los filtros— se <b>reutilizan en las diferentes partes</b> de la app, según se pongan de acuerdo.</p>
+      <p style="margin-top:8px"><b>Antes de empezar:</b> hay que hacer el <b>análisis de qué va a realizar cada uno</b> —checar antes las funcionalidades que va a haber— para que <b>nadie llegue sin saber qué feature le toca hacer</b>. Es regla del equipo y parte de esta división propuesta.</p>
+    </div>
   </div>
 </section>
 
@@ -591,6 +596,10 @@ footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between;
       </table>
     </div>
     <p class="demo-note"><b>La demo: un solo arco, 60 segundos.</b> 1) Llega el pago: $500 USDC. 2) Taxie separa $75 (15%). 3) Piggie mueve $100 a rendimiento (4,50% → $4.50/año; saldo después: $325 libres). 4) Spike: suscripción de música cobrada dos veces, ¿congelo el duplicado? 5) Cierre con Pausar todos. Regla de oro: una sola operación se ejecuta completa en vivo (la de Piggie). Si algo falla, el video pregrabado del sábado es el respaldo.</p>
+    <div class="callout" style="margin-top:18px">
+      <h3>Regla del design system: todo sale de common</h3>
+      <p>Todas las partes del sistema son <b>componentes y features</b>. Los botones y demás componentes viven en una librería compartida, <b>common</b>, y <b>solo se usan desde ahí</b>: dentro de una feature <b>no se pueden crear botones propios ni componentes nuevos</b>; hay que apegarse a lo que hay en common. Esto también sirve para <b>automatizar parte del proceso con IA</b>: las vistas generadas (v0) usan los componentes de common.</p>
+    </div>
   </div>
 </section>
 
@@ -609,6 +618,10 @@ footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between;
       <h3>Pendiente técnico: ¿cómo se crea un agente?</h3>
       <p>Todas las herramientas disponibles viven en el <b>backend</b> (el catálogo de herramientas). Cuando el usuario hace el registro, el backend crea ahí mismo la <b>memoria del agente</b> —su estado, sus herramientas, su configuración—; en la arquitectura eso es el <b>checkpointer de LangGraph</b>. Cuando se vuelve a usar la app, el backend aparece con todas sus funciones: la memoria persiste entre sesiones.</p>
       <p style="margin-top:8px"><b>La parte complicada (pregunta abierta del equipo):</b> ¿cómo se crea un agente? ¿A través de una petición el sistema lo construye y lo deja preconstruido (desde una plantilla), o hay que programarlo desde un principio? Es la decisión técnica pendiente del fin de semana: <b>crear agentes por petición vs programarlos desde cero</b>.</p>
+    </div>
+    <div class="callout" style="margin-top:18px">
+      <h3>Propuesta de Julio (a checar en reunión): core de peticiones</h3>
+      <p>Crear un <b>core específico</b>: una clase para crear las <b>peticiones</b> (las llamadas a la API), de modo que la URL se apunta en <b>un solo lugar</b> y, si cambia, <b>cambia automáticamente en toda la app</b>. <b>Es una propuesta de Julio, pendiente de checar en reunión — no está decidida.</b></p>
     </div>
     <div class="grid2">
       <div class="card box">
