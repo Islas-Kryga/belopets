@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: 'Configuración · Belopets' }
 export default function SettingsPage() {
   return (
     <div className="flex flex-col gap-8">
-      <PageHeader title="Configuración" subtitle="Las reglas de cada pet. Toca una opción y se guarda sola." />
+      <PageHeader title="Configuración" subtitle="Las reglas de cada pet y los ajustes generales. Toca una opción y se guarda sola." />
       <PetSettings />
     </div>
   )

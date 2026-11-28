@@ -1,6 +1,9 @@
 'use client'
 
+import { useEffect, useState } from 'react'
+import { useTheme } from 'next-themes'
 import { toast } from 'sonner'
+import { Input } from '@/components/ui/input'
 import { Switch } from '@/components/ui/switch'
 import { api, useAction, usePets, useRules, useSettings, useStatus } from '@/core/hooks/use-belopets'
 import { formatUSDShort } from '@/core/format'
@@ -67,6 +70,19 @@ export function PetSettings() {
   const { data: status } = useStatus()
   const { data: settings } = useSettings()
   const run = useAction()
+  const { theme, setTheme } = useTheme()
+  const [name, setName] = useState(settings?.name ?? '')
+  useEffect(() => {
+    if (settings?.name !== undefined) setName(settings.name)
+  }, [settings?.name])
+
+  const saveName = () =>
+    run(async () => {
+      const trimmed = name.trim()
+      if (!trimmed || trimmed === settings?.name) return
+      await api.updateSettings({ name: trimmed })
+      toast.success('Nombre actualizado.')
+    })
 
   const save = (update: RuleUpdate, message: string) =>
     run(async () => {
@@ -176,16 +192,68 @@ export function PetSettings() {
               }
             />
           </label>
-          <dl className="mt-4 flex flex-col gap-2 text-sm">
-            <div className="flex justify-between">
-              <dt className="text-muted-foreground">Nombre</dt>
-              <dd className="font-medium">{settings?.name}</dd>
-            </div>
-            <div className="flex justify-between">
-              <dt className="text-muted-foreground">Belotag</dt>
-              <dd className="font-medium text-primary">{settings?.belotag}</dd>
-            </div>
-          </dl>
+          <label className="mt-3 flex items-center justify-between gap-3 rounded-xl bg-tile p-3">
+            <span>
+              <span className="block text-sm font-medium">Pedir mi aprobación siempre</span>
+              <span className="block text-xs text-muted-foreground">Ningún pet mueve dinero sin tu sí. Este candado no se puede apagar.</span>
+            </span>
+            <Switch checked={settings?.requireApproval ?? true} disabled aria-label="Pedir mi aprobación siempre" />
+          </label>
+          <div className="mt-4">
+            <Field label="Tope por día">
+              <Stepper
+                label="Tope por día"
+                value={settings?.maxPerDay ?? 1000}
+                step={100}
+                min={100}
+                max={5000}
+                format={formatUSDShort}
+                onChange={(maxPerDay) =>
+                  run(async () => {
+                    await api.updateSettings({ maxPerDay })
+                    toast.success(`Tope por día actualizado. Tus pets no moverán más de ${formatUSDShort(maxPerDay)} al día.`)
+                  })
+                }
+              />
+            </Field>
+          </div>
+        </Card>
+        <Card as="section">
+          <h2 className="font-semibold">Perfil</h2>
+          <div className="mt-4 flex flex-col gap-4">
+            <Field label="Nombre">
+              <Input
+                aria-label="Nombre"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                onBlur={saveName}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') (e.target as HTMLInputElement).blur()
+                }}
+                className="w-44"
+              />
+            </Field>
+            <dl className="flex flex-col gap-2 text-sm">
+              <div className="flex justify-between gap-3">
+                <dt className="text-muted-foreground">Belotag</dt>
+                <dd className="font-medium text-primary">{settings?.belotag}</dd>
+              </div>
+              <p className="text-xs text-muted-foreground">Tu belotag no se puede cambiar aquí.</p>
+            </dl>
+          </div>
+        </Card>
+        <Card as="section">
+          <h2 className="font-semibold">Apariencia</h2>
+          <div className="mt-4">
+            <ChoiceChips
+              label="Tema"
+              options={['light', 'dark'] as const}
+              value={theme === 'light' ? 'light' : 'dark'}
+              format={(v) => (v === 'light' ? 'Claro' : 'Oscuro')}
+              onChange={(v) => setTheme(v)}
+            />
+          </div>
+          <p className="mt-3 text-xs text-muted-foreground">Claro u oscuro, como te guste verlo.</p>
         </Card>
         <Card as="section">
           <h2 className="mb-4 font-semibold">Cómo te protegemos</h2>

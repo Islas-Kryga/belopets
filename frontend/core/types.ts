@@ -133,4 +133,8 @@ export interface Status {
 export interface Settings {
   name: string
   belotag: string
+  /** Tope total que los pets pueden mover en un día (USD). */
+  maxPerDay: number
+  /** Candado: ningún pet mueve dinero sin tu aprobación. Siempre true; no se puede apagar. */
+  requireApproval: boolean
 }
