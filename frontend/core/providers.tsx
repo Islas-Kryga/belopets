@@ -6,6 +6,7 @@ import { SWRConfig } from 'swr'
 import { Toaster } from '@/components/ui/sonner'
 import { fetcher } from '@/core/api'
 import { USE_MOCK } from '@/core/config'
+import { ServiceWorkerRegister } from '@/core/layout/service-worker-register'
 import { mockSnapshot } from '@/core/mock-data'
 
 export function Providers({ children }: { children: React.ReactNode }) {
@@ -16,6 +17,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
       <SWRConfig value={{ fetcher, fallback, revalidateOnFocus: false }}>
         {children}
         <Toaster position="top-center" />
+        <ServiceWorkerRegister />
       </SWRConfig>
     </ThemeProvider>
   )
