@@ -4,14 +4,17 @@ import { Eye, EyeOff, TrendingUp } from 'lucide-react'
 import { useState } from 'react'
 import { useBoxes } from '@/core/hooks/use-belopets'
 import { AnimatedAmount, Card, TetherIcon } from '@/components/common'
+import { formatUSD } from '@/core/format'
 
-const formatPlain = (v: number) => (Math.round(v * 100) / 100).toLocaleString('es-AR', { maximumFractionDigits: 2 })
+const formatPlain = (v: number) => Math.round(v).toLocaleString('en-US')
 
 /** Mirrors belo's "Saldo disponible" card. */
 export function BalanceCard() {
   const { data: boxes = [] } = useBoxes()
   const [hidden, setHidden] = useState(false)
   const free = boxes.find((b) => b.id === 'disponible')?.amount ?? 0
+  const yielding = boxes.find((b) => b.id === 'rendimiento')?.amount ?? 0
+  const total = boxes.reduce((sum, b) => sum + b.amount, 0)
 
   return (
     <Card as="section" padding="lg" aria-label="Saldo disponible">
@@ -24,7 +27,15 @@ export function BalanceCard() {
       </div>
       <div className="mt-2 flex items-center justify-between">
         <p className="text-display" aria-live="polite">
-          {hidden ? <span className="font-bold">••••</span> : <AnimatedAmount value={free} format={formatPlain} />}
+          {hidden ? (
+            <span className="font-bold">••••</span>
+          ) : (
+            <>
+              <span className="mr-1 align-top text-2xl text-muted-foreground">$</span>
+              <AnimatedAmount value={Math.floor(free)} format={formatPlain} />
+              <span className="text-3xl text-tertiary">.{String(Math.round((free % 1) * 100)).padStart(2, '0')}</span>
+            </>
+          )}
         </p>
         <button
           type="button"
@@ -35,10 +46,14 @@ export function BalanceCard() {
           {hidden ? <EyeOff className="size-6" /> : <Eye className="size-6" />}
         </button>
       </div>
-      <p className="mt-3 flex items-center gap-2 text-sm font-medium text-primary">
+      <p className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-primary/12 px-3 py-1 text-sm font-semibold text-primary">
         <TrendingUp className="size-4" aria-hidden />
-        Tus pets cuidan tu pago de hoy
+        {yielding > 0 ? `${formatUSD(yielding)} rindiendo ≈ 4% anual` : 'Tus pets cuidan tu dinero'}
       </p>
+      <div className="mt-5 flex items-center justify-between gap-3 border-t border-border pt-4 text-sm">
+        <span className="text-muted-foreground">Patrimonio total con lo reservado</span>
+        <span className="font-bold tabular-nums">{hidden ? '••••' : `${formatUSD(total)} USD₮`}</span>
+      </div>
     </Card>
   )
 }

@@ -74,4 +74,7 @@ export const api = {
   updateSettings: (data: Partial<Settings>) => request<Settings>('PATCH', '/settings', data),
 
   simulateIncome: () => request<{ ok: boolean }>('POST', '/simulate/income'),
+  deposit: (amount: number) => request<Movement>('POST', '/wallet/deposit', { amount }),
+  send: (to: string, amount: number) => request<Movement>('POST', '/wallet/send', { to, amount }),
+  convert: (amount: number) => request<Movement>('POST', '/wallet/convert', { amount }),
 }

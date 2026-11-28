@@ -1,7 +1,7 @@
-import { History, House, PawPrint, Settings } from 'lucide-react'
+import { History, PawPrint, Settings, Wallet } from 'lucide-react'
 
 export const NAV_ITEMS = [
-  { href: '/', label: 'Inicio', icon: House },
+  { href: '/', label: 'Cartera', icon: Wallet },
   { href: '/pets', label: 'Mis pets', icon: PawPrint },
   { href: '/historial', label: 'Historial', icon: History },
   { href: '/configuracion', label: 'Configuración', icon: Settings },

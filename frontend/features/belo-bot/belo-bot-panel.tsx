@@ -5,10 +5,19 @@ import { useRouter } from 'next/navigation'
 import { createContext, useContext, useMemo, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet'
-import { useBoxes, useProposals, useRules, useStatus, useSubscriptions } from '@/core/hooks/use-belopets'
+import {
+  useBoxes,
+  useCustomPets,
+  useMovements,
+  useProposals,
+  useRules,
+  useStatus,
+  useSubscriptions,
+  useTools,
+} from '@/core/hooks/use-belopets'
 import { formatUSDShort } from '@/core/format'
 import { ACTOR_NAMES } from '@/core/pets'
-import type { Proposal, WorkerPetType } from '@/core/types'
+import type { CustomPet, Proposal, WorkerPetType } from '@/core/types'
 import { cn } from '@/lib/utils'
 import { IconTile } from '@/components/common'
 
@@ -52,7 +61,7 @@ const STATUS_LABEL: Record<Proposal['status'], { label: string; className: strin
   rejected: { label: 'Rechazado', className: 'bg-tile text-muted-foreground' },
 }
 
-type ChatMsg = { from: 'user' | 'bot'; pet?: WorkerPetType; text: string }
+type ChatMsg = { from: 'user' | 'bot'; pet?: WorkerPetType; custom?: CustomPet; text: string }
 
 const QUICK: { label: string; pet?: WorkerPetType; icon: string }[] = [
   { label: 'Analizar ahorro', pet: 'piggie', icon: '🐷' },
@@ -66,10 +75,38 @@ function useRouter_() {
   const { data: rules } = useRules()
   const { data: boxes = [] } = useBoxes()
   const { data: subs = [] } = useSubscriptions()
+  const { data: customPets = [] } = useCustomPets()
+  const { data: tools = [] } = useTools()
+  const { data: movements = [] } = useMovements()
+  const { data: status } = useStatus()
   const box = (id: string) => boxes.find((b) => b.id === id)?.amount ?? 0
+
+  /** A custom Belopet answers only with what its tools let it read or propose. */
+  const askCustom = (pet: CustomPet): ChatMsg => {
+    if (!pet.enabled || status?.paused)
+      return { from: 'bot', custom: pet, text: `${pet.name} está apagado. Enciéndelo en Mis pets y le paso tu pedido.` }
+    const facts = pet.tools.map((id) => {
+      if (id === 'leer_saldo')
+        return `Tienes ${formatUSDShort(box('disponible'))} libres y ${formatUSDShort(box('impuestos') + box('rendimiento'))} reservados.`
+      if (id === 'leer_movimientos') {
+        const last = movements[0]
+        return last ? `Tu último movimiento fue "${last.title}" por ${formatUSDShort(last.amount)}.` : 'Todavía no hay movimientos.'
+      }
+      if (id === 'detectar_suscripciones') {
+        const dup = subs.filter((s) => s.chargesThisMonth > 1).length
+        return `Veo ${subs.length} suscripciones, ${dup} con cobro duplicado este mes.`
+      }
+      if (id === 'enviar_aviso') return 'Te aviso cuando algo merezca tu atención.'
+      const tool = tools.find((x) => x.id === id)
+      return tool ? `Puedo proponerte "${tool.name.toLowerCase()}" hasta ${formatUSDShort(pet.maxPerMove)}, y tú decides con Aprobar.` : ''
+    })
+    return { from: 'bot', custom: pet, text: `Se lo pasé a ${pet.name}. ${facts.filter(Boolean).join(' ')}` }
+  }
 
   return (text: string): ChatMsg => {
     const t = text.toLowerCase()
+    const custom = customPets.find((p) => t.includes(p.name.toLowerCase()))
+    if (custom) return askCustom(custom)
     if (!rules) return { from: 'bot', text: 'Dame un segundo, estoy leyendo tus reglas.' }
     if (/ahorr|rend|piggie|guardar/.test(t))
       return {
@@ -97,11 +134,24 @@ function useRouter_() {
         from: 'bot',
         text: `Tus reglas: Taxie separa ${rules.taxie.percent}% de cada pago. Piggie deja ${formatUSDShort(rules.piggie.minFree)} libres y mueve hasta ${formatUSDShort(rules.piggie.maxToYield)}. Spike avisa de cobros duplicados${rules.spike.unused ? ', suscripciones sin uso' : ''}${rules.spike.unusual ? ' y gastos raros' : ''}. Puedes cambiarlas en Configuración.`,
       }
+    const mine = customPets.length ? ` También a tus Belopets: ${customPets.map((p) => p.name).join(', ')}. Solo escribe su nombre.` : ''
     return {
       from: 'bot',
-      text: 'Puedo pasarle tu pedido a Piggie (ahorro), Taxie (impuestos) o Spike (suscripciones). Para cambiar una regla, ve a Configuración: ahí eliges con un toque.',
+      text: `Puedo pasarle tu pedido a Piggie (ahorro), Taxie (impuestos) o Spike (suscripciones).${mine} Para cambiar una regla, ve a Configuración: ahí eliges con un toque.`,
     }
   }
+}
+
+function CustomAvatar({ pet }: { pet: CustomPet }) {
+  return (
+    <span
+      className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl p-1.5"
+      style={{ backgroundImage: 'linear-gradient(315deg, #7C3AED, #5D18D1)' }}
+    >
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={pet.icon} alt="" className="size-full object-contain" />
+    </span>
+  )
 }
 
 function BeloBotPanel({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
@@ -109,6 +159,7 @@ function BeloBotPanel({ open, onOpenChange }: { open: boolean; onOpenChange: (op
   const message = useBeloBotMessage()
   const router = useRouter()
   const route = useRouter_()
+  const { data: customPets = [] } = useCustomPets()
   const [chat, setChat] = useState<ChatMsg[]>([])
   const [draft, setDraft] = useState('')
 
@@ -130,7 +181,7 @@ function BeloBotPanel({ open, onOpenChange }: { open: boolean; onOpenChange: (op
             <SheetTitle className="text-lg font-bold">Belo Bot</SheetTitle>
             <SheetDescription className="flex items-center gap-1.5">
               <span aria-hidden className="size-1.5 rounded-full bg-primary" />
-              Orquestando 3 pets · Tu agente general
+              Orquestando {3 + customPets.length} pets · Tu agente general
             </SheetDescription>
           </div>
         </SheetHeader>
@@ -152,6 +203,18 @@ function BeloBotPanel({ open, onOpenChange }: { open: boolean; onOpenChange: (op
                 {q.label}
               </button>
             ))}
+            {customPets.map((p) => (
+              <button
+                key={p.id}
+                type="button"
+                onClick={() => ask(`Pregúntale a ${p.name}`)}
+                className="flex items-center gap-2 rounded-xl border border-dashed border-brand/60 bg-tile px-3 py-2.5 text-left text-sm font-medium outline-none hover:bg-tile/70 focus-visible:ring-3 focus-visible:ring-ring/60"
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={p.icon} alt="" className="size-5 object-contain" />
+                <span className="truncate">Preguntar a {p.name}</span>
+              </button>
+            ))}
           </div>
 
           {chat.length > 0 ? (
@@ -163,8 +226,13 @@ function BeloBotPanel({ open, onOpenChange }: { open: boolean; onOpenChange: (op
                   </li>
                 ) : (
                   <li key={i} className="flex max-w-[92%] items-start gap-2">
-                    <IconTile icon={m.pet ?? 'belo'} size="sm" />
-                    <p className="rounded-2xl rounded-tl-sm bg-tile px-4 py-2.5 text-sm leading-relaxed">{m.text}</p>
+                    {m.custom ? <CustomAvatar pet={m.custom} /> : <IconTile icon={m.pet ?? 'belo'} size="sm" />}
+                    <div className="rounded-2xl rounded-tl-sm bg-tile px-4 py-2.5 text-sm leading-relaxed">
+                      <p className="mb-0.5 text-xs font-semibold text-muted-foreground">
+                        Belo Bot{m.custom ? ` · ${m.custom.name}` : m.pet ? ` · ${ACTOR_NAMES[m.pet]}` : ''}
+                      </p>
+                      <p>{m.text}</p>
+                    </div>
                   </li>
                 ),
               )}
@@ -189,6 +257,23 @@ function BeloBotPanel({ open, onOpenChange }: { open: boolean; onOpenChange: (op
                     </li>
                   )
                 })}
+                {customPets.map((p) => (
+                  <li key={p.id} className="flex items-center gap-3 rounded-2xl bg-tile/60 p-3">
+                    <CustomAvatar pet={p} />
+                    <div className="min-w-0 flex-1">
+                      <p className="text-sm font-semibold">{p.name}</p>
+                      <p className="truncate text-xs text-muted-foreground">{p.job}</p>
+                    </div>
+                    <span
+                      className={cn(
+                        'rounded-full px-2.5 py-0.5 text-[11px] font-semibold',
+                        p.enabled ? 'bg-brand/25 text-white' : 'bg-tile text-muted-foreground',
+                      )}
+                    >
+                      {p.enabled ? 'Listo' : 'Apagado'}
+                    </span>
+                  </li>
+                ))}
                 <li className="flex items-center gap-3 rounded-2xl bg-tile/60 p-3">
                   <IconTile icon="auditor" size="sm" className="bg-tile" />
                   <div className="min-w-0 flex-1">

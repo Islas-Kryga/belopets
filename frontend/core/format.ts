@@ -25,7 +25,13 @@ export function formatTime(iso: string) {
   const diffMin = Math.round((Date.now() - date.getTime()) / 60000)
   if (diffMin < 1) return 'Ahora'
   if (diffMin < 60) return `Hace ${diffMin} min`
-  return date.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' })
+  const time = date.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' })
+  const startOfToday = new Date()
+  startOfToday.setHours(0, 0, 0, 0)
+  const dayDiff = Math.ceil((startOfToday.getTime() - date.getTime()) / 86400000)
+  if (dayDiff <= 0) return `Hoy, ${time}`
+  if (dayDiff === 1) return `Ayer, ${time}`
+  return date.toLocaleDateString('es-AR', { day: 'numeric', month: 'short' })
 }
 
 export function hoursUntil(iso: string) {
