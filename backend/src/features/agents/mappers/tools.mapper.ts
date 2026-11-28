@@ -10,6 +10,7 @@ export class ToolsMapper {
                 displayName: tool.displayName,
                 description: tool.description,
                 category: tool.category,
+                requiresApproval: tool.requiresApproval,
             })),
             total: tools.length,
         };

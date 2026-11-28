@@ -8,6 +8,20 @@
       "when": 1795834029886,
       "tag": "0000_wandering_johnny_storm",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "5",
+      "when": 1795839705418,
+      "tag": "0001_sudden_sir_ram",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "5",
+      "when": 1795840079912,
+      "tag": "0002_mute_stone_men",
+      "breakpoints": true
     }
   ]
 }

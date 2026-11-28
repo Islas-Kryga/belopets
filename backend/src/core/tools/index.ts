@@ -33,6 +33,7 @@ export {
     findUnknownToolIds,
     getAvailableTools,
     registerTool,
+    requiresApproval,
     RESERVED_TOOL_NAMES,
     resolveToolsByIds,
 } from "./registry.js";
@@ -41,4 +42,5 @@ export type {
     AgentToolDefinition,
     AvailableToolDTO,
     ToolCategory,
+    ToolContext,
 } from "./types.js";

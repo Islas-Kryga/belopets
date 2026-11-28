@@ -9,6 +9,7 @@ import {
     uniqueIndex,
     varchar,
 } from "drizzle-orm/mysql-core";
+import { users } from "./users.js";
 
 /**
  * Subagentes personalizados creados por los usuarios.
@@ -27,7 +28,9 @@ export const userSubagents = mysqlTable(
     "user_subagents",
     {
         id: varchar("id", { length: 36 }).primaryKey(),
-        userId: varchar("user_id", { length: 64 }).notNull(),
+        userId: varchar("user_id", { length: 64 })
+            .notNull()
+            .references(() => users.id, { onDelete: "cascade" }),
         slug: varchar("slug", { length: 64 }).notNull(),
         displayName: varchar("display_name", { length: 120 }).notNull(),
         description: varchar("description", { length: 500 }).notNull(),

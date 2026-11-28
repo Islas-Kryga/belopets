@@ -1,16 +1,23 @@
 import { randomUUID } from "node:crypto";
-import type { BaseMessage } from "@langchain/core/messages";
 import type { DeepAgent } from "deepagents";
 import {
     AppError,
     BadGatewayError,
 } from "../../../core/http/errors/index.js";
+import { toApprovalDTO } from "../approvals/approval.types.js";
+import {
+    listApprovals,
+    registerApproval,
+} from "../approvals/pendingApprovals.js";
+import { readPendingAction } from "../approvals/readPendingAction.js";
 import type { ChatResponseDTO } from "../dto/agent.response.dto.js";
+import { ApprovalPendingError } from "../errors.js";
 import { SubagentMapper } from "../mappers/subagent.mapper.js";
 import { getDefaultModelName } from "../../../core/llm/index.js";
 import { createFinancialOrchestrator } from "../orchestrator.js";
 import type { SubAgentConfig } from "../orchestrator.js";
 import { userSubagentRepository } from "../subagents/index.js";
+import { extractFinalReply } from "../utils/messages.js";
 
 /**
  * Caché de orquestadores instanciados.
@@ -52,7 +59,7 @@ function getOrchestrator(
         return cached;
     }
 
-    const agent = createFinancialOrchestrator(subagents);
+    const agent = createFinancialOrchestrator(subagents, { userId });
 
     // Evita crecimiento sin límite de memoria en procesos de larga vida.
     if (orchestratorCache.size >= MAX_CACHED_ORCHESTRATORS) {
@@ -68,65 +75,11 @@ function getOrchestrator(
     return agent;
 }
 
-/** Aplana el contenido de un mensaje (string o bloques multimodales). */
-function contentToText(content: BaseMessage["content"]): string {
-    if (typeof content === "string") {
-        return content.trim();
-    }
-
-    if (!Array.isArray(content)) {
-        return "";
-    }
-
-    const parts: string[] = [];
-
-    for (const block of content) {
-        if (typeof block === "string") {
-            parts.push(block);
-            continue;
-        }
-
-        const text = (block as { text?: unknown }).text;
-
-        if (typeof text === "string") {
-            parts.push(text);
-        }
-    }
-
-    return parts.join("\n").trim();
-}
-
-/**
- * Último mensaje del asistente que tenga texto.
- *
- * Se ignora el último mensaje si es un AIMessage vacío con tool_calls: eso no
- * es una respuesta para el usuario.
- */
-function extractFinalReply(messages: readonly BaseMessage[]): string {
-    for (let index = messages.length - 1; index >= 0; index -= 1) {
-        const message = messages[index];
-
-        if (!message || message.getType() !== "ai") {
-            continue;
-        }
-
-        const text = contentToText(message.content);
-
-        if (text !== "") {
-            return text;
-        }
-    }
-
-    return "";
-}
-
 /**
  * Ejecuta el orquestador financiero.
  *
  * El `thread_id` que ve el checkpointer se prefija con el `userId`, así que dos
- * clientes que elijan el mismo `threadId` nunca comparten historial (hoy casi
- * todos caen en "general", pero el aislamiento queda listo para cuando exista
- * autenticación).
+ * clientes que elijan el mismo `threadId` nunca comparten historial.
  */
 export const chatWithOrchestratorService = async (
     userId: string,
@@ -138,11 +91,21 @@ export const chatWithOrchestratorService = async (
         SubagentMapper.toSubAgentConfig(entity),
     );
 
-    const agent = getOrchestrator(userId, subagents);
-
     // El cliente recibe su propio id; el prefijo con el usuario es interno.
     const clientThreadId = threadId ?? randomUUID();
     const checkpointThreadId = `user:${userId}:${clientThreadId}`;
+
+    // Una aprobación abierta bloquea el hilo: evita dos interrupts a la vez y
+    // que el usuario "se salte" la decisión escribiendo otra cosa.
+    const openApproval = listApprovals(userId).find(
+        (approval) => approval.checkpointThreadId === checkpointThreadId,
+    );
+
+    if (openApproval) {
+        throw new ApprovalPendingError(openApproval.id);
+    }
+
+    const agent = getOrchestrator(userId, subagents);
 
     const result = await agent
         .invoke(
@@ -162,6 +125,37 @@ export const chatWithOrchestratorService = async (
             );
         });
 
+    // Human-in-the-loop: el grafo se pausó esperando que el usuario decida.
+    const pendingAction = readPendingAction(result);
+
+    if (pendingAction) {
+        const owner =
+            subagents.find((subagent) =>
+                subagent.tools.includes(pendingAction.tool),
+            )?.slug ?? null;
+
+        const approval = registerApproval({
+            id: `apr_${randomUUID().slice(0, 8)}`,
+            userId,
+            checkpointThreadId,
+            threadId: clientThreadId,
+            subagent: owner,
+            tool: pendingAction.tool,
+            args: pendingAction.args,
+            agent,
+        });
+
+        const dto = toApprovalDTO(approval);
+
+        return {
+            reply: `${dto.title}: ${dto.summary}. ¿Autorizas?`,
+            threadId: clientThreadId,
+            model: getDefaultModelName(),
+            subagents: subagents.map((subagent) => subagent.slug),
+            approval: dto,
+        };
+    }
+
     const reply = extractFinalReply(result.messages);
 
     if (reply === "") {
@@ -176,5 +170,6 @@ export const chatWithOrchestratorService = async (
         threadId: clientThreadId,
         model: getDefaultModelName(),
         subagents: subagents.map((subagent) => subagent.slug),
+        approval: null,
     };
 };

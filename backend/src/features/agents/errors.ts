@@ -1,4 +1,5 @@
 import {
+    AppError,
     BadRequestError,
     ConflictError,
     NotFoundError,
@@ -62,5 +63,51 @@ export class SubagentNotFoundError extends NotFoundError {
             code: "SUBAGENT_NOT_FOUND",
             details: { id },
         });
+    }
+}
+
+/* ------------------------- human-in-the-loop ------------------------- */
+
+/** La solicitud de aprobación no existe o no es del usuario. */
+export class ApprovalNotFoundError extends NotFoundError {
+    constructor(id: string) {
+        super(`No existe la solicitud de aprobación "${id}"`, {
+            code: "APPROVAL_NOT_FOUND",
+            details: { id },
+        });
+    }
+}
+
+/** Pasó el tiempo máximo para decidir (10 min). */
+export class ApprovalExpiredError extends AppError {
+    constructor(id: string) {
+        super("La solicitud de aprobación expiró", 410, {
+            code: "APPROVAL_EXPIRED",
+            details: { id },
+            isOperational: true,
+        });
+    }
+}
+
+/** Ya se aprobó o rechazó (doble clic). */
+export class ApprovalAlreadyResolvedError extends ConflictError {
+    constructor(id: string) {
+        super("La solicitud de aprobación ya fue resuelta", {
+            code: "APPROVAL_ALREADY_RESOLVED",
+            details: { id },
+        });
+    }
+}
+
+/** El hilo tiene una aprobación abierta; hay que resolverla primero. */
+export class ApprovalPendingError extends ConflictError {
+    constructor(id: string) {
+        super(
+            "Hay una solicitud pendiente en esta conversación; resuélvela antes de continuar",
+            {
+                code: "APPROVAL_PENDING",
+                details: { approvalId: id },
+            },
+        );
     }
 }

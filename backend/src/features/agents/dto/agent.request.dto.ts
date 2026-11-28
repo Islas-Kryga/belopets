@@ -73,3 +73,16 @@ export const subagentIdParamsSchema = z.object({
     id: z.string().trim().min(1).max(64),
 });
 
+/** Body de `POST /api/agents/approvals/:id` (human-in-the-loop). */
+export const resolveApprovalSchema = z.object({
+    decision: z.enum(["approve", "reject"]),
+    comment: z.string().trim().max(200).optional(),
+});
+
+export type ResolveApprovalRequest = z.infer<typeof resolveApprovalSchema>;
+
+/** Params de las rutas de aprobaciones. */
+export const approvalIdParamsSchema = z.object({
+    id: z.string().trim().min(1).max(64),
+});
+

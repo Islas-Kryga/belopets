@@ -1,0 +1,75 @@
+import { randomUUID } from "node:crypto";
+import { and, asc, eq } from "drizzle-orm";
+import {
+    getDb,
+    isDuplicateEntryError,
+    schema,
+} from "../../core/db/index.js";
+import type { AccountRow } from "../../core/db/index.js";
+import { AccountAlreadyExistsError } from "./errors.js";
+import type { Account, CreateAccountInput } from "./account.types.js";
+import type { AccountsRepository } from "./accounts.repository.js";
+
+const table = schema.accounts;
+
+/** Fila de MySQL → dominio (`balance` sale como string). */
+function toDomain(row: AccountRow): Account {
+    return {
+        id: row.id,
+        userId: row.userId,
+        kind: row.kind,
+        alias: row.alias,
+        currency: row.currency,
+        balance: Number(row.balance),
+        isActive: row.isActive,
+        createdAt: row.createdAt,
+    };
+}
+
+export class DrizzleAccountsRepository implements AccountsRepository {
+    public async findByUserId(userId: string): Promise<Account[]> {
+        const rows = await getDb()
+            .select()
+            .from(table)
+            .where(eq(table.userId, userId))
+            .orderBy(asc(table.createdAt));
+
+        return rows.map(toDomain);
+    }
+
+    public async findById(id: string, userId: string): Promise<Account | null> {
+        const [row] = await getDb()
+            .select()
+            .from(table)
+            .where(and(eq(table.id, id), eq(table.userId, userId)))
+            .limit(1);
+
+        return row ? toDomain(row) : null;
+    }
+
+    public async create(input: CreateAccountInput): Promise<Account> {
+        const row: AccountRow = {
+            id: randomUUID(),
+            userId: input.userId,
+            kind: input.kind,
+            alias: input.alias,
+            currency: input.currency,
+            balance: input.balance.toFixed(2),
+            isActive: true,
+            createdAt: new Date(),
+            updatedAt: new Date(),
+        };
+
+        try {
+            await getDb().insert(table).values(row);
+        } catch (error) {
+            if (isDuplicateEntryError(error)) {
+                throw new AccountAlreadyExistsError(input.kind);
+            }
+
+            throw error;
+        }
+
+        return toDomain(row);
+    }
+}

@@ -1,5 +1,8 @@
 import { Router } from "express";
+import { AccountsRoutes } from "../../features/accounts/routes/AccountsRoutes.js";
 import { AgentsRoutes } from "../../features/agents/routes/AgentsRoutes.js";
+import { TransactionsRoutes } from "../../features/transactions/routes/TransactionsRoutes.js";
+import { UsersRoutes } from "../../features/users/routes/UsersRoutes.js";
 import { WelcomeRoute } from "../../features/welcome/routes/WelcomeRoutes.js";
 import { HealthRoutes } from "./HealthRoutes.js";
 
@@ -15,9 +18,15 @@ export class ApiRouter {
     const welcomeRoute = new WelcomeRoute();
     const agentsRoutes = new AgentsRoutes();
     const healthRoutes = new HealthRoutes();
+    const usersRoutes = new UsersRoutes();
+    const accountsRoutes = new AccountsRoutes();
+    const transactionsRoutes = new TransactionsRoutes();
 
     this.router.use("/health", healthRoutes.router);
     this.router.use("/welcome", welcomeRoute.router);
     this.router.use("/agents", agentsRoutes.router);
+    this.router.use("/users", usersRoutes.router);
+    this.router.use("/accounts", accountsRoutes.router);
+    this.router.use("/transactions", transactionsRoutes.router);
   }
 }

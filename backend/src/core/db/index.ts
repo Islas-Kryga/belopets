@@ -13,4 +13,15 @@ export { withTransaction } from "./transaction.js";
 export type { Transaction } from "./transaction.js";
 
 export * as schema from "./schema/index.js";
-export type { NewUserSubagentRow, UserSubagentRow } from "./schema/index.js";
+export type {
+    AccountKind,
+    AccountRow,
+    NewAccountRow,
+    NewTransactionRow,
+    NewUserRow,
+    NewUserSubagentRow,
+    TransactionRow,
+    TransactionType,
+    UserRow,
+    UserSubagentRow,
+} from "./schema/index.js";

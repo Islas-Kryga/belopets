@@ -1,7 +1,7 @@
 import { tool } from "@langchain/core/tools";
 import type { z } from "zod";
 import { registerTool } from "../registry.js";
-import type { ToolCategory } from "../types.js";
+import type { ToolCategory, ToolContext } from "../types.js";
 
 /**
  * Decorador que convierte una clase en una herramienta del catálogo.
@@ -11,49 +11,57 @@ import type { ToolCategory } from "../types.js";
  * barril `core/tools/index.ts` sigue haciendo todo el trabajo.
  *
  * La clase debe:
- *   - tener un método `execute(input)` que devuelva `string`
- *     (normalmente `JSON.stringify(...)` de un objeto);
+ *   - tener un método `execute(input, context)` que devuelva `string`
+ *     (`context.userId` es el usuario de la sesión; puede omitirse si la tool
+ *     no lo necesita);
  *   - poder construirse sin argumentos (`new ()`), porque el decorador crea la
  *     instancia una sola vez, al registrar.
  *
  * @example
  * ```ts
  * @Tool({
- *   id: "list_positions",
- *   displayName: "Posiciones abiertas",
- *   description: "Lista las posiciones del usuario, con P&L por posición.",
+ *   id: "get_balance",
+ *   displayName: "Saldo del portafolio",
+ *   description: "Devuelve el saldo del usuario.",
  *   category: "portafolio",
- *   schema: listPositionsSchema,
+ *   schema: getBalanceSchema,
  * })
- * export class ListPositionsTool {
- *   public async execute(input: ListPositionsInput): Promise<string> {
- *     return JSON.stringify({ ok: true, input });
+ * export class GetBalanceTool {
+ *   public async execute(_input: GetBalanceInput, context: ToolContext) {
+ *     return JSON.stringify(await loadBalances(context.userId));
  *   }
  * }
  * ```
  */
-export function Tool<TSchema extends z.ZodObject>(options: ToolOptions<TSchema>) {
+export function Tool<TSchema extends z.ZodObject>(
+    options: ToolOptions<TSchema>,
+) {
     return function <T extends new () => ToolHandler<TSchema>>(
         target: T,
         _context: ClassDecoratorContext<T>,
     ): void {
         const instance = new target();
 
-        const langchainTool = tool(
-            async (input: z.infer<TSchema>) => instance.execute(input),
-            {
-                name: options.id,
-                description: options.description,
-                schema: options.schema,
-            },
-        );
-
         registerTool({
             id: options.id,
             displayName: options.displayName,
             description: options.description,
             category: options.category,
-            tool: langchainTool,
+            ...(options.requiresApproval === true
+                ? { requiresApproval: true }
+                : {}),
+            // La tool se construye por contexto: el `userId` queda capturado en
+            // el closure y el modelo nunca lo ve como argumento.
+            build: (context: ToolContext) =>
+                tool(
+                    async (input: z.infer<TSchema>) =>
+                        instance.execute(input, context),
+                    {
+                        name: options.id,
+                        description: options.description,
+                        schema: options.schema,
+                    },
+                ),
         });
     };
 }
@@ -66,11 +74,16 @@ export interface ToolOptions<TSchema extends z.ZodObject> {
     readonly description: string;
     readonly category: ToolCategory;
     readonly schema: TSchema;
+    /** Si es `true`, exige aprobación humana antes de ejecutarse. */
+    readonly requiresApproval?: boolean;
 }
 
 export type ToolInput<TSchema extends z.ZodObject> = z.infer<TSchema>;
 
 /** Contrato que debe cumplir la clase decorada. */
 export interface ToolHandler<TSchema extends z.ZodObject> {
-    execute(input: ToolInput<TSchema>): Promise<string> | string;
+    execute(
+        input: ToolInput<TSchema>,
+        context: ToolContext,
+    ): Promise<string> | string;
 }

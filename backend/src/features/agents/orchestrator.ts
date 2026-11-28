@@ -6,7 +6,10 @@ import {
     buildFinancialOrchestratorPrompt,
     buildSubagentSystemPrompt,
 } from "./prompts/financial.prompt.js";
-import { resolveToolsByIds } from "../../core/tools/index.js";
+import {
+    requiresApproval,
+    resolveToolsByIds,
+} from "../../core/tools/index.js";
 
 /**
  * Configuración de un subagente creado por el usuario.
@@ -34,10 +37,15 @@ export interface OrchestratorOptions {
     readonly memory?: boolean;
 }
 
+/** Usuario de la sesión: aísla las tools y los datos que consultan. */
+export interface OrchestratorContext {
+    readonly userId: string;
+}
+
 /**
  * Construye el orquestador financiero y sus subagentes.
  *
- * Se crea una instancia por conjunto de subagentes (el cacheo vive en
+ * Se crea una instancia por usuario y conjunto de subagentes (el cacheo vive en
  * `chatWithOrchestrator.service.ts`, que es lo que mantiene la memoria del
  * `threadId` entre mensajes).
  *
@@ -47,6 +55,7 @@ export interface OrchestratorOptions {
  */
 export function createFinancialOrchestrator(
     userSubagents: readonly SubAgentConfig[],
+    context: OrchestratorContext,
     options: OrchestratorOptions = {},
 ): DeepAgent {
     const seenSlugs = new Set<string>();
@@ -61,12 +70,30 @@ export function createFinancialOrchestrator(
 
         seenSlugs.add(config.slug);
 
+        // Las tools se construyen amarradas al usuario: el LLM nunca ve el
+        // userId como argumento y no puede leer otra cuenta.
+        const tools = resolveToolsByIds(config.tools, {
+            userId: context.userId,
+        });
+
+        // Human-in-the-loop: si el subagente tiene tools que requieren
+        // aprobación, el grafo se pausa antes de ejecutarlas y la API devuelve
+        // la solicitud para que el usuario decida.
+        const approvals = config.tools.filter((id) => requiresApproval(id));
+
         subagents.push({
             name: config.slug,
             description: config.description,
             systemPrompt: buildSubagentSystemPrompt(config),
-            tools: resolveToolsByIds(config.tools),
+            tools,
             model: getChatModel(config.model),
+            ...(approvals.length > 0
+                ? {
+                      interruptOn: Object.fromEntries(
+                          approvals.map((id) => [id, true]),
+                      ),
+                  }
+                : {}),
         });
     }
 

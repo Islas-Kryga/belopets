@@ -39,7 +39,9 @@ src/
 │   ├── server/                   #   App (express) y Server (listen/shutdown)
 │   └── tools/                    #   catálogo de herramientas del LLM
 └── features/                     # NEGOCIO. Una carpeta por dominio.
+    ├── accounts/                 #   cuentas y cajitas por usuario
     ├── agents/                   #   subagentes + orquestador financiero
+    ├── users/                    #   usuarios + middleware requireUser
     └── welcome/                   #   ejemplo mínimo
 ```
 

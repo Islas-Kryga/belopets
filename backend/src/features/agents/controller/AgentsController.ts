@@ -1,6 +1,6 @@
 import type { Request, Response } from "express";
 import { ApiResponse } from "../../../core/http/ApiResponse.js";
-import { getUserId } from "../../../core/http/middlewares/identifyUser.js";
+import { getAuthenticatedUserId } from "../../users/middlewares/requireUser.js";
 import type {
     ChatResponseDTO,
     SubagentResponseDTO,
@@ -9,9 +9,14 @@ import type {
 import {
     chatRequestSchema,
     createSubagentSchema,
+    approvalIdParamsSchema,
+    resolveApprovalSchema,
     subagentIdParamsSchema,
     updateSubagentStatusSchema,
 } from "../dto/agent.request.dto.js";
+import { toApprovalDTO } from "../approvals/approval.types.js";
+import { listApprovals } from "../approvals/pendingApprovals.js";
+import { resolveApprovalService } from "../services/resolveApproval.service.js";
 import { SubagentMapper } from "../mappers/subagent.mapper.js";
 import { ToolsMapper } from "../mappers/tools.mapper.js";
 import { chatWithOrchestratorService } from "../services/chatWithOrchestrator.service.js";
@@ -45,7 +50,9 @@ export class AgentsController {
         req: Request,
         res: Response,
     ): Promise<void> => {
-        const subagents = await listUserSubagentsService(getUserId(req));
+        const subagents = await listUserSubagentsService(
+            getAuthenticatedUserId(req),
+        );
 
         ApiResponse.ok<SubagentResponseDTO[]>(
             res,
@@ -61,7 +68,7 @@ export class AgentsController {
     ): Promise<void> => {
         const dto = createSubagentSchema.parse(req.body);
 
-        const subagent = await createSubagentService(getUserId(req), {
+        const subagent = await createSubagentService(getAuthenticatedUserId(req), {
             name: dto.subagent.name,
             description: dto.subagent.description,
             systemPrompt: dto.subagent.systemPrompt,
@@ -85,7 +92,7 @@ export class AgentsController {
         const { isActive } = updateSubagentStatusSchema.parse(req.body);
 
         const subagent = await setSubagentActiveService(
-            getUserId(req),
+            getAuthenticatedUserId(req),
             id,
             isActive,
         );
@@ -104,7 +111,7 @@ export class AgentsController {
         const dto = chatRequestSchema.parse(req.body);
 
         const result = await chatWithOrchestratorService(
-            getUserId(req),
+            getAuthenticatedUserId(req),
             dto.message,
             dto.threadId,
         );
@@ -113,6 +120,44 @@ export class AgentsController {
             res,
             result,
             "Respuesta generada correctamente",
+        );
+    };
+
+    /** GET /api/agents/approvals */
+    public listApprovals = async (
+        req: Request,
+        res: Response,
+    ): Promise<void> => {
+        const approvals = listApprovals(getAuthenticatedUserId(req));
+
+        ApiResponse.ok(
+            res,
+            { approvals: approvals.map(toApprovalDTO) },
+            "Solicitudes pendientes obtenidas correctamente",
+        );
+    };
+
+    /** POST /api/agents/approvals/:id */
+    public resolveApproval = async (
+        req: Request,
+        res: Response,
+    ): Promise<void> => {
+        const { id } = approvalIdParamsSchema.parse(req.params);
+        const dto = resolveApprovalSchema.parse(req.body);
+
+        const result = await resolveApprovalService(
+            getAuthenticatedUserId(req),
+            id,
+            dto.decision,
+            dto.comment,
+        );
+
+        ApiResponse.ok<ChatResponseDTO>(
+            res,
+            result,
+            dto.decision === "approve"
+                ? "Operación aprobada y ejecutada"
+                : "Operación rechazada",
         );
     };
 }

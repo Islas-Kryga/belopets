@@ -1,3 +1,4 @@
+import type { ApprovalResponseDTO } from "../approvals/approval.types.js";
 import type { ToolCategory } from "../../../core/tools/types.js";
 
 /** Herramienta expuesta al frontend para construir el formulario de subagente. */
@@ -6,6 +7,8 @@ export interface AvailableToolResponseDTO {
     readonly displayName: string;
     readonly description: string;
     readonly category: ToolCategory;
+    /** `true` si la herramienta exige aprobación humana antes de ejecutarse. */
+    readonly requiresApproval: boolean;
 }
 
 export interface ToolsCatalogResponseDTO {
@@ -35,4 +38,18 @@ export interface ChatResponseDTO {
     readonly model: string;
     /** Slugs de los subagentes que se cargaron en esta ejecución. */
     readonly subagents: string[];
+    /**
+     * Solicitud pendiente de aprobación humana. Cuando viene, el grafo está
+     * pausado y hay que resolverla con `POST /api/agents/approvals/:id`.
+     */
+    readonly approval: ApprovalResponseDTO | null;
+    /** Resultado de una aprobación ya resuelta (`approve`). */
+    readonly result?: ChatActionResultDTO | null;
+}
+
+/** Qué pasó con una aprobación resuelta. */
+export interface ChatActionResultDTO {
+    readonly status: "executed" | "rejected";
+    readonly tool: string;
+    readonly receipt?: unknown;
 }

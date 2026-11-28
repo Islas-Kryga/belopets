@@ -3,6 +3,7 @@ import { UnknownToolError } from "./errors.js";
 import type {
     AgentToolDefinition,
     AvailableToolDTO,
+    ToolContext,
 } from "./types.js";
 
 /**
@@ -67,6 +68,7 @@ export function getAvailableTools(): AvailableToolDTO[] {
             displayName: definition.displayName,
             description: definition.description,
             category: definition.category,
+            requiresApproval: definition.requiresApproval === true,
         }))
         .sort(
             (a, b) =>
@@ -80,12 +82,20 @@ export function findUnknownToolIds(ids: readonly string[]): string[] {
     return [...new Set(ids)].filter((id) => !registry.has(id));
 }
 
+/** `true` si la herramienta exige aprobación humana antes de ejecutarse. */
+export function requiresApproval(id: string): boolean {
+    return registry.get(id)?.requiresApproval === true;
+}
+
 /**
- * Hidrata las herramientas reales a partir de sus ids.
+ * Hidrata las herramientas reales a partir de sus ids, amarradas al usuario.
  *
  * @throws {UnknownToolError} si algún id no está registrado.
  */
-export function resolveToolsByIds(ids: readonly string[]): StructuredTool[] {
+export function resolveToolsByIds(
+    ids: readonly string[],
+    context: ToolContext,
+): StructuredTool[] {
     const uniqueIds = [...new Set(ids)];
     const unknown = uniqueIds.filter((id) => !registry.has(id));
 
@@ -102,7 +112,7 @@ export function resolveToolsByIds(ids: readonly string[]): StructuredTool[] {
             throw new UnknownToolError([id]);
         }
 
-        tools.push(definition.tool);
+        tools.push(definition.build(context));
     }
 
     return tools;
