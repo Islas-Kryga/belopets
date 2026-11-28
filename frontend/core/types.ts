@@ -12,9 +12,33 @@ export interface Pet {
   can: string[]
   cannot: string[]
   maxPerMove: number
+  mode: PetMode
   enabled: boolean
   locked: boolean
 }
+
+/** A tool a pet can use. Tools that move money always need the user's approval. */
+export interface PetTool {
+  id: string
+  name: string
+  description: string
+  movesMoney: boolean
+}
+
+/** A Belopet created by the user from the tool catalog. */
+export interface CustomPet {
+  id: string
+  name: string
+  job: string
+  icon: string
+  tools: string[]
+  maxPerMove: number
+  mode: PetMode
+  enabled: boolean
+  createdAt: string
+}
+
+export type NewCustomPet = Pick<CustomPet, 'name' | 'job' | 'icon' | 'tools' | 'maxPerMove' | 'mode'>
 
 export interface TaxieRules {
   percent: 10 | 15 | 20 | 25

@@ -7,12 +7,15 @@ export function Overline({ className, children, as: Tag = 'p' }: { className?: s
   return <Tag className={cn('text-overline', className)}>{children}</Tag>
 }
 
-/** Page header: big title + one-line subtitle. */
-export function PageHeader({ title, subtitle }: { title: string; subtitle?: string }) {
+/** Page header: big title + one-line subtitle, with an optional action on the right. */
+export function PageHeader({ title, subtitle, action }: { title: string; subtitle?: string; action?: React.ReactNode }) {
   return (
-    <header>
-      <h1 className="text-page-title text-balance">{title}</h1>
-      {subtitle ? <p className="mt-2 text-muted-foreground">{subtitle}</p> : null}
+    <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+      <div>
+        <h1 className="text-page-title text-balance">{title}</h1>
+        {subtitle ? <p className="mt-2 text-muted-foreground">{subtitle}</p> : null}
+      </div>
+      {action}
     </header>
   )
 }

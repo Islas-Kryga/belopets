@@ -1,4 +1,4 @@
-import { agents, colors } from '@/design-system/tokens'
+import { agentIcon, agents, colors } from '@/design-system/tokens'
 import type { ActorType } from '@/core/types'
 
 /** Local 3D icons in /public/pets (Microsoft Fluent Emoji, MIT). Swap for our own illustrations there. */
@@ -9,7 +9,7 @@ export const PET_IMAGES: Record<ActorType | 'money', string> = {
   auditor: agents.auditor.image,
   belo: agents.belo.image,
   user: agents.user.image,
-  money: '/pets/money.png',
+  money: agentIcon('money'),
 }
 
 export const ACTOR_NAMES: Record<ActorType, string> = {

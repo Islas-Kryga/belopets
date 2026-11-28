@@ -3,9 +3,11 @@
 import { useCallback } from 'react'
 import useSWR, { useSWRConfig } from 'swr'
 import { api, fetcher } from '@/core/api'
-import type { Box, Movement, Pet, Proposal, RuleSet, Settings, Status, Subscription } from '@/core/types'
+import type { Box, CustomPet, Movement, Pet, PetTool, Proposal, RuleSet, Settings, Status, Subscription } from '@/core/types'
 
 export const usePets = () => useSWR<Pet[]>('/pets', fetcher)
+export const useCustomPets = () => useSWR<CustomPet[]>('/custom-pets', fetcher)
+export const useTools = () => useSWR<PetTool[]>('/tools', fetcher)
 export const useRules = () => useSWR<RuleSet>('/rules', fetcher)
 export const useProposals = () => useSWR<Proposal[]>('/proposals', fetcher)
 export const useMovements = () => useSWR<Movement[]>('/movements', fetcher)

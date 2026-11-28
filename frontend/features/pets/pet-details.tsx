@@ -1,0 +1,112 @@
+'use client'
+
+import { Check, ChevronRight, ListChecks, X } from 'lucide-react'
+import Link from 'next/link'
+import { Card, ChoiceChips, Chip, Overline } from '@/components/common'
+import { Switch } from '@/components/ui/switch'
+import { formatUSDShort } from '@/core/format'
+import type { PetMode } from '@/core/types'
+import { MODE_LABELS } from '@/features/pets/rule-summary'
+
+const MODES = ['cauteloso', 'equilibrado', 'intenso'] as const
+
+/**
+ * The info block under every pet card (built-in or custom):
+ * can / can't, limit, mode, active rule and on/off switch.
+ */
+export function PetDetails({
+  can,
+  cannot,
+  limit,
+  mode,
+  rule,
+  enabled,
+  onToggle,
+  onModeChange,
+  configureHref,
+  footerExtra,
+}: {
+  can: string[]
+  cannot: string[]
+  limit: number
+  mode: PetMode
+  rule: string
+  enabled: boolean
+  onToggle: () => void
+  onModeChange: (mode: PetMode) => void
+  configureHref?: string
+  footerExtra?: React.ReactNode
+}) {
+  return (
+    <Card className="flex flex-col gap-4">
+      <div className="grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
+        <div>
+          <Overline className="mb-1.5">Qué puede hacer</Overline>
+          <ul className="flex flex-col gap-1">
+            {can.map((c) => (
+              <li key={c} className="flex gap-1.5">
+                <Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
+                {c}
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div>
+          <Overline className="mb-1.5">Qué no puede hacer</Overline>
+          <ul className="flex flex-col gap-1">
+            {cannot.map((c) => (
+              <li key={c} className="flex gap-1.5 text-muted-foreground">
+                <X className="mt-0.5 size-4 shrink-0 text-danger" aria-hidden />
+                {c}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+
+      <dl className="flex flex-col gap-3 border-t border-border pt-3 text-sm">
+        <div className="flex flex-col gap-1.5">
+          <dt>
+            <Overline as="span">Regla activa</Overline>
+          </dt>
+          <dd>
+            <Chip icon={<ListChecks aria-hidden />} className="font-medium whitespace-normal">
+              {rule}
+            </Chip>
+          </dd>
+        </div>
+        <div className="flex items-center justify-between gap-3">
+          <dt>
+            <Overline as="span">Tope</Overline>
+          </dt>
+          <dd className={limit > 0 ? 'text-amount' : 'text-muted-foreground'}>
+            {limit > 0 ? `${formatUSDShort(limit)} por movimiento` : 'No aplica · no mueve dinero'}
+          </dd>
+        </div>
+        <div className="flex flex-col gap-1.5">
+          <dt>
+            <Overline as="span">Modo</Overline>
+          </dt>
+          <dd>
+            <ChoiceChips label="Modo" options={MODES} value={mode} format={(m) => MODE_LABELS[m]} onChange={onModeChange} />
+          </dd>
+        </div>
+      </dl>
+
+      <div className="flex items-center justify-between gap-3 border-t border-border pt-3">
+        <label className="flex items-center gap-2.5 text-sm font-medium">
+          <Switch checked={enabled} onCheckedChange={onToggle} />
+          {enabled ? 'Encendido' : 'Apagado'}
+        </label>
+        <div className="flex items-center gap-3">
+          {footerExtra}
+          {configureHref ? (
+            <Link href={configureHref} className="inline-flex items-center text-sm font-medium text-primary hover:underline">
+              Configurar <ChevronRight className="size-4" aria-hidden />
+            </Link>
+          ) : null}
+        </div>
+      </div>
+    </Card>
+  )
+}
