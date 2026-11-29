@@ -130,4 +130,13 @@ describe("Pupi: personalidad sin inventar cifras", () => {
         const hola = await voiceTurnService(user, { text: "Hola", sessionId: "llamada-2" });
         assert.match(hola.replyText, /Pupi/);
     });
+
+    it("si el servidor olvidó la llamada, sigue el hilo que manda el teléfono (sin pisar el suyo)", async () => {
+        const { conversationFor } = await import("./engine/conversation.js");
+        const hilo = [{ persona: "¿Cuánto tengo libre?", pupi: "Tienes $272.22 libres." }];
+        await voiceTurnService(user, { text: "¿Y para impuestos?", sessionId: "llamada-nueva", history: hilo });
+        assert.deepEqual(conversationFor(user, "llamada-nueva").turns.map((t) => t.persona), ["¿Cuánto tengo libre?", "¿Y para impuestos?"]);
+        await voiceTurnService(user, { text: "Hola", sessionId: "llamada-nueva", history: [{ persona: "otra cosa", pupi: "x" }] });
+        assert.equal(conversationFor(user, "llamada-nueva").turns.length, 3, "con memoria propia, no la reemplaza");
+    });
 });

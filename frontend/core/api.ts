@@ -152,7 +152,7 @@ export const api = {
   quoteConvert: (amount: number) => request<ConvertQuote | null>('GET', `/wallet/convert/quote?amount=${amount}`),
 
   voiceSession: () => request<VoiceSession>('POST', '/voice/session'),
-  voiceTurn: (body: { text: string; sessionId?: string; approvedProposalId?: string }) =>
+  voiceTurn: (body: { text: string; sessionId?: string; approvedProposalId?: string; history?: { persona: string; pupi: string }[] }) =>
     request<VoiceTurn>('POST', '/voice/turn', body),
   voiceTranscribe: async (audio: Blob, idempotencyKey: string) => {
     const res = await rawRequest('/voice/transcribe', {

@@ -6,7 +6,7 @@ import { listMemoryService } from "../../belopets/services/memory.service.js";
 import { balancesOf, loadBoxAccounts } from "../../belopets/services/loadBoxAccounts.service.js";
 import { simulateIncomeService } from "../../belopets/services/simulateIncome.service.js";
 import type { Proposal } from "../../belopets/types/index.js";
-import { conversationFor, remember, vary } from "../engine/conversation.js";
+import { conversationFor, remember, vary, type Exchange } from "../engine/conversation.js";
 import { buildFinanceSnapshot, describeProposals, freeAfter, pendingOf } from "../engine/financeSnapshot.js";
 import { APPROVE_RE, keywordIntent } from "../engine/intent.js";
 import { askPupi } from "../engine/pupi.js";
@@ -102,10 +102,17 @@ function templates(intent: VoiceIntent, snapshot: Awaited<ReturnType<typeof buil
  */
 export const voiceTurnService = async (
     userId: string,
-    input: { readonly text: string; readonly approvedProposalId?: string | undefined; readonly sessionId?: string | undefined },
+    input: {
+        readonly text: string;
+        readonly approvedProposalId?: string | undefined;
+        readonly sessionId?: string | undefined;
+        /** El hilo que guarda el teléfono: sirve si esta instancia del servidor no lo tiene (Vercel). */
+        readonly history?: readonly Exchange[] | undefined;
+    },
     now = new Date(),
 ): Promise<VoiceTurnResult> => {
     const convo = conversationFor(userId, input.sessionId);
+    if (convo.turns.length === 0 && input.history?.length) convo.turns = input.history.slice(-6);
     const free = async (): Promise<number> => balancesOf(await loadBoxAccounts(userId)).disponible;
     const done = (
         text: string,

@@ -25,6 +25,7 @@ import type { CustomPet, Proposal, WorkerPetType } from '@/core/types'
 import { cn } from '@/lib/utils'
 import { IconTile } from '@/components/common'
 import { CallScreen } from '@/features/belo-bot/call/call-screen'
+import { primeCallAudio } from '@/features/belo-bot/call/voice-call'
 
 const PanelContext = createContext<{
   open: boolean
@@ -41,6 +42,7 @@ export function BeloBotPanelProvider({ children }: { children: React.ReactNode }
       open,
       setOpen,
       startCall: () => {
+        primeCallAudio() // still inside the tap: phones only unlock audio here
         setOpen(false)
         setCalling(true)
       },
