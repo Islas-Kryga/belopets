@@ -37,10 +37,12 @@ export function Sidebar() {
           })}
         </ul>
       </nav>
-      <div className="mt-auto rounded-2xl border border-border bg-card p-4">
-        <p className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">Cómo te protegemos</p>
-        <ProtectionList compact className="mt-3" />
-      </div>
+      {pathname === '/' ? (
+        <div className="mt-auto rounded-2xl border border-border bg-card p-4">
+          <p className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">Cómo te protegemos</p>
+          <ProtectionList compact className="mt-3" />
+        </div>
+      ) : null}
     </aside>
   )
 }

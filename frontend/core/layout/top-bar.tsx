@@ -2,6 +2,7 @@
 
 import { PauseAllButton } from '@/core/layout/pause-all-button'
 import { InstallAppButton } from '@/core/layout/service-worker-register'
+import { SimulateButton } from '@/core/layout/simulate-button'
 import { useSettings } from '@/core/hooks/use-belopets'
 import { Chip, Wordmark } from '@/components/common'
 
@@ -24,6 +25,7 @@ export function TopBar() {
           <Chip className="font-medium text-muted-foreground" icon={<span aria-hidden className="size-1.5 rounded-full bg-warning" />}>
             Datos simulados
           </Chip>
+          <SimulateButton className="hidden h-8 px-3 text-xs md:inline-flex md:h-9 md:px-4 md:text-sm" />
           <PauseAllButton className="ml-auto h-8 px-3 text-xs md:ml-0 md:h-9 md:px-4 md:text-sm" />
           <InstallAppButton className="h-8 px-3 text-xs md:h-9 md:px-4 md:text-sm" />
         </div>
