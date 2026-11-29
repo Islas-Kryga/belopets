@@ -184,7 +184,7 @@ function DoneState({ proposal, now, onUndo }: ApprovalCardProps) {
           {ACTOR_NAMES[proposal.petType]} · {proposal.doneTitle}
         </p>
         <h3 id={`${proposal.id}-title`} className="text-lg font-bold">
-          Hecho ✓
+          Hecho
         </h3>
         <p className="text-sm text-muted-foreground text-pretty">{proposal.doneWhy}</p>
       </div>

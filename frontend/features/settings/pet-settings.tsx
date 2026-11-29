@@ -1,5 +1,6 @@
 'use client'
 
+import { type LucideIcon, Rocket, Scale, Turtle } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useTheme } from 'next-themes'
 import { toast } from 'sonner'
@@ -12,10 +13,10 @@ import { cn } from '@/lib/utils'
 import { Card, CheckRow, ChoiceCards, ChoiceChips, Field, IconTile, ProtectionList, Stepper } from '@/components/common'
 import { NaturalRule } from '@/features/settings/natural-rule'
 
-const MODES: readonly { id: PetMode; emoji: string; title: string; text: string }[] = [
-  { id: 'cauteloso', emoji: '🐢', title: 'Cauteloso', text: 'Mueve poco y deja más libre.' },
-  { id: 'equilibrado', emoji: '⚖️', title: 'Equilibrado', text: 'Lo justo según tu regla.' },
-  { id: 'intenso', emoji: '🚀', title: 'Intenso', text: 'Pone a rendir todo lo que puede.' },
+const MODES: readonly { id: PetMode; icon: LucideIcon; title: string; text: string }[] = [
+  { id: 'cauteloso', icon: Turtle, title: 'Cauteloso', text: 'Mueve poco y deja más libre.' },
+  { id: 'equilibrado', icon: Scale, title: 'Equilibrado', text: 'Lo justo según tu regla.' },
+  { id: 'intenso', icon: Rocket, title: 'Intenso', text: 'Pone a rendir todo lo que puede.' },
 ]
 
 /* ---------- per-pet section ---------- */

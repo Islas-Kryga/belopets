@@ -1,11 +1,12 @@
 'use client'
 
-import { Check, ChevronRight, Phone, SendHorizontal } from 'lucide-react'
+import { Check, ChevronRight, ListChecks, Phone, SendHorizontal } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { createContext, useContext, useMemo, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import {
+  api,
   useBoxes,
   useCustomPets,
   useMovements,
@@ -15,8 +16,9 @@ import {
   useSubscriptions,
   useTools,
 } from '@/core/hooks/use-belopets'
+import { USE_MOCK } from '@/core/config'
 import { formatUSDShort } from '@/core/format'
-import { ACTOR_NAMES } from '@/core/pets'
+import { ACTOR_NAMES, PET_IMAGES } from '@/core/pets'
 import type { CustomPet, Proposal, WorkerPetType } from '@/core/types'
 import { cn } from '@/lib/utils'
 import { IconTile } from '@/components/common'
@@ -46,7 +48,7 @@ export function useBeloBotMessage() {
   const { data: status } = useStatus()
   const pending = proposals.filter((p) => p.status === 'pending').length
   if (status?.paused) return 'Tus pets están en pausa. Cuando los reactives, sigo revisando tu pago de $500.'
-  if (pending > 0) return 'Llegó tu pago de $500. Tus pets ya revisaron qué hacer. Esto te propongo 👇'
+  if (pending > 0) return 'Llegó tu pago de $500. Tus pets ya revisaron qué hacer. Esto te propongo:'
   return 'Listo, ya decidiste todo lo de tu pago de hoy. Tus pets siguen atentos.'
 }
 
@@ -65,11 +67,11 @@ const STATUS_LABEL: Record<Proposal['status'], { label: string; className: strin
 
 type ChatMsg = { from: 'user' | 'bot'; pet?: WorkerPetType; custom?: CustomPet; text: string }
 
-const QUICK: { label: string; pet?: WorkerPetType; icon: string }[] = [
-  { label: 'Analizar ahorro', pet: 'piggie', icon: '🐷' },
-  { label: 'Calcular impuestos', pet: 'taxie', icon: '🐱' },
-  { label: 'Auditar suscripciones', pet: 'spike', icon: '🐶' },
-  { label: 'Resumen de reglas', icon: '📋' },
+const QUICK: { label: string; pet?: WorkerPetType }[] = [
+  { label: 'Analizar ahorro', pet: 'piggie' },
+  { label: 'Calcular impuestos', pet: 'taxie' },
+  { label: 'Auditar suscripciones', pet: 'spike' },
+  { label: 'Resumen de reglas' },
 ]
 
 /** Belo Bot routes the request to the right pet. Deterministic for the demo; an LLM can replace `route` later. */
@@ -172,6 +174,21 @@ function BeloBotPanel({ open, onOpenChange }: { open: boolean; onOpenChange: (op
     setDraft('')
   }
 
+  /** Free text goes to the backend's Belo Bot turn (real balances; it never approves). Mock or error: local router. */
+  const askFree = async (text: string) => {
+    if (!text.trim()) return
+    setDraft('')
+    if (USE_MOCK) return ask(text)
+    setChat((c) => [...c, { from: 'user', text }])
+    let reply: ChatMsg
+    try {
+      reply = { from: 'bot', text: (await api.voiceTurn({ text })).replyText }
+    } catch {
+      reply = route(text)
+    }
+    setChat((c) => [...c, reply])
+  }
+
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent
@@ -207,7 +224,11 @@ function BeloBotPanel({ open, onOpenChange }: { open: boolean; onOpenChange: (op
                 onClick={() => ask(q.label)}
                 className="flex items-center gap-2 rounded-xl border border-border bg-tile px-3 py-2.5 text-left text-sm font-medium outline-none hover:bg-tile/70 focus-visible:ring-3 focus-visible:ring-ring/60"
               >
-                <span aria-hidden>{q.icon}</span>
+                {q.pet ? (
+                  <img src={PET_IMAGES[q.pet]} alt="" className="size-5 object-contain" />
+                ) : (
+                  <ListChecks className="size-5 text-muted-foreground" aria-hidden />
+                )}
                 {q.label}
               </button>
             ))}
@@ -237,7 +258,7 @@ function BeloBotPanel({ open, onOpenChange }: { open: boolean; onOpenChange: (op
                     {m.custom ? <CustomAvatar pet={m.custom} /> : <IconTile icon={m.pet ?? 'belo'} size="sm" />}
                     <div className="rounded-2xl rounded-tl-sm bg-tile px-4 py-2.5 text-sm leading-relaxed">
                       <p className="mb-0.5 text-xs font-semibold text-muted-foreground">
-                        Belo Bot{m.custom ? ` · ${m.custom.name}` : m.pet ? ` · ${ACTOR_NAMES[m.pet]}` : ''}
+                        Pupi{m.custom ? ` · ${m.custom.name}` : m.pet ? ` · ${ACTOR_NAMES[m.pet]}` : ''}
                       </p>
                       <p>{m.text}</p>
                     </div>
@@ -298,14 +319,14 @@ function BeloBotPanel({ open, onOpenChange }: { open: boolean; onOpenChange: (op
             className="flex items-center gap-2"
             onSubmit={(e) => {
               e.preventDefault()
-              ask(draft)
+              void askFree(draft)
             }}
           >
             <input
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
-              placeholder="Pídele algo a Belo Bot…"
-              aria-label="Mensaje para Belo Bot"
+              placeholder="Pídele algo a Pupi…"
+              aria-label="Mensaje para Pupi"
               className="h-12 flex-1 rounded-full border border-border bg-tile px-4 text-sm outline-none placeholder:text-tertiary focus-visible:ring-3 focus-visible:ring-ring/60"
             />
             <button

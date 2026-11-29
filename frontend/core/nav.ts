@@ -3,11 +3,12 @@ import { History, MessageSquareText, MessagesSquare, PawPrint, PiggyBank, Settin
 export const NAV_ITEMS = [
   { href: '/', label: 'Cartera', icon: Wallet },
   { href: '/pets', label: 'Mis pets', icon: PawPrint },
-  { href: '/cajitas', label: 'Cajitas', icon: PiggyBank },
-  { href: '/chat', label: 'Chat', icon: MessageSquareText },
-  { href: '/debate-mensual', label: 'Mi mes', icon: MessagesSquare },
+  // The mobile bottom bar shows only the first four.
   { href: '/historial', label: 'Historial', icon: History },
   { href: '/configuracion', label: 'Configuración', icon: Settings },
+  { href: '/cajitas', label: 'Cajitas', icon: PiggyBank },
+  { href: '/debate-mensual', label: 'Mi mes', icon: MessagesSquare },
+  { href: '/chat', label: 'Chat', icon: MessageSquareText },
 ] as const
 
 export function isActive(pathname: string, href: string) {

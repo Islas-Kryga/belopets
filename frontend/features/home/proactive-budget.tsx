@@ -31,7 +31,7 @@ export function ProactiveBudget() {
   const decide = (kind: 'approve' | 'reject') => {
     if (kind === 'approve') {
       setDecision('approved')
-      toast.success(`Propuesta aprobada — se convertirán ${formatUSD(proposal.amount)}`)
+      toast.success(`Demo: así aprobarías convertir ${formatUSD(proposal.amount)}. No se convirtió nada.`)
     } else {
       setDecision('rejected')
       toast.success('Rechazado. No se movió nada.')
@@ -73,7 +73,7 @@ export function ProactiveBudget() {
               <Card variant="tile" padding="sm">
                 <Overline className="text-[11px]">Antes</Overline>
                 <p className="mt-1 font-bold tabular-nums">{formatUSD(proposal.amount)}</p>
-                <p className="text-xs text-muted-foreground">libres (USD₮)</p>
+                <p className="text-xs text-muted-foreground">libres (USDC)</p>
               </Card>
               <ArrowRight className="size-5 text-tertiary" aria-label="pasa a" />
               <Card variant="tile" padding="sm">
@@ -87,8 +87,8 @@ export function ProactiveBudget() {
               </Card>
             </div>
 
-            <Chip tone="auditor" icon={<ShieldCheck aria-hidden />}>
-              Revisado por Auditor
+            <Chip tone="pending" icon={<ShieldCheck aria-hidden />}>
+              Simulado: no pasa por el Auditor todavía
             </Chip>
 
             {paused ? (
