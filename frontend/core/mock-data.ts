@@ -849,6 +849,8 @@ export const MONTHLY_DEBATE: MonthlyDebate = {
   report: {
     spentLess: 400,
     subscriptionsMore: 40,
+    // Ingresos de noviembre en el Historial: $500 del pago recibido + $720 de Estudio Norte.
+    income: 1220,
     incomeDown: true,
     saved: 120,
   },

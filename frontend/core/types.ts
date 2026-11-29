@@ -163,6 +163,7 @@ export interface MonthlyDebate {
   report: {
     spentLess: number
     subscriptionsMore: number
+    income: number
     incomeDown: boolean
     saved: number
   }

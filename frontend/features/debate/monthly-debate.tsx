@@ -57,8 +57,13 @@ export function MonthlyDebate() {
             <dd className="font-bold tabular-nums">{formatUSD(report.subscriptionsMore)}</dd>
           </div>
           <div className="flex items-center justify-between gap-3">
-            <dt className="text-muted-foreground">Tus ingresos</dt>
-            <dd className="font-bold">{report.incomeDown ? 'Bajaron' : 'Subieron'}</dd>
+            <dt className="text-muted-foreground">Tus ingresos este mes</dt>
+            <dd className="font-bold tabular-nums">
+              {formatUSD(report.income)}{' '}
+              <span className="text-xs font-semibold text-muted-foreground">
+                {report.incomeDown ? '↓ bajaron' : '↑ subieron'}
+              </span>
+            </dd>
           </div>
           <div className="flex items-center justify-between gap-3 border-t border-border pt-3">
             <dt className="text-muted-foreground">Ahorraste este mes</dt>

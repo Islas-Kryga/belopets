@@ -5,7 +5,8 @@ import { RecentTransactions } from '@/features/wallet/recent-transactions'
 import { WalletActions } from '@/features/wallet/wallet-actions'
 
 /**
- * Cartera, simple: racha, tu dinero, acciones y lo que espera tu sí.
+ * Cartera, simple: racha, tu dinero, acciones y un resumen de lo que espera tu sí.
+ * Las tarjetas completas de aprobación viven solo en el Chat.
  * Lo demás vive donde toca: suscripciones y simulador en Mis pets,
  * lo de Pupi en Chat, el historial completo en Historial.
  */
@@ -16,7 +17,7 @@ export default function WalletPage() {
       <StreakCard />
       <MoneyCard />
       <WalletActions />
-      <PendingProposals />
+      <PendingProposals summary />
       <RecentTransactions limit={3} />
     </div>
   )
