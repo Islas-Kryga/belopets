@@ -14,7 +14,7 @@ export function SimulateButton() {
     <Button
       size="sm"
       variant="outline"
-      className="fixed right-4 bottom-24 z-40 h-9 border-border bg-elevated px-4 text-xs font-semibold md:right-6 md:bottom-6 dark:bg-elevated"
+      className="fixed right-4 bottom-24 z-40 hidden h-9 border-border bg-elevated px-4 text-xs font-semibold md:right-6 md:bottom-6 md:inline-flex dark:bg-elevated"
       onClick={() =>
         run(async () => {
           await api.simulateIncome()

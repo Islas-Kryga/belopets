@@ -1,6 +1,8 @@
 import type { Metadata } from 'next'
 import { PageHeader } from '@/components/common'
+import { BeloBotCard } from '@/features/belo-bot/belo-bot-card'
 import { ChatView } from '@/features/belo-bot/chat-view'
+import { ProactiveBudget } from '@/features/home/proactive-budget'
 
 export const metadata: Metadata = { title: 'Chat con Belo Bot · belo' }
 
@@ -12,6 +14,8 @@ export default function ChatPage() {
         subtitle="Pupi orquesta a tus pets. Pídele algo y te muestra qué propone antes de mover nada."
       />
       <ChatView />
+      <ProactiveBudget />
+      <BeloBotCard />
     </div>
   )
 }
