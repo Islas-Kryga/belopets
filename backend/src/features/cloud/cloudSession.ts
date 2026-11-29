@@ -172,20 +172,22 @@ export const cloudSession: RequestHandler = (req, res, next): void => {
         hydrate(user, saved);
         req.headers["x-user-id"] = user.id;
 
-        if (req.method !== "GET" || !saved) {
-            const send = res.json.bind(res);
-            res.json = (body: unknown) => {
-                saveSnapshot(token, user.id).then(
-                    () => send(body),
-                    (error: unknown) => {
-                        console.error("[cloud]", error);
-                        res.status(503);
-                        send({ success: false, message: "No pudimos guardar el cambio. Intenta de nuevo." });
-                    },
-                );
-                return res;
-            };
-        }
+        // Una lectura también puede crear algo (p. ej. Spike propone convertir a pesos al listar
+        // propuestas). Si no se guarda, la próxima lectura la vuelve a crear con otro id.
+        const baseline = req.method === "GET" && saved ? JSON.stringify(exportSnapshot(user.id)) : null;
+        const send = res.json.bind(res);
+        res.json = (body: unknown) => {
+            if (baseline !== null && JSON.stringify(exportSnapshot(user.id)) === baseline) return send(body);
+            saveSnapshot(token, user.id).then(
+                () => send(body),
+                (error: unknown) => {
+                    console.error("[cloud]", error);
+                    res.status(503);
+                    send({ success: false, message: "No pudimos guardar el cambio. Intenta de nuevo." });
+                },
+            );
+            return res;
+        };
         next();
     })().catch(next);
 };
