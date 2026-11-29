@@ -2,7 +2,7 @@ import { api } from '@/core/api'
 import { USE_MOCK } from '@/core/config'
 
 export type CallStatus = 'conectando' | 'escuchando' | 'pensando' | 'hablando' | 'listo'
-/** live: WebSocket with silence detection · ptt: hold to talk (recorded) · text: typed. */
+/** live: WebSocket with silence detection · ptt: tap to talk (recorded) · text: typed. */
 export type CallMode = 'live' | 'ptt' | 'text'
 
 export interface CallView {
@@ -88,7 +88,7 @@ function silentWav() {
 
 /**
  * One call with Pulpi. The voice only talks: it never approves. Live voice retries before
- * falling back to hold-to-talk; typing is always there but never replaces the call.
+ * falling back to tap-to-talk; typing is always there but never replaces the call.
  * Only one turn is alive at a time: a newer turn silences and discards the older one.
  */
 export class VoiceCall {
@@ -162,7 +162,7 @@ export class VoiceCall {
       this.source.connect(this.node).connect(mute).connect(s.ctx.destination)
       if (s.ctx.state !== 'running') this.set({ notice: 'Toca la pantalla para activar el micrófono.' })
     } catch {
-      this.view.mode = 'ptt' // no AudioWorklet: hold to talk still works with MediaRecorder
+      this.view.mode = 'ptt' // no AudioWorklet: tap to talk still works with MediaRecorder
     }
     this.listen()
   }
@@ -261,7 +261,7 @@ export class VoiceCall {
       setTimeout(() => this.listen(), 700 * this.liveFails)
       return
     }
-    this.set({ mode: 'ptt', status: 'listo', notice: 'La voz en vivo no está respondiendo. Mantén presionado el botón para hablar.' })
+    this.set({ mode: 'ptt', status: 'listo', notice: 'La voz en vivo no está respondiendo. Toca el botón para hablar y tócalo de nuevo para enviar.' })
   }
 
   private endTurn() {
@@ -399,7 +399,7 @@ export class VoiceCall {
     } catch {}
   }
 
-  // Hold to talk (Plan B): record, send it whole to /voice/transcribe.
+  // Tap to talk (Plan B): record, send it whole to /voice/transcribe.
   pressStart() {
     if (!this.stream || this.view.mode !== 'ptt' || this.recorder) return
     this.wake()
@@ -412,7 +412,7 @@ export class VoiceCall {
       this.recorder = undefined
       if (this.ended) return
       const blob = new Blob(chunks, { type: rec.mimeType || 'audio/webm' })
-      if (blob.size < 1000) return this.set({ status: 'listo', notice: 'Mantén presionado mientras hablas y suelta al terminar.' })
+      if (blob.size < 1000) return this.set({ status: 'listo', notice: 'Toca para hablar y toca de nuevo al terminar.' })
       this.set({ status: 'pensando' })
       try {
         const { text } = await api.voiceTranscribe(blob, crypto.randomUUID())

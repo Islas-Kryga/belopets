@@ -51,6 +51,8 @@ export const getMissionsService = async (userId: string, now = new Date()): Prom
         mission("pausa", "Prueba Pausar todos", "Está arriba a la derecha. Tus pets dejan de proponer hasta que lo quites.", 20, state.pausedAt !== null, "Ir a la cartera", "/"),
         mission("memoria", "Revisa lo que Pulpi sabe de ti", "Tú decides qué recuerda.", 15, state.habits.memoria !== undefined, "Ver memoria", "/memoria"),
         mission("fondo", "Completa tu fondo de emergencias", "Piggie lo llena antes de mover plata a rendimiento.", 40, emergencias >= goalsOf(state.rules).emergencias, "Ver cajitas", "/cajitas"),
+        mission("primer-belopet", "Crea tu primer Belopet", "Elige su ícono, su nombre y qué herramientas puede usar. Igual que los demás, nunca mueve dinero sin tu sí.", 30, state.customPets.length > 0, "Crear mi Belopet", "/pets"),
+        mission("belopet-dinero", "Dale a tu Belopet una herramienta que mueva dinero", "Con tope por movimiento y tu aprobación siempre. El Auditor lo revisa antes que tú.", 40, state.customPets.some((p) => p.maxPerMove > 0), "Crear mi Belopet", "/pets"),
     ];
 
     const streak = (await getStreakService(userId, now)).xp;

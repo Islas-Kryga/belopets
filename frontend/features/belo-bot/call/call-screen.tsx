@@ -134,14 +134,15 @@ export function CallScreen({
           {view?.mode === 'ptt' && (
             <Button
               size="lg"
-              className="h-14 touch-none rounded-2xl text-base select-none"
-              onPointerDown={() => call.current?.pressStart()}
-              onPointerUp={() => call.current?.pressEnd()}
-              onPointerLeave={() => call.current?.pressEnd()}
-              onContextMenu={(e) => e.preventDefault()}
+              className="h-14 rounded-2xl text-base select-none"
+              onClick={() => {
+                if (status === 'escuchando') call.current?.pressEnd()
+                else call.current?.pressStart()
+              }}
+              aria-pressed={status === 'escuchando'}
             >
               <Mic aria-hidden />
-              {status === 'escuchando' ? 'Suelta para enviar' : 'Mantén presionado para hablar'}
+              {status === 'escuchando' ? 'Toca para enviar' : 'Toca para hablar'}
             </Button>
           )}
 

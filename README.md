@@ -59,7 +59,7 @@ Lo que Belopets hace distinto:
 - **Seguridad primero, no después.** En banca agéntica la pregunta no es si el agente puede mover dinero, sino qué pasa cuando algo sale mal. Por eso los 3 candados son arquitectura, no configuración: la aprobación humana no se puede apagar, hay topes por movimiento ($500) y por día ($1,000), y el Auditor revisa cada propuesta antes de que la veas.
 - **Una mascota, una tarea.** Cada pet es un tamagotchi con una sola tarea, su tope y su interruptor. No hay un agente general que hace de todo: hay especialistas que solo se activan cuando los necesitas.
 - **El debate mensual.** Al final del mes, los pets debaten tus números y te entregan el reporte. Es la pieza que Belo destacó en la mentoría y el motor de retención: vuelves cada mes a ver qué dijeron tus mascotas.
-- **Catálogo abierto.** Un pet nuevo es una card nueva con sus reglas y sus herramientas, sin tocar el núcleo. La comunidad puede proponer mascotas y el equipo define qué pueden ejecutar y con qué topes.
+- **Catálogo abierto.** Un pet nuevo es una card nueva con sus reglas y sus herramientas, sin tocar el núcleo. La comunidad puede proponer mascotas y el equipo define qué pueden ejecutar y con qué topes. Las misiones te guían: crear tu primer Belopet da XP, y darle una herramienta que mueva dinero también.
 
 ## Lo que ya está
 

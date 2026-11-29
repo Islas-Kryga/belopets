@@ -131,7 +131,7 @@ export function CreatePetDialog({
   trigger?: React.ReactElement;
   pet?: CustomPet;
 }) {
-  const { data: tools = [] } = useTools();
+  const { data: tools = [], error: toolsError } = useTools();
   const run = useAction();
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState(EMPTY);
@@ -377,27 +377,38 @@ export function CreatePetDialog({
                 {form.tools.length} elegidas
               </span>
             </div>
-            {tools.map((t) => (
-              <CheckRow
-                key={t.id}
-                checked={form.tools.includes(t.id)}
-                onChange={() => toggleTool(t.id)}
-              >
-                <span className="flex flex-1 flex-col gap-0.5">
-                  <span className="flex flex-wrap items-center gap-2">
-                    {t.name}
-                    {t.movesMoney ? (
-                      <Chip tone="estimate" size="sm">
-                        Mueve dinero · pide tu sí
-                      </Chip>
-                    ) : null}
+            {toolsError ? (
+              <p className="rounded-xl bg-tile p-3 text-xs text-muted-foreground">
+                No pudimos cargar las herramientas. Cierra el diálogo y vuelve
+                a intentar.
+              </p>
+            ) : tools.length === 0 ? (
+              <p className="rounded-xl bg-tile p-3 text-xs text-muted-foreground">
+                Cargando herramientas…
+              </p>
+            ) : (
+              tools.map((t) => (
+                <CheckRow
+                  key={t.id}
+                  checked={form.tools.includes(t.id)}
+                  onChange={() => toggleTool(t.id)}
+                >
+                  <span className="flex flex-1 flex-col gap-0.5">
+                    <span className="flex flex-wrap items-center gap-2">
+                      {t.name}
+                      {t.movesMoney ? (
+                        <Chip tone="estimate" size="sm">
+                          Mueve dinero · pide tu sí
+                        </Chip>
+                      ) : null}
+                    </span>
+                    <span className="text-xs font-normal text-muted-foreground">
+                      {t.description}
+                    </span>
                   </span>
-                  <span className="text-xs font-normal text-muted-foreground">
-                    {t.description}
-                  </span>
-                </span>
-              </CheckRow>
-            ))}
+                </CheckRow>
+              ))
+            )}
           </div>
 
           {/* limit + mode */}
