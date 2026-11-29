@@ -13,7 +13,9 @@ import type {
   CustomPet,
   NewCustomPet,
   BoxId,
-  MonthlyDebate,
+  Achievement,
+  MonthlyReport,
+  Streak,
   Movement,
   Pet,
   ProactiveConversion,
@@ -145,7 +147,7 @@ const initialPets = (): Pet[] => [
 
 const initialRules = (): RuleSet => ({
   taxie: { percent: 15 },
-  piggie: { minFree: 300, maxToYield: 100, mode: 'equilibrado' },
+  piggie: { minFree: 300, maxToYield: 100, mode: 'equilibrado', emergencyGoal: 300 },
   spike: { duplicates: true, unused: false, unusual: false },
 })
 
@@ -342,6 +344,92 @@ export const PROACTIVE_CONVERSION: ProactiveConversion = {
 const ALLOWED_TOOLS: Record<string, string[]> = Object.fromEntries(initialPets().map((p) => [p.type, p.tools]))
 const petsOut = () => db.pets.map((p) => ({ ...p, allowedTools: ALLOWED_TOOLS[p.type] ?? p.tools }))
 let permissionLog: PermissionChange[] = []
+
+/** Boxes with the emergency goal the person chose. */
+const boxesOut = () => db.boxes.map((b) => (b.id === 'emergencias' ? { ...b, goal: db.rules.piggie.emergencyGoal } : b))
+let pausedAt: string | null = null
+
+/** Approved proposals of this session (the mock keeps one per pet), with their rule. */
+function approvedProposals() {
+  return Object.entries(db.proposals)
+    .filter(([, s]) => s.status === 'approved' && s.approvedAt)
+    .map(([key, s]) => ({ rule: buildProposalByKey(key)?.rule, amount: s.appliedAmount, approvedAt: s.approvedAt! }))
+}
+
+/** Same rule as the backend: 3 quincenas from the demo history, +1 once a saving or tax move is approved. */
+function mockStreak(): Streak {
+  const doneThisQuincena = approvedProposals().some((p) => p.rule === 'TAX_SPLIT' || p.rule === 'IDLE_SWEEP' || p.rule === 'EMERGENCY_FIRST')
+  const current = 3 + (doneThisQuincena ? 1 : 0)
+  const daysLeft = daysToNextIncome() + (doneThisQuincena ? 15 : 0)
+  const nextDeadline = new Date(Date.now() + daysLeft * 24 * 60 * 60 * 1000).toISOString()
+  return { current, best: current, nextDeadline, daysLeft, doneThisQuincena, xp: current * 50 }
+}
+
+function mockAchievements(): Achievement[] {
+  const approved = approvedProposals().sort((a, b) => a.approvedAt.localeCompare(b.approvedAt))
+  const firstOf = (rule: string) => approved.find((p) => p.rule === rule)?.approvedAt ?? null
+  const taxAt = firstOf('TAX_SPLIT')
+  const yieldAt = firstOf('IDLE_SWEEP')
+  const duplicateAt = firstOf('DUPLICATE_SUB')
+  const goal = db.rules.piggie.emergencyGoal
+  const emergency = box('emergencias').amount
+  const badge = (id: string, title: string, description: string, at: string | null, unlocked = at !== null, progress: Achievement['progress'] = null): Achievement => ({
+    id,
+    title,
+    description,
+    unlocked,
+    unlockedAt: unlocked ? at : null,
+    progress,
+  })
+  return [
+    badge('primer-rendimiento', 'Primer ahorro en rendimiento', 'Aprobaste tu primer movimiento a MEXt.', yieldAt),
+    badge('tres-quincenas-impuestos', '3 quincenas separando impuestos', 'Taxie separó tus impuestos tres quincenas. Es una estimación, no asesoría fiscal.', taxAt, taxAt !== null, { current: taxAt ? 3 : 2, target: 3 }),
+    badge('duplicado-congelado', 'Duplicado congelado', 'Frenaste un cobro repetido con Spike.', duplicateAt),
+    badge('pausaste-a-tiempo', 'Pausaste a tiempo', 'Usaste Pausar todos: tú tienes el control.', pausedAt),
+    badge('fondo-completo', 'Fondo de emergencia completo', 'Tu fondo de emergencias llegó a su meta.', null, goal > 0 && emergency >= goal, { current: Math.min(emergency, goal), target: goal }),
+  ]
+}
+
+const MONTHS = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre']
+
+/** Same totals and templates as the backend (the mock never calls an LLM). */
+function mockMonthlyReport(): MonthlyReport {
+  const now = new Date()
+  const inMonth = (iso: string) => {
+    const d = new Date(iso)
+    return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth()
+  }
+  const sum = (xs: number[]) => round(xs.reduce((a, b) => a + b, 0))
+  const done = db.movements.filter((mv) => mv.status === 'done' && inMonth(mv.createdAt))
+  const approved = approvedProposals().filter((p) => inMonth(p.approvedAt))
+  const byRule = (...rules: string[]) => sum(approved.filter((p) => p.rule && rules.includes(p.rule)).map((p) => p.amount))
+  const t = {
+    in: sum(done.filter((mv) => mv.direction === 'in').map((mv) => mv.amount)),
+    out: sum(done.filter((mv) => mv.direction === 'out').map((mv) => mv.amount)),
+    taxesSaved: byRule('TAX_SPLIT'),
+    yieldMoved: byRule('IDLE_SWEEP'),
+    yieldEarnedEstimate: round((box('rendimiento').amount * YIELD_RATE) / 12),
+    subscriptionsSaved: byRule('DUPLICATE_SUB', 'UNUSED_SUB', 'PRICE_HIKE'),
+  }
+  const f = formatUSDShort
+  return {
+    period: `${MONTHS[now.getMonth()]} ${now.getFullYear()}`,
+    totals: t,
+    debate: [
+      { petType: 'taxie', line: t.taxesSaved > 0 ? `Este mes separé ${f(t.taxesSaved)} para impuestos. Es una estimación, pero ya no te agarran desprevenida.` : `Este mes no separé nada para impuestos. En tu próximo pago te propongo el ${db.rules.taxie.percent}%.` },
+      { petType: 'piggie', line: t.yieldMoved > 0 ? `Yo puse ${f(t.yieldMoved)} a rendir. Con lo que ya rinde son ≈ ${f(t.yieldEarnedEstimate)} este mes, estimado.` : 'Tu plata quieta todavía no rinde. Cuando llegue tu pago te propongo moverla.' },
+      { petType: 'spike', line: t.subscriptionsSaved > 0 ? `Y yo frené ${f(t.subscriptionsSaved)} en cobros de suscripciones que no tocaba pagar.` : 'Tus suscripciones estuvieron en orden. Sigo vigilando.' },
+      { petType: 'piggie', line: `Entraron ${f(t.in)} y salieron ${f(t.out)}. Nada se movió sin tu sí.` },
+    ],
+    highlights: [
+      ...(t.taxesSaved > 0 ? [`Taxie separó ${f(t.taxesSaved)} para impuestos (estimación, no asesoría fiscal).`] : []),
+      ...(t.yieldMoved > 0 ? [`Piggie puso ${f(t.yieldMoved)} a rendir en MEXt 4.50% anual.`] : []),
+      ...(t.subscriptionsSaved > 0 ? [`Spike frenó ${f(t.subscriptionsSaved)} en cobros de suscripciones.`] : []),
+      `Entraron ${f(t.in)} y salieron ${f(t.out)}.`,
+    ],
+    source: 'plantilla',
+  }
+}
 
 /** Same two routes as the backend's simulated MCP: USDC → MXN direct, or USDC → USD → MXN. */
 const ROUTES = { direct: { rate: 18.2, fee: 0.012 }, toUsd: { fee: 0.001 }, usdTo: { rate: 18.35, fee: 0.004 } }
@@ -770,6 +858,9 @@ const routes: { method: string; pattern: string; handler: Handler }[] = [
     },
   },
   { method: 'GET', pattern: '/today', handler: () => mockToday() },
+  { method: 'GET', pattern: '/streak', handler: () => mockStreak() },
+  { method: 'GET', pattern: '/achievements', handler: () => mockAchievements() },
+  { method: 'GET', pattern: '/report/monthly', handler: () => mockMonthlyReport() },
   {
     method: 'POST',
     pattern: '/rules',
@@ -805,7 +896,7 @@ const routes: { method: string; pattern: string; handler: Handler }[] = [
         appliedAmount: proposal.amount,
         updatedAt: new Date().toISOString(),
       }
-      return { ...buildProposalByKey(key)!, boxes: db.boxes }
+      return { ...buildProposalByKey(key)!, boxes: boxesOut() }
     },
   },
   {
@@ -843,7 +934,7 @@ const routes: { method: string; pattern: string; handler: Handler }[] = [
         movement.why = 'Lo deshiciste a tiempo. Todo volvió a como estaba.'
       }
       db.proposals[key] = pending()
-      return { ...buildProposalByKey(key)!, boxes: db.boxes }
+      return { ...buildProposalByKey(key)!, boxes: boxesOut() }
     },
   },
   {
@@ -851,6 +942,7 @@ const routes: { method: string; pattern: string; handler: Handler }[] = [
     pattern: '/pause-all',
     handler: (_, body: { paused: boolean }) => {
       db.status.paused = Boolean(body?.paused)
+      if (db.status.paused && !pausedAt) pausedAt = new Date().toISOString()
       return db.status
     },
   },
@@ -858,7 +950,7 @@ const routes: { method: string; pattern: string; handler: Handler }[] = [
   // ponytail: the mock engine never skips; one fixed example shows how a skipped decision reads.
   { method: 'GET', pattern: '/decisions', handler: () => SAMPLE_DECISIONS },
   { method: 'GET', pattern: '/movements', handler: () => db.movements },
-  { method: 'GET', pattern: '/boxes', handler: () => db.boxes },
+  { method: 'GET', pattern: '/boxes', handler: () => boxesOut() },
   { method: 'GET', pattern: '/subscriptions', handler: () => db.subscriptions },
   { method: 'GET', pattern: '/settings', handler: () => db.settings },
   {
@@ -982,39 +1074,11 @@ export function mockSnapshot() {
     '/rules': db.rules,
     '/proposals': serializeProposals(),
     '/movements': db.movements,
-    '/boxes': db.boxes,
+    '/boxes': boxesOut(),
+    '/streak': mockStreak(),
     '/subscriptions': db.subscriptions,
     '/status': db.status,
     '/decisions': SAMPLE_DECISIONS,
     '/settings': db.settings,
   })
-}
-
-/** The monthly pets debate (mock): the pets discuss November's stats and deliver the report. */
-export const MONTHLY_DEBATE: MonthlyDebate = {
-  month: 'Noviembre 2026',
-  lines: [
-    {
-      pet: 'piggie',
-      text: 'Este mes ahorraste $120. Tu plata quieta ya está rindiendo al 4.50%.',
-    },
-    {
-      pet: 'spike',
-      text: 'Gastaste $40 más en suscripciones que el mes pasado. Encontré un duplicado y lo congelé para que lo revises.',
-    },
-    {
-      pet: 'taxie',
-      text: 'Aparté el 15% de tus ingresos para impuestos. No te va a agarrar desprevenido.',
-    },
-    {
-      pet: 'auditor',
-      text: 'Revisé todo. Nada se movió sin tu aprobación.',
-    },
-  ],
-  report: {
-    spentLess: 400,
-    subscriptionsMore: 40,
-    incomeDown: true,
-    saved: 120,
-  },
 }

@@ -7,7 +7,7 @@ export const NAV_ITEMS = [
   { href: '/historial', label: 'Historial', icon: History },
   { href: '/configuracion', label: 'Configuración', icon: Settings },
   { href: '/cajitas', label: 'Cajitas', icon: PiggyBank },
-  { href: '/debate-mensual', label: 'Mi mes', icon: MessagesSquare },
+  { href: '/reporte', label: 'Mi mes', icon: MessagesSquare },
   { href: '/chat', label: 'Chat', icon: MessageSquareText },
 ] as const
 

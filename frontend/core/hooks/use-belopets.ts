@@ -4,6 +4,9 @@ import { useCallback, useEffect } from 'react'
 import useSWR, { useSWRConfig } from 'swr'
 import { api, fetcher } from '@/core/api'
 import type {
+  Achievement,
+  MonthlyReport,
+  Streak,
   Box,
   CustomPet,
   Movement,
@@ -31,6 +34,9 @@ export const useSubscriptions = () => useSWR<Subscription[]>('/subscriptions', f
 export const useStatus = () => useSWR<Status>('/status', fetcher)
 export const useSettings = () => useSWR<Settings>('/settings', fetcher)
 export const useToday = () => useSWR<Today>('/today', fetcher)
+export const useStreak = () => useSWR<Streak>('/streak', fetcher)
+export const useAchievements = () => useSWR<Achievement[]>('/achievements', fetcher)
+export const useMonthlyReport = () => useSWR<MonthlyReport>('/report/monthly', fetcher)
 export const useDecisions = () => useSWR<SkippedDecision[]>('/decisions', fetcher)
 export const usePermissionLog = (tipo: PetType) => useSWR<PermissionChange[]>(`/pets/${tipo}/permissions`, fetcher)
 

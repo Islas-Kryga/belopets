@@ -4,14 +4,11 @@ import { MonthlyDebate } from '@/features/debate/monthly-debate'
 
 export const metadata: Metadata = { title: 'Tu mes con tus pets · belo' }
 
-/** Tu mes con tus pets: the pets debate the month's stats and deliver the final report. */
-export default function DebateMensualPage() {
+/** Tu mes con tus pets: totales calculados por código y el debate de los pets sobre ellos. */
+export default function ReportPage() {
   return (
     <div className="flex flex-col gap-8">
-      <PageHeader
-        title="Tu mes con tus pets"
-        subtitle="Tus pets debaten tus números y te entregan el reporte. Sin que tengas que preguntar."
-      />
+      <PageHeader title="Tu mes con tus pets" subtitle="Tus pets debaten tus números y te entregan el reporte. Las cifras son tuyas; ellos solo las comentan." />
       <MonthlyDebate />
     </div>
   )

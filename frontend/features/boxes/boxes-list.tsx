@@ -1,11 +1,50 @@
 'use client'
 
-import { TrendingUp } from 'lucide-react'
-import { useBoxes } from '@/core/hooks/use-belopets'
+import { ShieldCheck, TrendingUp } from 'lucide-react'
+import { toast } from 'sonner'
+import { api, useAction, useBoxes } from '@/core/hooks/use-belopets'
 import { formatUSDShort } from '@/core/format'
 import { ACTOR_NAMES, BOX_COLORS } from '@/core/pets'
 import type { Box, BoxId } from '@/core/types'
-import { AnimatedAmount, Card, IconTile, Overline } from '@/components/common'
+import { AnimatedAmount, Card, ChoiceChips, IconTile, Overline } from '@/components/common'
+
+const EMERGENCY_GOALS = [300, 500, 1000, 1500] as const
+
+/** Fondo de emergencias: meta elegida por la persona y la regla EMERGENCY_FIRST a la vista. */
+function EmergencyGoal({ box }: { box: Box }) {
+  const run = useAction()
+  const goal = box.goal ?? 0
+  const pct = goal > 0 ? Math.min(100, Math.round((box.amount / goal) * 100)) : 0
+  const setGoal = (emergencyGoal: number) =>
+    run(async () => {
+      try {
+        await api.updateRules({ petType: 'piggie', rules: { emergencyGoal } })
+        toast.success(`Meta del fondo: ${formatUSDShort(emergencyGoal)}. Piggie la llena antes de poner plata a rendir.`)
+      } catch (e) {
+        toast.error(e instanceof Error ? e.message : 'No se guardó la meta.')
+      }
+    })
+  return (
+    <div className="flex flex-col gap-2 border-t border-border pt-3">
+      <p className="flex items-start gap-1.5 text-xs">
+        <ShieldCheck className="mt-0.5 size-3.5 shrink-0 text-primary" aria-hidden />
+        <span>
+          <span className="font-semibold">Primero el fondo de emergencias:</span> Piggie lo llena antes de poner plata a rendir.
+        </span>
+      </p>
+      <p className="text-xs text-muted-foreground">
+        {formatUSDShort(box.amount)} de {formatUSDShort(goal)} · {pct}% de tu meta
+      </p>
+      <ChoiceChips
+        label="Meta del fondo de emergencias"
+        options={EMERGENCY_GOALS}
+        value={(EMERGENCY_GOALS as readonly number[]).includes(goal) ? (goal as (typeof EMERGENCY_GOALS)[number]) : EMERGENCY_GOALS[0]}
+        format={(v) => formatUSDShort(v)}
+        onChange={setGoal}
+      />
+    </div>
+  )
+}
 
 function BoxCard({ box, total }: { box: Box; total: number }) {
   const pct = total > 0 ? Math.round((box.amount / total) * 100) : 0
@@ -23,7 +62,7 @@ function BoxCard({ box, total }: { box: Box; total: number }) {
       </div>
       {box.id === 'rendimiento' && box.amount > 0 ? (
         <p className="flex items-center gap-1 text-xs font-medium text-primary">
-          <TrendingUp className="size-3" aria-hidden />≈ {formatUSDShort(Math.round(box.amount * 0.04))} al año · estimación
+          <TrendingUp className="size-3" aria-hidden />≈ {formatUSDShort(Math.round(box.amount * 0.045))} al año con MEXt 4.50% · estimación
         </p>
       ) : box.note ? (
         <p className="text-xs text-muted-foreground">{box.note}</p>
@@ -34,6 +73,7 @@ function BoxCard({ box, total }: { box: Box; total: number }) {
       <p className="text-xs text-muted-foreground">
         {pct}% de tu dinero · {box.group === 'disponible' ? 'Disponible' : 'Reservado'}
       </p>
+      {box.id === 'emergencias' ? <EmergencyGoal box={box} /> : null}
     </Card>
   )
 }

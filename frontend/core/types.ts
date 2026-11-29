@@ -64,6 +64,8 @@ export interface PiggieRules {
   minFree: number
   maxToYield: number
   mode: PetMode
+  /** Meta del fondo de emergencias: Piggie lo llena antes de poner plata a rendir. */
+  emergencyGoal: number
 }
 
 export interface SpikeRules {
@@ -187,23 +189,6 @@ export interface Status {
 }
 
 /** One line of the monthly pets debate. */
-export interface DebateLine {
-  pet: WorkerPetType | 'auditor'
-  text: string
-}
-
-/** The end-of-month debate: the pets discuss the month's stats and deliver a report. */
-export interface MonthlyDebate {
-  month: string
-  lines: DebateLine[]
-  report: {
-    spentLess: number
-    subscriptionsMore: number
-    incomeDown: boolean
-    saved: number
-  }
-}
-
 export interface Settings {
   name: string
   belotag: string
@@ -283,4 +268,40 @@ export interface PermissionChange {
   tool: string
   action: 'granted' | 'revoked'
   at: string
+}
+
+/** GET /streak: quincenas seguidas separando impuestos o ahorrando. */
+export interface Streak {
+  current: number
+  best: number
+  nextDeadline: string
+  daysLeft: number
+  doneThisQuincena: boolean
+  xp: number
+}
+
+/** GET /achievements: una insignia por un hábito sano (nunca por montos). */
+export interface Achievement {
+  id: string
+  title: string
+  description: string
+  unlocked: boolean
+  unlockedAt: string | null
+  progress: { current: number; target: number } | null
+}
+
+/** GET /report/monthly: totales calculados por código y el debate de los pets sobre ellos. */
+export interface MonthlyReport {
+  period: string
+  totals: {
+    in: number
+    out: number
+    taxesSaved: number
+    yieldMoved: number
+    yieldEarnedEstimate: number
+    subscriptionsSaved: number
+  }
+  debate: { petType: 'taxie' | 'piggie' | 'spike'; line: string }[]
+  highlights: string[]
+  source: 'llm' | 'plantilla'
 }

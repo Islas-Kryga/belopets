@@ -1,6 +1,9 @@
 import { API_URL, USE_MOCK, USER_ID } from '@/core/config'
 import { mockRequest } from '@/core/mock-data'
 import type {
+  Achievement,
+  MonthlyReport,
+  Streak,
   Box,
   ConvertQuote,
   ParsedRule,
@@ -99,6 +102,9 @@ export const api = {
   parseRule: (text: string) => request<ParsedRule>('POST', '/rules/parse', { text }),
   simulateRule: (petType: RuleSimulation['petType']) => request<RuleSimulation>('GET', `/rules/${petType}/simulate`),
   getToday: () => request<Today>('GET', '/today'),
+  getStreak: () => request<Streak>('GET', '/streak'),
+  getAchievements: () => request<Achievement[]>('GET', '/achievements'),
+  getMonthlyReport: () => request<MonthlyReport>('GET', '/report/monthly'),
 
   getProposals: (since?: string) =>
     request<Proposal[]>('GET', since ? `/proposals?since=${encodeURIComponent(since)}` : '/proposals'),
