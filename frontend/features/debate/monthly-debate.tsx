@@ -21,7 +21,7 @@ export function MonthlyDebate() {
 
   const sendByWhatsApp = () => {
     setSent(true)
-    toast('Reporte enviado por WhatsApp')
+    toast('Demo: así llegaría el resumen a tu WhatsApp. No se envió nada.')
   }
 
   return (
@@ -67,11 +67,11 @@ export function MonthlyDebate() {
         <SectionHeader title="Llévalo a WhatsApp" />
         <p className="rounded-2xl bg-tile px-4 py-3 text-sm">{whatsappPreview}</p>
         <p className="mt-3 text-sm text-muted-foreground">
-          Por WhatsApp solo llega el resumen. El debate completo se queda en la app.
+          Por WhatsApp solo llega el resumen. El debate completo se queda en la app. En esta demo el envío es simulado.
         </p>
         <Button type="button" onClick={sendByWhatsApp} disabled={sent} className="mt-4">
           {sent ? <Check className="size-4" aria-hidden /> : <MessageCircle className="size-4" aria-hidden />}
-          {sent ? 'Enviado por WhatsApp' : 'Enviar por WhatsApp'}
+          {sent ? 'Listo (simulado)' : 'Enviar por WhatsApp'}
         </Button>
       </Card>
     </div>
