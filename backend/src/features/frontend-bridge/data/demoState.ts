@@ -81,6 +81,46 @@ export interface RuleSet {
 export interface Settings {
     name: string;
     belotag: string;
+    maxPerDay: number;
+    requireApproval: boolean;
+    streakQuincenas?: number;
+    streakDaysLeft?: number;
+    streakXp?: number;
+    whatsappReports?: boolean;
+    fxAlertEnabled?: boolean;
+    fxAlertThreshold?: number;
+    autoDepositRindiendo?: boolean;
+    autoDepositImpuestos?: boolean;
+}
+
+export interface ReferralMission {
+    readonly id: string;
+    readonly title: string;
+    done: boolean;
+}
+
+export interface Referral {
+    readonly code: string;
+    readonly referrerReward: number;
+    readonly referredReward: number;
+    readonly invited: number;
+    readonly earned: number;
+    readonly missions: ReferralMission[];
+}
+
+export interface DailyChallenge {
+    readonly id: string;
+    readonly title: string;
+    readonly xp: number;
+    done: boolean;
+}
+
+export interface Mission {
+    readonly id: string;
+    readonly title: string;
+    readonly xp: number;
+    done: boolean;
+    readonly pet: WorkerPetType;
 }
 
 export interface CustomPet {
@@ -182,7 +222,33 @@ const rules: RuleSet = {
     spike: { duplicates: true, unused: false, unusual: false },
 };
 
-const settings: Settings = { name: "Valeria", belotag: "$valeria" };
+const settings: Settings = { name: "Valeria", belotag: "$valeria", maxPerDay: 1000, requireApproval: true, streakQuincenas: 3, streakDaysLeft: 4, streakXp: 150, whatsappReports: true, fxAlertEnabled: true, fxAlertThreshold: 17.5, autoDepositRindiendo: false, autoDepositImpuestos: true };
+
+const referral: Referral = {
+    code: "$valeria",
+    referrerReward: 3,
+    referredReward: 5,
+    invited: 2,
+    earned: 3,
+    missions: [
+        { id: "r-m1", title: "Tu amigo crea su cuenta en Belo", done: true },
+        { id: "r-m2", title: "Tu amigo completa su primera misión", done: false },
+        { id: "r-m3", title: "Tu amigo completa una misión más", done: false },
+    ],
+};
+
+const dailyChallenge: DailyChallenge = {
+    id: "d-hoy",
+    title: "Revisa tus suscripciones sin uso",
+    xp: 20,
+    done: false,
+};
+
+const missions: Mission[] = [
+    { id: "m-racha", title: "Entra 3 días seguidos", xp: 30, done: false, pet: "piggie" },
+    { id: "m-spike", title: "Congela un cobro duplicado", xp: 40, done: true, pet: "spike" },
+    { id: "m-taxie", title: "Separa los impuestos de un pago", xp: 30, done: false, pet: "taxie" },
+];
 
 const customPets: CustomPet[] = [];
 
@@ -437,7 +503,36 @@ export const demoState = {
     updateSettings: (body: Partial<Settings>): Settings => {
         if (typeof body?.name === "string" && body.name.trim()) settings.name = body.name.trim();
         // El belotag es de solo lectura: nunca se cambia.
+        if (typeof body?.maxPerDay === "number" && body.maxPerDay >= 100 && body.maxPerDay <= 5000) {
+            settings.maxPerDay = Math.round(body.maxPerDay);
+        }
+        if (typeof body?.requireApproval === "boolean") settings.requireApproval = body.requireApproval;
+        if (typeof body?.whatsappReports === "boolean") settings.whatsappReports = body.whatsappReports;
+        if (typeof body?.fxAlertEnabled === "boolean") settings.fxAlertEnabled = body.fxAlertEnabled;
+        if (typeof body?.autoDepositRindiendo === "boolean") settings.autoDepositRindiendo = body.autoDepositRindiendo;
+        if (typeof body?.autoDepositImpuestos === "boolean") settings.autoDepositImpuestos = body.autoDepositImpuestos;
+        if (typeof body?.fxAlertThreshold === "number" && body.fxAlertThreshold >= 15 && body.fxAlertThreshold <= 20) {
+            settings.fxAlertThreshold = body.fxAlertThreshold;
+        }
         return settings;
+    },
+    getFxQuote: (): { rate: number; currency: string } => ({ rate: 18.2, currency: "MXN" }),
+    getReferral: (): Referral => referral,
+    getDailyChallenge: (): DailyChallenge => dailyChallenge,
+    completeDailyChallenge: (): DailyChallenge => {
+        if (dailyChallenge.done) throw new Error("El reto de hoy ya está listo.");
+        dailyChallenge.done = true;
+        settings.streakXp = (settings.streakXp ?? 0) + dailyChallenge.xp;
+        return dailyChallenge;
+    },
+    getMissions: (): Mission[] => missions,
+    completeMission: (id: string): Mission => {
+        const mission = missions.find((m) => m.id === id);
+        if (!mission) throw new Error("Misión no encontrada.");
+        if (mission.done) throw new Error("Esa misión ya está lista.");
+        mission.done = true;
+        settings.streakXp = (settings.streakXp ?? 0) + mission.xp;
+        return mission;
     },
     getCustomPets: (): CustomPet[] => customPets,
     createCustomPet: (

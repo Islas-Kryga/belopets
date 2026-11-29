@@ -1,10 +1,10 @@
 'use client'
 
 import { useState } from 'react'
-import { Calculator, CircleCheck, Info, TriangleAlert } from 'lucide-react'
+import { Calculator, ChevronDown, CircleCheck, Info, TriangleAlert } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Card, Chip, Field, IconTile, SectionHeader, Stepper } from '@/components/common'
+import { Card, Chip, Field, IconTile, Stepper } from '@/components/common'
 import { formatUSDShort } from '@/core/format'
 import { useBoxes, useRules, useSettings } from '@/core/hooks/use-belopets'
 import { PET_COLORS } from '@/core/pets'
@@ -22,6 +22,7 @@ export function Simulator() {
   const [concept, setConcept] = useState('unos tenis')
   const [amount, setAmount] = useState(200)
   const [spend, setSpend] = useState<number | null>(null)
+  const [open, setOpen] = useState(false)
 
   const free = boxes.find((b) => b.id === 'disponible')?.amount ?? 0
   // El backend aún no manda maxPerDay; cuando lo mande, se usa ese valor.
@@ -46,8 +47,18 @@ export function Simulator() {
   const VerdictIcon = verdict.tone === 'danger' ? TriangleAlert : CircleCheck
 
   return (
-    <section aria-labelledby="simulador-title" className="flex flex-col gap-3">
-      <SectionHeader id="simulador-title" title="¿Qué pasa si...?" />
+    <section aria-label="¿Qué pasa si...?" className="flex flex-col gap-3">
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        aria-expanded={open}
+        className="flex w-full items-center justify-between gap-3 rounded-2xl border border-border bg-tile px-4 py-3.5 text-left outline-none hover:bg-tile/70 focus-visible:ring-3 focus-visible:ring-ring/60"
+      >
+        <span className="truncate text-base font-semibold">¿Qué pasa si...?</span>
+        <ChevronDown className={`size-5 shrink-0 text-muted-foreground transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden />
+      </button>
+      {open ? (
+        <>
       <Card>
         <div className="flex flex-col gap-4">
           <Field label="¿En qué gastarías?">
@@ -133,6 +144,8 @@ export function Simulator() {
           )}
         </div>
       </Card>
+        </>
+      ) : null}
     </section>
   )
 }

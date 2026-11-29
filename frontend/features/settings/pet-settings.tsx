@@ -10,6 +10,7 @@ import { formatUSDShort } from '@/core/format'
 import type { PetMode, RuleUpdate, SpikeRules, TaxieRules, WorkerPetType } from '@/core/types'
 import { cn } from '@/lib/utils'
 import { Card, CheckRow, ChoiceCards, ChoiceChips, Field, IconTile, ProtectionList, Stepper } from '@/components/common'
+import { AlertsSettings } from '@/features/settings/alerts-settings'
 import { NaturalRule } from '@/features/settings/natural-rule'
 
 const MODES: readonly { id: PetMode; emoji: string; title: string; text: string }[] = [
@@ -219,6 +220,7 @@ export function PetSettings() {
             </Field>
           </div>
         </Card>
+        <AlertsSettings />
         <Card as="section">
           <h2 className="font-semibold">Perfil</h2>
           <div className="mt-4 flex flex-col gap-4">

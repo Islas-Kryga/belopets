@@ -1,12 +1,14 @@
 'use client'
 
 import { useState } from 'react'
+import Link from 'next/link'
 import { Check, MessageCircle } from 'lucide-react'
 import { toast } from 'sonner'
 import { Card, IconTile, SectionHeader } from '@/components/common'
 import { Button } from '@/components/ui/button'
 import { ACTOR_NAMES } from '@/core/pets'
 import { MONTHLY_DEBATE } from '@/core/mock-data'
+import { useSettings } from '@/core/hooks/use-belopets'
 import { formatUSD } from '@/core/format'
 
 /**
@@ -15,7 +17,9 @@ import { formatUSD } from '@/core/format'
  */
 export function MonthlyDebate() {
   const [sent, setSent] = useState(false)
+  const { data: settings } = useSettings()
   const { month, lines, report } = MONTHLY_DEBATE
+  const whatsappOn = settings?.whatsappReports ?? true
 
   const whatsappPreview = `Tu mes con tus pets: gastaste ${formatUSD(report.spentLess)} menos y ahorraste ${formatUSD(report.saved)}. Tus pets debatieron tu mes. Toca aquí para ver el debate completo.`
 
@@ -69,10 +73,19 @@ export function MonthlyDebate() {
         <p className="mt-3 text-sm text-muted-foreground">
           Por WhatsApp solo llega el resumen. El debate completo se queda en la app.
         </p>
-        <Button type="button" onClick={sendByWhatsApp} disabled={sent} className="mt-4">
-          {sent ? <Check className="size-4" aria-hidden /> : <MessageCircle className="size-4" aria-hidden />}
-          {sent ? 'Enviado por WhatsApp' : 'Enviar por WhatsApp'}
-        </Button>
+        {whatsappOn ? (
+          <Button type="button" onClick={sendByWhatsApp} disabled={sent} className="mt-4">
+            {sent ? <Check className="size-4" aria-hidden /> : <MessageCircle className="size-4" aria-hidden />}
+            {sent ? 'Enviado por WhatsApp' : 'Enviar por WhatsApp'}
+          </Button>
+        ) : (
+          <p className="mt-4 text-sm font-medium">
+            El reporte por WhatsApp está apagado.{' '}
+            <Link href="/configuracion" className="text-primary underline underline-offset-4">
+              Actívalo en Configuración
+            </Link>
+          </p>
+        )}
       </Card>
     </div>
   )

@@ -3,6 +3,9 @@ import { mockRequest } from '@/core/mock-data'
 import type {
   Box,
   CustomPet,
+  DailyChallenge,
+  FxQuote,
+  Mission,
   NewCustomPet,
   PetMode,
   PetTool,
@@ -10,6 +13,7 @@ import type {
   Pet,
   PetType,
   Proposal,
+  Referral,
   RuleSet,
   RuleUpdate,
   Settings,
@@ -72,6 +76,13 @@ export const api = {
 
   getSettings: () => request<Settings>('GET', '/settings'),
   updateSettings: (data: Partial<Settings>) => request<Settings>('PATCH', '/settings', data),
+
+  getReferral: () => request<Referral>('GET', '/referral'),
+  getDailyChallenge: () => request<DailyChallenge>('GET', '/daily-challenge'),
+  completeDailyChallenge: () => request<DailyChallenge>('POST', '/daily-challenge/complete'),
+  getMissions: () => request<Mission[]>('GET', '/missions'),
+  completeMission: (id: string) => request<Mission>('POST', `/missions/${id}/complete`),
+  getFxQuote: () => request<FxQuote>('GET', '/fx/quote'),
 
   simulateIncome: () => request<{ ok: boolean }>('POST', '/simulate/income'),
   deposit: (amount: number) => request<Movement>('POST', '/wallet/deposit', { amount }),

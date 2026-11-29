@@ -1,10 +1,11 @@
 'use client'
 
-import { TriangleAlert } from 'lucide-react'
+import { ChevronDown, TriangleAlert } from 'lucide-react'
+import { useState } from 'react'
 import { useSubscriptions } from '@/core/hooks/use-belopets'
 import { formatUSD } from '@/core/format'
 import type { Subscription } from '@/core/types'
-import { Card, Chip, SectionHeader } from '@/components/common'
+import { Card, Chip } from '@/components/common'
 
 /** Alerta cuando el cobro está cerca (7 días o menos) y el servicio lleva más de 30 días sin usarse. */
 function isAlert(sub: Subscription) {
@@ -47,20 +48,34 @@ export function UpcomingCharges() {
   const sorted = [...subscriptions].sort(
     (a, b) => (a.nextChargeInDays ?? Infinity) - (b.nextChargeInDays ?? Infinity),
   )
+  const [open, setOpen] = useState(false)
   if (!sorted.length) return null
 
   return (
-    <section aria-labelledby="proximos-cobros-title" className="flex flex-col gap-3">
-      <SectionHeader
-        id="proximos-cobros-title"
-        title="Próximos cobros"
-        action={{ href: '/pets', label: 'Ver todas' }}
-      />
+    <section aria-label="Próximos cobros" className="flex flex-col gap-3">
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        aria-expanded={open}
+        className="flex w-full items-center justify-between gap-3 rounded-2xl border border-border bg-tile px-4 py-3.5 text-left outline-none hover:bg-tile/70 focus-visible:ring-3 focus-visible:ring-ring/60"
+      >
+        <span className="flex min-w-0 items-center gap-2.5">
+          <span className="truncate text-base font-semibold">Próximos cobros</span>
+          <span className="shrink-0 rounded-full bg-primary/12 px-2.5 py-0.5 text-xs font-semibold text-primary">
+            {sorted.length}
+          </span>
+        </span>
+        <ChevronDown className={`size-5 shrink-0 text-muted-foreground transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden />
+      </button>
+      {open ? (
+        <>
       <Card padding="none" className="overflow-hidden">
         {sorted.map((sub) => (
           <Row key={sub.id} sub={sub} />
         ))}
       </Card>
+        </>
+      ) : null}
     </section>
   )
 }

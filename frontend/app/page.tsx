@@ -1,37 +1,23 @@
 import { PendingProposals } from '@/features/approvals/pending-proposals'
-import { BeloBotCard } from '@/features/belo-bot/belo-bot-card'
-import { AntExpenses } from '@/features/home/ant-expenses'
-import { BalanceCard } from '@/features/home/balance-card'
-import { MoneySummary } from '@/features/home/money-summary'
-import { UpcomingCharges } from '@/features/home/upcoming-charges'
-import { Simulator } from '@/features/home/simulator'
+import { MoneyCard } from '@/features/home/money-card'
 import { StreakCard } from '@/features/home/streak-card'
-import { ProactiveBudget } from '@/features/home/proactive-budget'
 import { RecentTransactions } from '@/features/wallet/recent-transactions'
 import { WalletActions } from '@/features/wallet/wallet-actions'
 
-/** Cartera: balance, quick actions (Ingresar / Enviar / Convertir / Resumen) and recent transactions. */
+/**
+ * Cartera, simple: racha, tu dinero, acciones y lo que espera tu sí.
+ * Lo demás vive donde toca: suscripciones y simulador en Mis pets,
+ * lo de Pupi en Chat, el historial completo en Historial.
+ */
 export default function WalletPage() {
   return (
-    <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+    <div className="flex min-w-0 flex-col gap-8">
       <h1 className="sr-only">Cartera</h1>
-      <div className="flex min-w-0 flex-col gap-8">
-        <StreakCard />
-        <BalanceCard />
-        <WalletActions />
-        <PendingProposals />
-        <ProactiveBudget />
-        <AntExpenses />
-        <UpcomingCharges />
-        <Simulator />
-        <RecentTransactions limit={6} />
-        <BeloBotCard />
-      </div>
-      <aside className="hidden lg:block" aria-label="Resumen">
-        <div className="sticky top-6">
-          <MoneySummary />
-        </div>
-      </aside>
+      <StreakCard />
+      <MoneyCard />
+      <WalletActions />
+      <PendingProposals />
+      <RecentTransactions limit={3} />
     </div>
   )
 }

@@ -8,7 +8,7 @@ import { useNow } from '@/core/hooks/use-now'
 import { UNDO_WINDOW_MS } from '@/core/config'
 import { EmptyState, SectionHeader } from '@/components/common'
 
-export function PendingProposals() {
+export function PendingProposals({ compact = false }: { compact?: boolean } = {}) {
   const { data: proposals = [] } = useProposals()
   const { data: pets = [] } = usePets()
   const { data: status } = useStatus()
@@ -57,6 +57,7 @@ export function PendingProposals() {
                 now={now}
                 paused={Boolean(status?.paused)}
                 petEnabled={pets.find((pet) => pet.type === p.petType)?.enabled ?? true}
+                compact={compact}
                 onApprove={() => act(() => api.approve(p.id))}
                 onReject={() => act(() => api.reject(p.id), 'Rechazado. No se movió nada.')}
                 onUndo={() => act(() => api.undo(p.id), 'Deshecho. Todo volvió a como estaba.')}

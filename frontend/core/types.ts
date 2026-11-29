@@ -178,4 +178,54 @@ export interface Settings {
   streakQuincenas?: number
   streakDaysLeft?: number
   streakXp?: number
+  /** El reporte mensual llega por WhatsApp (solo el resumen). Si es false, no llega nada. */
+  whatsappReports?: boolean
+  /** Avisar cuando el dólar baje del umbral. */
+  fxAlertEnabled?: boolean
+  /** Umbral de la alerta: avisa cuando 1 USD₮ valga menos de esto en MXN. */
+  fxAlertThreshold?: number
+  /** Piggie aparta solo a Rindiendo cada quincena. */
+  autoDepositRindiendo?: boolean
+  /** Taxie separa solo los impuestos de cada pago. */
+  autoDepositImpuestos?: boolean
+}
+
+/** Cotización USD₮ → moneda local (simulada con la tasa del demo). */
+export interface FxQuote {
+  rate: number
+  currency: string
+}
+
+/** Una misión del referido: la completa tu amigo para que Belo te pague el referido. */
+export interface ReferralMission {
+  id: string
+  title: string
+  done: boolean
+}
+
+/** Referidos de Belo (programa de misiones): tú ganas USDT 3 por amigo, tu amigo recibe USDT 5. */
+export interface Referral {
+  code: string
+  referrerReward: number
+  referredReward: number
+  invited: number
+  earned: number
+  missions: ReferralMission[]
+}
+
+/** Reto de hoy: un hábito chico al día que suma XP a tu racha. */
+export interface DailyChallenge {
+  id: string
+  title: string
+  xp: number
+  done: boolean
+}
+
+/** Misión con XP: un logro chico que te acerca al premio de la quincena. */
+export interface Mission {
+  id: string
+  title: string
+  xp: number
+  done: boolean
+  pet: WorkerPetType
 }
