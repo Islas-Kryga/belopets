@@ -1,4 +1,4 @@
-import { History, MessageSquareText, MessagesSquare, PawPrint, PiggyBank, Settings, Wallet } from 'lucide-react'
+import { History, MessageSquareText, MessagesSquare, PawPrint, PiggyBank, Settings, Trophy, Wallet } from 'lucide-react'
 
 export const NAV_ITEMS = [
   { href: '/', label: 'Cartera', icon: Wallet },
@@ -8,6 +8,7 @@ export const NAV_ITEMS = [
   { href: '/configuracion', label: 'Configuración', icon: Settings },
   { href: '/cajitas', label: 'Cajitas', icon: PiggyBank },
   { href: '/reporte', label: 'Mi mes', icon: MessagesSquare },
+  { href: '/misiones', label: 'Misiones', icon: Trophy },
   { href: '/chat', label: 'Chat', icon: MessageSquareText },
 ] as const
 

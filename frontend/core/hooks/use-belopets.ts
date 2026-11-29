@@ -9,6 +9,9 @@ import type {
   AppNotification,
   Fx,
   MemoryFact,
+  Missions,
+  PetMood,
+  Ranking,
   Recommendation,
   WeeklyReport,
   Streak,
@@ -42,9 +45,15 @@ export const useToday = () => useSWR<Today>('/today', fetcher)
 export const useStreak = () => useSWR<Streak>('/streak', fetcher)
 export const useAchievements = () => useSWR<Achievement[]>('/achievements', fetcher)
 export const useMonthlyReport = () => useSWR<MonthlyReport>('/report/monthly', fetcher)
-export const useWeeklyReport = () => useSWR<WeeklyReport>('/report/weekly', fetcher)
+/** Only fetched when the weekly tab is open: opening it is the "coach" habit. */
+export const useWeeklyReport = (enabled = true) => useSWR<WeeklyReport>(enabled ? '/report/weekly' : null, fetcher)
 export const useFx = () => useSWR<Fx>('/fx', fetcher)
-export const useMemory = () => useSWR<MemoryFact[]>('/memory', fetcher)
+/** `vista`: the /memoria screen, the only read that counts as the "memoria" habit. */
+export const MEMORY_PAGE_KEY = '/memory?vista=1'
+export const useMemory = (vista = false) => useSWR<MemoryFact[]>(vista ? MEMORY_PAGE_KEY : '/memory', fetcher)
+export const useMissions = () => useSWR<Missions>('/missions', fetcher)
+export const useMoods = () => useSWR<PetMood[]>('/moods', fetcher)
+export const useRanking = () => useSWR<Ranking>('/ranking', fetcher)
 export const useRecommendations = () => useSWR<Recommendation[]>('/recommendations', fetcher)
 export const useNotifications = () => useSWR<AppNotification[]>('/notifications', fetcher, { refreshInterval: 15_000 })
 export const useDecisions = () => useSWR<SkippedDecision[]>('/decisions', fetcher)

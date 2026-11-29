@@ -6,16 +6,17 @@ import { useSWRConfig } from 'swr'
 import { Card, Chip, EmptyState } from '@/components/common'
 import { Button } from '@/components/ui/button'
 import { api } from '@/core/api'
-import { useMemory } from '@/core/hooks/use-belopets'
+import { MEMORY_PAGE_KEY, useMemory } from '@/core/hooks/use-belopets'
 
 /** Cada cosa que Pupi sabe de ti, de dónde la sacó y un botón para que la olvide. */
 export function MemoryList() {
-  const { data: facts, error } = useMemory()
+  const { data: facts, error } = useMemory(true)
   const { mutate } = useSWRConfig()
 
   const forget = async (id: string) => {
     try {
-      await mutate('/memory', await api.forgetMemory(id), { revalidate: false })
+      const fresh = await api.forgetMemory(id)
+      await Promise.all([mutate(MEMORY_PAGE_KEY, fresh, { revalidate: false }), mutate('/memory', fresh, { revalidate: false })])
       toast.success('Listo, Pupi lo olvidó.')
     } catch (e) {
       toast.error(e instanceof Error ? e.message : 'No se pudo borrar.')

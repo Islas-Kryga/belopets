@@ -193,6 +193,38 @@ export interface Recommendation {
   cta: Cta
 }
 
+/** GET /missions: one mission or today's challenge. Fixed XP per habit, never by amounts. */
+export interface Mission {
+  id: string
+  title: string
+  description: string
+  xp: number
+  done: boolean
+  cta: Cta
+}
+
+export interface Missions {
+  xp: { total: number; streak: number; missions: number; daily: number; level: number; levelFloor: number; nextLevelAt: number }
+  daily: Mission
+  missions: Mission[]
+}
+
+export type Mood = 'feliz' | 'tranquilo' | 'atento' | 'preocupado' | 'dormido'
+
+/** GET /moods: how each pet feels about your money (fixed rules, no LLM). */
+export interface PetMood {
+  petType: 'taxie' | 'piggie' | 'spike'
+  mood: Mood
+  reason: string
+  cta: Cta | null
+}
+
+/** GET /ranking: habit XP. Everyone but you is fictional (demo). */
+export interface Ranking {
+  entries: { position: number; name: string; xp: number; you: boolean; demo: boolean }[]
+  note: string
+}
+
 /** GET /notifications: always with a CTA. */
 export interface AppNotification extends Recommendation {
   read: boolean

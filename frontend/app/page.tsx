@@ -9,6 +9,8 @@ import { Recommendations } from '@/features/home/recommendations'
 import { UpcomingCharges } from '@/features/home/upcoming-charges'
 import { StreakCard } from '@/features/home/streak-card'
 import { TodayCard } from '@/features/home/today-card'
+import { DailyChallenge } from '@/features/missions/daily-challenge'
+import { PetMoods } from '@/features/missions/pet-moods'
 import { RecentTransactions } from '@/features/wallet/recent-transactions'
 import { WalletActions } from '@/features/wallet/wallet-actions'
 
@@ -20,9 +22,11 @@ export default function WalletPage() {
       <div className="flex min-w-0 flex-col gap-8">
         <TodayCard />
         <StreakCard />
+        <DailyChallenge />
         <BalanceCard />
         <WalletActions />
         <PendingProposals />
+        <PetMoods />
         <ProactiveBudget />
         <Recommendations />
         <AntExpenses />

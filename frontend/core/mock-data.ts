@@ -18,6 +18,10 @@ import type {
   AppNotification,
   Fx,
   MemoryFact,
+  Mission,
+  Missions,
+  PetMood,
+  Ranking,
   Recommendation,
   WeeklyReport,
   Streak,
@@ -306,6 +310,24 @@ const weekPeriod = (from: Date, to: Date) =>
     : `semana del ${from.getDate()} de ${MONTHS[from.getMonth()]} al ${to.getDate()} de ${MONTHS[to.getMonth()]}`
 const forgottenMemory: string[] = []
 const readNotifications: string[] = []
+
+/** Block 3, same as the backend: habits (last time each one was done) and days the daily challenge was met. */
+type Habit = 'decidir' | 'avisos' | 'coach' | 'memoria'
+const habits: Partial<Record<Habit, string>> = {}
+const dailyDone: string[] = []
+const recordHabit = (h: Habit) => {
+  habits[h] = new Date().toISOString()
+}
+const bogotaDay = (d: Date) => d.toLocaleDateString('en-CA', { timeZone: 'America/Bogota' })
+const XP_DAILY = 10
+const XP_PER_LEVEL = 200
+const DAILY: (Pick<Mission, 'title' | 'description' | 'cta'> & { habit: Habit })[] = [
+  { habit: 'decidir', title: 'Decide una propuesta', description: 'Aprueba o rechaza algo que te propusieron tus pets. Las dos cuentan.', cta: { label: 'Ver propuestas', href: '/#por-aprobar' } },
+  { habit: 'avisos', title: 'Revisa un aviso', description: 'Toca la campana de arriba y abre uno de tus avisos.', cta: { label: 'Ir a la cartera', href: '/' } },
+  { habit: 'coach', title: 'Lee tu coach de la semana', description: 'En Mi mes, abre la pestaña Coach de la semana.', cta: { label: 'Abrir reporte', href: '/reporte' } },
+  { habit: 'memoria', title: 'Revisa lo que Pupi sabe de ti', description: 'Mira qué aprendió de ti y borra lo que no quieras.', cta: { label: 'Ver memoria', href: '/memoria' } },
+]
+const DEMO_USERS: [string, number][] = [['Camila R.', 420], ['Mateo G.', 310], ['Lucía P.', 240], ['Andrés T.', 170], ['Sofía M.', 90]]
 
 const createDB = (): MockDB => ({
   pets: initialPets(),
@@ -912,9 +934,26 @@ const routes: { method: string; pattern: string; handler: Handler }[] = [
   { method: 'GET', pattern: '/streak', handler: () => mockStreak() },
   { method: 'GET', pattern: '/achievements', handler: () => mockAchievements() },
   { method: 'GET', pattern: '/report/monthly', handler: () => mockMonthlyReport() },
-  { method: 'GET', pattern: '/report/weekly', handler: (): WeeklyReport => ({ ...mockMonthlyReport('semana'), recommendations: mockRecommendations() }) },
+  {
+    method: 'GET',
+    pattern: '/report/weekly',
+    handler: (): WeeklyReport => {
+      recordHabit('coach')
+      return { ...mockMonthlyReport('semana'), recommendations: mockRecommendations() }
+    },
+  },
   { method: 'GET', pattern: '/fx', handler: () => mockFx() },
-  { method: 'GET', pattern: '/memory', handler: () => mockMemory() },
+  {
+    method: 'GET',
+    pattern: '/memory',
+    handler: (_, query: { vista?: string }) => {
+      if (query?.vista) recordHabit('memoria')
+      return mockMemory()
+    },
+  },
+  { method: 'GET', pattern: '/missions', handler: () => mockMissions() },
+  { method: 'GET', pattern: '/moods', handler: () => mockMoods() },
+  { method: 'GET', pattern: '/ranking', handler: () => mockRanking() },
   {
     method: 'DELETE',
     pattern: '/memory/:id',
@@ -931,6 +970,7 @@ const routes: { method: string; pattern: string; handler: Handler }[] = [
     pattern: '/notifications/:id/read',
     handler: ({ id }) => {
       if (!readNotifications.includes(id)) readNotifications.push(id)
+      recordHabit('avisos')
       return mockNotifications()
     },
   },
@@ -969,6 +1009,7 @@ const routes: { method: string; pattern: string; handler: Handler }[] = [
         appliedAmount: proposal.amount,
         updatedAt: new Date().toISOString(),
       }
+      recordHabit('decidir')
       return { ...buildProposalByKey(key)!, boxes: boxesOut() }
     },
   },
@@ -987,6 +1028,7 @@ const routes: { method: string; pattern: string; handler: Handler }[] = [
         why: 'Lo rechazaste, así que no se movió nada.',
         status: 'rejected',
       })
+      recordHabit('decidir')
       return buildProposalByKey(key)
     },
   },
@@ -1228,4 +1270,86 @@ function mockNotifications(): AppNotification[] {
   const rec = mockRecommendations()[0]
   if (rec) out.push(rec)
   return out.map((n) => ({ ...n, read: readNotifications.includes(n.id) }))
+}
+
+/** Same as the backend: XP = streak + missions done + daily challenges. Never by amounts. */
+function mockMissions(): Missions {
+  const now = new Date()
+  const today = bogotaDay(now)
+  const pick = DAILY[Math.floor(Date.parse(today) / 86_400_000) % DAILY.length]!
+  const last = habits[pick.habit]
+  const done = last !== undefined && bogotaDay(new Date(last)) === today
+  if (done && !dailyDone.includes(today)) dailyDone.push(today)
+
+  const mission = (id: string, title: string, description: string, xp: number, isDone: boolean, label: string, href: string): Mission => ({ id, title, description, xp, done: isDone, cta: { label, href } })
+  const decided = Object.entries(db.proposals).some(([k, p]) => k !== 'pulpi' && p.status !== 'pending')
+  const missions = [
+    mission('primera-decision', 'Decide tu primera propuesta', 'Aprobar o rechazar: lo importante es que decidas tú.', 20, decided, 'Ver propuestas', '/#por-aprobar'),
+    mission('tope-taxie', 'Ponle un tope a Taxie', 'Escribe una regla con tus palabras, como "nunca más de $200 al mes".', 30, (db.rules.taxie.maxPerMonth ?? 0) > 0, 'Crear regla', '/configuracion#regla'),
+    mission('pausa', 'Prueba Pausar todos', 'Está arriba a la derecha. Tus pets dejan de proponer hasta que lo quites.', 20, pausedAt !== null, 'Ir a la cartera', '/'),
+    mission('memoria', 'Revisa lo que Pupi sabe de ti', 'Tú decides qué recuerda.', 15, habits.memoria !== undefined, 'Ver memoria', '/memoria'),
+    mission('fondo', 'Completa tu fondo de emergencias', 'Piggie lo llena antes de mover plata a rendimiento.', 40, box('emergencias').amount >= db.rules.piggie.emergencyGoal, 'Ver cajitas', '/cajitas'),
+  ]
+  const streak = mockStreak().xp
+  const fromMissions = missions.filter((m) => m.done).reduce((s, m) => s + m.xp, 0)
+  const daily = dailyDone.length * XP_DAILY
+  const total = streak + fromMissions + daily
+  const level = Math.floor(total / XP_PER_LEVEL) + 1
+  return {
+    xp: { total, streak, missions: fromMissions, daily, level, levelFloor: (level - 1) * XP_PER_LEVEL, nextLevelAt: level * XP_PER_LEVEL },
+    daily: { id: `reto-${today}`, title: pick.title, description: pick.description, xp: XP_DAILY, done, cta: pick.cta },
+    missions,
+  }
+}
+
+/** Same rules as the backend: asleep → worried → waiting for you → happy → calm. */
+function mockMoods(): PetMood[] {
+  const pendingList = serializeProposals().filter((p) => p.status === 'pending')
+  const waits = (t: PetMood['petType']) => pendingList.some((p) => p.petType === t)
+  const emergencias = box('emergencias').amount
+  const goal = db.rules.piggie.emergencyGoal
+  const streak = mockStreak()
+  const duplicate = db.subscriptions.find((s) => s.chargesThisMonth > 1 && !s.duplicateFrozen && !s.cancelled)
+  const review = { label: 'Revisar', href: '/#por-aprobar' }
+  type Case = [boolean, PetMood['mood'], string, PetMood['cta']]
+  const mood = (petType: PetMood['petType'], ...cases: Case[]): PetMood => {
+    if (db.status.paused) return { petType, mood: 'dormido', reason: 'Pausaste a todos. Descansa hasta que lo reactives.', cta: null }
+    if (!pet(petType)?.enabled) return { petType, mood: 'dormido', reason: 'Está apagado.', cta: { label: 'Encender', href: '/pets' } }
+    const [, m, reason, cta] = cases.find(([when]) => when) ?? [true, 'tranquilo', 'Todo en calma.', null]
+    return { petType, mood: m, reason, cta }
+  }
+  return [
+    mood(
+      'taxie',
+      [!streak.doneThisQuincena && streak.daysLeft <= 3, 'preocupado', `Tu racha vence en ${streak.daysLeft} días y esta quincena no has separado impuestos.`, review],
+      [waits('taxie'), 'atento', 'Te propuso separar impuestos y espera tu decisión.', review],
+      [streak.doneThisQuincena, 'feliz', 'Ya separaste impuestos esta quincena.', null],
+      [true, 'tranquilo', 'Espera tu próximo pago para proponerte algo.', null],
+    ),
+    mood(
+      'piggie',
+      [emergencias < goal, 'preocupado', `Tu fondo de emergencias va en ${formatUSD(emergencias)} de ${formatUSD(goal)}.`, { label: 'Ver cajitas', href: '/cajitas' }],
+      [waits('piggie'), 'atento', 'Tiene una idea para tu plata quieta y espera tu decisión.', review],
+      [box('rendimiento').amount > 0, 'feliz', 'Tu fondo está completo y tu plata quieta ya rinde.', null],
+      [true, 'tranquilo', 'Tu fondo está completo.', null],
+    ),
+    mood(
+      'spike',
+      [duplicate !== undefined, 'preocupado', `${duplicate?.name ?? 'Una suscripción'} te cobró dos veces este mes.`, review],
+      [waits('spike'), 'atento', 'Tiene algo para que revises.', review],
+      [true, 'feliz', 'Tus suscripciones están en orden.', null],
+    ),
+  ]
+}
+
+/** Your habit XP against fictional users, marked as demo. */
+function mockRanking(): Ranking {
+  const rows = [
+    ...DEMO_USERS.map(([name, xp]) => ({ name, xp, you: false, demo: true })),
+    { name: db.settings.name, xp: mockMissions().xp.total, you: true, demo: false },
+  ].sort((a, b) => b.xp - a.xp || Number(b.you) - Number(a.you))
+  return {
+    entries: rows.map((r, i) => ({ position: i + 1, ...r })),
+    note: 'Ranking de demostración: los demás usuarios son ficticios. Se compite por hábitos, nunca por cuánta plata tienes.',
+  }
 }

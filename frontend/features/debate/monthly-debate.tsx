@@ -27,7 +27,7 @@ type View = 'mes' | 'semana'
 export function MonthlyDebate() {
   const [view, setView] = useState<View>('mes')
   const monthly = useMonthlyReport()
-  const weekly = useWeeklyReport()
+  const weekly = useWeeklyReport(view === 'semana')
   const { data: report, error } = view === 'mes' ? monthly : weekly
 
   return (
