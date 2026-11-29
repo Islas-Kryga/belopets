@@ -208,6 +208,10 @@ export interface Settings {
   /** Server caps for all pets together. */
   maxPerMove: number
   maxPerDay: number
+  /** Racha quincenal (gamificación sana). Opcional: el backend aún no la manda. */
+  streakQuincenas?: number
+  streakDaysLeft?: number
+  streakXp?: number
 }
 
 /** Live transcription session: a single-use token (expires in `expiresIn` s) for Buildsol's WebSocket. */
