@@ -6,4 +6,5 @@ export interface Subscription {
     readonly chargesThisMonth: number;
     readonly daysSinceLastUse: number;
     readonly duplicateFrozen: boolean;
+    readonly cancelled: boolean;
 }

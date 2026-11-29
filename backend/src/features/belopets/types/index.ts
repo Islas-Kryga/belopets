@@ -1,6 +1,9 @@
 /** Tipos de `belopets`. Un archivo por tipo, con este barril como punto de import. */
+export type { AuditContext } from "./AuditContext.js";
+export type { AuditCode, AuditIssue } from "./AuditIssue.js";
 export type { BelopetsState } from "./BelopetsState.js";
-export type { BoxId } from "./BoxId.js";
+export type { Bill } from "./Bill.js";
+export type { BoxId, GoalBoxId } from "./BoxId.js";
 export type { CustomPet } from "./CustomPet.js";
 export type { PetConfig } from "./PetConfig.js";
 export type { PetMode } from "./PetMode.js";
@@ -9,7 +12,11 @@ export type { PetType } from "./PetType.js";
 export type { Proposal } from "./Proposal.js";
 export type { ProposalContext } from "./ProposalContext.js";
 export type { ProposalEffect } from "./ProposalEffect.js";
+export type { RuleId } from "./RuleId.js";
 export type { RuleSet } from "./RuleSet.js";
+export type { SkippedDecision } from "./SkippedDecision.js";
 export type { Snapshot } from "./Snapshot.js";
+export type { SpentToday } from "./SpentToday.js";
 export type { Subscription } from "./Subscription.js";
+export type { ToolId } from "./ToolId.js";
 export type { WorkerPetType } from "./WorkerPetType.js";

@@ -1,8 +1,11 @@
+import type { Bill } from "./Bill.js";
 import type { CustomPet } from "./CustomPet.js";
 import type { PetConfig } from "./PetConfig.js";
 import type { PetType } from "./PetType.js";
 import type { Proposal } from "./Proposal.js";
 import type { RuleSet } from "./RuleSet.js";
+import type { SkippedDecision } from "./SkippedDecision.js";
+import type { SpentToday } from "./SpentToday.js";
 import type { Subscription } from "./Subscription.js";
 
 /**
@@ -13,7 +16,11 @@ export interface BelopetsState {
     pets: Readonly<Record<PetType, PetConfig>>;
     rules: RuleSet;
     subscriptions: readonly Subscription[];
+    bills: readonly Bill[];
     proposals: readonly Proposal[];
+    /** Decisiones que una regla no tomó para no dejarte corta (más reciente primero). */
+    skipped: readonly SkippedDecision[];
+    spentToday: SpentToday;
     paused: boolean;
     customPets: readonly CustomPet[];
     /** Nombre elegido en Configuración; `null` = el del usuario. */
