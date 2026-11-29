@@ -117,6 +117,38 @@ export class FrontendBridgeController {
         res.json(demoState.getSettings());
     };
 
+    public getFxQuote = (_req: Request, res: Response): void => {
+        res.json(demoState.getFxQuote());
+    };
+
+    public getReferral = (_req: Request, res: Response): void => {
+        res.json(demoState.getReferral());
+    };
+
+    public getDailyChallenge = (_req: Request, res: Response): void => {
+        res.json(demoState.getDailyChallenge());
+    };
+
+    public completeDailyChallenge = (_req: Request, res: Response): void => {
+        try {
+            res.json(demoState.completeDailyChallenge());
+        } catch (error) {
+            res.status(400).json({ message: error instanceof Error ? error.message : "No se pudo completar el reto." });
+        }
+    };
+
+    public getMissions = (_req: Request, res: Response): void => {
+        res.json(demoState.getMissions());
+    };
+
+    public completeMission = (req: Request, res: Response): void => {
+        try {
+            res.json(demoState.completeMission(req.params.id as string));
+        } catch (error) {
+            res.status(400).json({ message: error instanceof Error ? error.message : "No se pudo completar la misión." });
+        }
+    };
+
     public updateSettings = (req: Request, res: Response): void => {
         res.json(demoState.updateSettings(req.body as { name?: string; belotag?: string }));
     };

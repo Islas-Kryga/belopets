@@ -39,6 +39,12 @@ export class FrontendBridgeRoutes {
         this.router.get("/movements", this.controller.getMovements);
         this.router.get("/settings", this.controller.getSettings);
         this.router.patch("/settings", this.controller.updateSettings);
+        this.router.get("/fx/quote", this.controller.getFxQuote);
+        this.router.get("/referral", this.controller.getReferral);
+        this.router.get("/daily-challenge", this.controller.getDailyChallenge);
+        this.router.post("/daily-challenge/complete", this.controller.completeDailyChallenge);
+        this.router.get("/missions", this.controller.getMissions);
+        this.router.post("/missions/:id/complete", this.controller.completeMission);
         this.router.get("/custom-pets", this.controller.getCustomPets);
         this.router.post("/custom-pets", this.controller.createCustomPet);
         this.router.patch("/custom-pets/:id", this.controller.updateCustomPet);
