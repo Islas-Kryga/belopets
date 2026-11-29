@@ -53,6 +53,7 @@ const initialState = (userId: string, now = new Date()): BelopetsState => {
         paused: false,
         customPets: [],
         displayName: null,
+        permissionLog: [],
     };
 
     // Guion: Valeria acaba de recibir $500 de Estudio Nube y sus pets ya propusieron.

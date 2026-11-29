@@ -189,9 +189,9 @@ describe("servicios (seed: Valeria acaba de recibir $500 de Estudio Nube)", asyn
         assert.deepEqual(await boxes(), after);
     });
 
-    it("convertir usa la tasa y la comisión del MCP (USDC → MXN)", async () => {
+    it("convertir usa la mejor ruta con tasas y comisiones del MCP (USDC → MXN)", async () => {
         const tx = await walletConvertService(user, 10);
-        assert.match(tx.note ?? "", /10 USDC por 179\.82 MXN/);
+        assert.match(tx.note ?? "", /10 USDC por 182\.58 MXN\. Ruta USDC → USD → MXN/);
     });
 
     it("Belopet propio: solo herramientas del catálogo e iconos data:image", () => {

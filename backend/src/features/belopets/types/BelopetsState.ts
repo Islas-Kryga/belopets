@@ -1,5 +1,6 @@
 import type { Bill } from "./Bill.js";
 import type { CustomPet } from "./CustomPet.js";
+import type { PermissionChange } from "./PermissionChange.js";
 import type { PetConfig } from "./PetConfig.js";
 import type { PetType } from "./PetType.js";
 import type { Proposal } from "./Proposal.js";
@@ -25,4 +26,6 @@ export interface BelopetsState {
     customPets: readonly CustomPet[];
     /** Nombre elegido en Configuración; `null` = el del usuario. */
     displayName: string | null;
+    /** Permisos otorgados o revocados (más reciente primero). */
+    permissionLog: readonly PermissionChange[];
 }

@@ -16,6 +16,9 @@ import { formatUSD as f, round2 } from "./money.js";
  * El LLM no participa: aquí se deciden todos los montos.
  */
 
+/** Mes (AAAA-MM) en hora de Bogotá. */
+const monthOf = (d: Date): string => d.toLocaleDateString("en-CA", { timeZone: "America/Bogota" }).slice(0, 7);
+
 export const taxieAmount = (income: number, percent: number): number => round2((income * percent) / 100);
 
 /** Lo que pasa de `minFree`, con techo `limit`. Nunca negativo. */
@@ -144,9 +147,19 @@ export function buildPlan(ctx: ProposalContext): Plan {
 
     // 2. Impuestos.
     if (pets.taxie.enabled && income > 0) {
-        const { percent } = rules.taxie;
-        const amount = taxieAmount(income, percent);
-        if (amount > free) {
+        const { percent, maxPerMonth } = rules.taxie;
+        const month = monthOf(ctx.now);
+        const takenThisMonth = round2(
+            ctx.pending
+                .filter((p) => p.rule === "TAX_SPLIT" && (p.status === "pending" || p.status === "approved") && monthOf(new Date(p.createdAt)) === month)
+                .reduce((sum, p) => sum + p.amount, 0),
+        );
+        const byPercent = taxieAmount(income, percent);
+        const room = maxPerMonth === undefined ? byPercent : Math.max(0, round2(maxPerMonth - takenThisMonth));
+        const amount = Math.min(byPercent, room);
+        if (byPercent > 0 && amount === 0) {
+            skip("taxie", "TAX_SPLIT", `Taxie esperó: este mes ya separaste ${f(takenThisMonth)} y tu tope mensual es ${f(maxPerMonth ?? 0)}.`);
+        } else if (amount > free) {
             skip("taxie", "TAX_SPLIT", `Taxie esperó: tocaba separar ${f(amount)}, pero después de tus pagos fijos solo quedan ${f(free)} libres.`);
         } else if (amount > 0) {
             add("taxie", "TAX_SPLIT", {

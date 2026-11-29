@@ -128,6 +128,10 @@ export const TOOL_IDS = [
     "pagar_servicio",
     "congelar_cobro",
     "cancelar_suscripcion",
+    "enviar_belotag",
+    "recordatorio_saldo",
+    "programar_pago",
+    "pagar_trabajador",
 ] as const;
 
 /**
@@ -145,6 +149,10 @@ export const PET_TOOLS: readonly PetTool[] = [
     { id: "pagar_servicio", name: "Pagar un servicio", description: "Propone pagar un gasto fijo dentro de tu presupuesto.", movesMoney: true },
     { id: "congelar_cobro", name: "Congelar un cobro", description: "Propone congelar un cobro duplicado o raro.", movesMoney: false },
     { id: "cancelar_suscripcion", name: "Cancelar una suscripción", description: "Propone cancelar una suscripción que no usas.", movesMoney: false },
+    { id: "enviar_belotag", name: "Enviar a un belotag", description: "Paloma: propone enviar plata a un $belotag. Siempre con tu aprobación.", movesMoney: true },
+    { id: "recordatorio_saldo", name: "Recordatorio de saldo", description: "Recordador: te avisa cuando tu saldo baja. Nunca mueve dinero.", movesMoney: false },
+    { id: "programar_pago", name: "Programar un pago", description: "Pagos programados: propone un pago para una fecha.", movesMoney: true },
+    { id: "pagar_trabajador", name: "Pagar a un trabajador", description: "Pagos programados: propone pagarle a quien trabaja contigo.", movesMoney: true },
 ];
 
 /** Topes y permisos de fábrica. El Auditor no mueve dinero: tope 0. */

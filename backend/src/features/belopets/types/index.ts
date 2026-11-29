@@ -5,6 +5,7 @@ export type { BelopetsState } from "./BelopetsState.js";
 export type { Bill } from "./Bill.js";
 export type { BoxId, GoalBoxId } from "./BoxId.js";
 export type { CustomPet } from "./CustomPet.js";
+export type { PermissionChange } from "./PermissionChange.js";
 export type { PetConfig } from "./PetConfig.js";
 export type { PetMode } from "./PetMode.js";
 export type { PetTool } from "./PetTool.js";

@@ -12,7 +12,13 @@ export const updateRulesService = async (userId: string, update: RuleUpdateReque
 
     switch (update.petType) {
         case "taxie":
-            state.rules = { ...rules, taxie: { percent: update.rules.percent ?? rules.taxie.percent } };
+            state.rules = {
+                ...rules,
+                taxie: {
+                    percent: update.rules.percent ?? rules.taxie.percent,
+                    maxPerMonth: update.rules.maxPerMonth ?? rules.taxie.maxPerMonth,
+                },
+            };
             break;
         case "piggie": {
             const piggie = {

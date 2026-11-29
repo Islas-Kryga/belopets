@@ -2,7 +2,11 @@ import type { PetMode } from "./PetMode.js";
 
 /** Reglas fijas de cada pet. Los montos salen de aquí, nunca del LLM. */
 export interface RuleSet {
-    readonly taxie: { readonly percent: 10 | 15 | 20 | 25 };
+    readonly taxie: {
+        readonly percent: 10 | 15 | 20 | 25;
+        /** Tope de lo que Taxie separa en un mes (opcional). */
+        readonly maxPerMonth?: number | undefined;
+    };
     readonly piggie: {
         /** Saldo libre que nunca se toca. */
         readonly minFree: number;

@@ -2,9 +2,11 @@ import type { Request, Response } from "express";
 import { ApiResponse } from "../../../core/http/ApiResponse.js";
 import { getAuthenticatedUserId } from "../../users/middlewares/requireUser.js";
 import {
+    convertQuoteQuerySchema,
     customPetIdParamsSchema,
     listProposalsQuerySchema,
     newCustomPetSchema,
+    parseRuleSchema,
     pauseAllSchema,
     petTypeParamsSchema,
     proposalIdParamsSchema,
@@ -14,9 +16,15 @@ import {
     updateSettingsSchema,
     walletAmountSchema,
     walletSendSchema,
+    workerPetParamsSchema,
 } from "../dto/belopets.request.dto.js";
 import type {
     BoxResponseDTO,
+    ConvertQuoteResponseDTO,
+    ParsedRuleResponseDTO,
+    PermissionChangeResponseDTO,
+    RuleSimulationResponseDTO,
+    TodayResponseDTO,
     CustomPetResponseDTO,
     DeleteCustomPetResponseDTO,
     MovementResponseDTO,
@@ -38,6 +46,11 @@ import type { ProposalResult } from "../services/approveProposal.service.js";
 import { createCustomPetService } from "../services/createCustomPet.service.js";
 import { deleteCustomPetService } from "../services/deleteCustomPet.service.js";
 import { getRulesService } from "../services/getRules.service.js";
+import { getTodayService } from "../services/getToday.service.js";
+import { listPermissionLogService } from "../services/listPermissionLog.service.js";
+import { parseRuleService } from "../services/parseRule.service.js";
+import { quoteConvertService } from "../services/quoteConvert.service.js";
+import { simulateRuleService } from "../services/simulateRule.service.js";
 import { getSettingsService } from "../services/getSettings.service.js";
 import { listCustomPetsService } from "../services/listCustomPets.service.js";
 import { listDecisionsService } from "../services/listDecisions.service.js";
@@ -211,6 +224,32 @@ export class BelopetsController {
         const { to, amount } = walletSendSchema.parse(req.body);
         const tx = await walletSendService(getAuthenticatedUserId(req), to, amount);
         ApiResponse.ok<MovementResponseDTO>(res, BelopetsMapper.toMovementDTO(tx), "Envío registrado (simulado)");
+    };
+
+    public parseRule = async (req: Request, res: Response): Promise<void> => {
+        const { text } = parseRuleSchema.parse(req.body);
+        ApiResponse.ok<ParsedRuleResponseDTO>(res, await parseRuleService(text), "Así entendí tu regla. No se guardó nada todavía.");
+    };
+
+    public simulateRule = async (req: Request, res: Response): Promise<void> => {
+        const { petType } = workerPetParamsSchema.parse(req.params);
+        const result = await simulateRuleService(getAuthenticatedUserId(req), petType);
+        ApiResponse.ok<RuleSimulationResponseDTO>(res, result, "Simulación sobre el último mes");
+    };
+
+    public getToday = async (req: Request, res: Response): Promise<void> => {
+        ApiResponse.ok<TodayResponseDTO>(res, await getTodayService(getAuthenticatedUserId(req)), "Lo que puedes gastar hoy");
+    };
+
+    public listPermissionLog = async (req: Request, res: Response): Promise<void> => {
+        const { tipo } = petTypeParamsSchema.parse(req.params);
+        const log = await listPermissionLogService(getAuthenticatedUserId(req), tipo);
+        ApiResponse.ok<PermissionChangeResponseDTO[]>(res, [...log], "Registro de permisos");
+    };
+
+    public quoteConvert = async (req: Request, res: Response): Promise<void> => {
+        const { amount } = convertQuoteQuerySchema.parse(req.query);
+        ApiResponse.ok<ConvertQuoteResponseDTO | null>(res, await quoteConvertService(amount), "Mejor ruta (tasas simuladas)");
     };
 
     public walletConvert = async (req: Request, res: Response): Promise<void> => {

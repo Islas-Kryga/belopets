@@ -27,16 +27,33 @@ const modeSchema = z.enum(["cauteloso", "equilibrado", "intenso"]);
 /** Montos en USD que el usuario escribe a mano: nunca negativos, con techo sano. */
 const moneySchema = z.number().finite().min(0).max(100_000);
 
-/** Body de `PATCH /pets/:tipo`. */
+/** Body de `PATCH /pets/:tipo`: topes, modo y permisos (herramientas del MCP). */
 export const updatePetSchema = z
-    .object({ maxPerMove: moneySchema.optional(), mode: modeSchema.optional() })
-    .refine((b) => b.maxPerMove !== undefined || b.mode !== undefined, { message: "Nada que cambiar" });
+    .object({
+        maxPerMove: moneySchema.optional(),
+        dailyCap: moneySchema.optional(),
+        mode: modeSchema.optional(),
+        tools: z.array(z.enum(TOOL_IDS)).max(TOOL_IDS.length).optional(),
+    })
+    .refine((b) => Object.values(b).some((v) => v !== undefined), { message: "Nada que cambiar" });
+
+/** Body de `POST /rules/parse`. */
+export const parseRuleSchema = z.object({ text: z.string().trim().min(3).max(300) });
+
+/** Params de `GET /rules/:petType/simulate`. */
+export const workerPetParamsSchema = z.object({ petType: z.enum(["taxie", "piggie", "spike"]) });
+
+/** Query de `GET /wallet/convert/quote`. */
+export const convertQuoteQuerySchema = z.object({ amount: z.coerce.number().finite().positive().max(100_000) });
 
 /** Body de `POST /rules`: la regla de un pet, parcial. */
 export const ruleUpdateSchema = z.discriminatedUnion("petType", [
     z.object({
         petType: z.literal("taxie"),
-        rules: z.strictObject({ percent: z.union([z.literal(10), z.literal(15), z.literal(20), z.literal(25)]).optional() }),
+        rules: z.strictObject({
+            percent: z.union([z.literal(10), z.literal(15), z.literal(20), z.literal(25)]).optional(),
+            maxPerMonth: moneySchema.optional(),
+        }),
     }),
     z.object({
         petType: z.literal("piggie"),

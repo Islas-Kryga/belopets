@@ -1,4 +1,9 @@
 export type { BoxResponseDTO } from "./BoxResponseDTO.js";
+export type { ConvertQuoteResponseDTO } from "./ConvertQuoteResponseDTO.js";
+export type { ParsedRuleResponseDTO } from "./ParsedRuleResponseDTO.js";
+export type { PermissionChangeResponseDTO } from "./PermissionChangeResponseDTO.js";
+export type { RuleSimulationResponseDTO } from "./RuleSimulationResponseDTO.js";
+export type { TodayResponseDTO } from "./TodayResponseDTO.js";
 export type { CustomPetResponseDTO } from "./CustomPetResponseDTO.js";
 export type { DeleteCustomPetResponseDTO } from "./DeleteCustomPetResponseDTO.js";
 export type { MovementResponseDTO } from "./MovementResponseDTO.js";
