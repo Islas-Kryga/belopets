@@ -23,6 +23,7 @@ import type { CustomPet, Pet, PetMode, WorkerPetType } from "@/core/types";
 import { CreatePetDialog } from "@/features/pets/create-pet-dialog";
 import { PetDetails } from "@/features/pets/pet-details";
 import { PetHeroCard } from "@/features/pets/pet-hero-card";
+import { PetPermissions } from "@/features/pets/pet-permissions";
 import { MODE_LABELS, ruleSummary } from "@/features/pets/rule-summary";
 
 function useNotify() {
@@ -196,6 +197,7 @@ export function PetsGrid() {
               rule={ruleSummary(pet.type, rules)}
               enabled={pet.enabled}
               configureHref={pet.type === 'pulpi' ? undefined : `/configuracion#${pet.type}`}
+              permissions={pet.locked ? undefined : <PetPermissions pet={pet} />}
               onToggle={() =>
                 notify(async () => {
                   const p = await api.togglePet(pet.type);

@@ -1,3 +1,4 @@
+import { Server } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
 const TONES = {
@@ -50,5 +51,14 @@ export function Chip({
       {icon}
       {children}
     </span>
+  )
+}
+
+/** Marks data that comes from the simulated Belo MCP. */
+export function McpBadge() {
+  return (
+    <Chip size="sm" icon={<Server aria-hidden />} className="text-muted-foreground">
+      Belo MCP · simulado
+    </Chip>
   )
 }

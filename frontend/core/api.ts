@@ -2,6 +2,11 @@ import { API_URL, USE_MOCK, USER_ID } from '@/core/config'
 import { mockRequest } from '@/core/mock-data'
 import type {
   Box,
+  ConvertQuote,
+  ParsedRule,
+  PermissionChange,
+  RuleSimulation,
+  Today,
   CustomPet,
   NewCustomPet,
   PetMode,
@@ -78,7 +83,9 @@ export const fetcher = <T,>(path: string) => request<T>('GET', path)
 export const api = {
   getPets: () => request<Pet[]>('GET', '/pets'),
   togglePet: (tipo: PetType) => request<Pet>('POST', `/pets/${tipo}/toggle`),
-  updatePet: (tipo: PetType, data: { maxPerMove?: number; mode?: PetMode }) => request<Pet>('PATCH', `/pets/${tipo}`, data),
+  updatePet: (tipo: PetType, data: { maxPerMove?: number; dailyCap?: number; mode?: PetMode; tools?: string[] }) =>
+    request<Pet>('PATCH', `/pets/${tipo}`, data),
+  getPermissionLog: (tipo: PetType) => request<PermissionChange[]>('GET', `/pets/${tipo}/permissions`),
 
   getTools: () => request<PetTool[]>('GET', '/tools'),
   getCustomPets: () => request<CustomPet[]>('GET', '/custom-pets'),
@@ -89,6 +96,9 @@ export const api = {
 
   getRules: () => request<RuleSet>('GET', '/rules'),
   updateRules: (update: RuleUpdate) => request<RuleSet>('POST', '/rules', update),
+  parseRule: (text: string) => request<ParsedRule>('POST', '/rules/parse', { text }),
+  simulateRule: (petType: RuleSimulation['petType']) => request<RuleSimulation>('GET', `/rules/${petType}/simulate`),
+  getToday: () => request<Today>('GET', '/today'),
 
   getProposals: (since?: string) =>
     request<Proposal[]>('GET', since ? `/proposals?since=${encodeURIComponent(since)}` : '/proposals'),
@@ -111,6 +121,7 @@ export const api = {
   deposit: (amount: number) => request<Movement>('POST', '/wallet/deposit', { amount }),
   send: (to: string, amount: number) => request<Movement>('POST', '/wallet/send', { to, amount }),
   convert: (amount: number) => request<Movement>('POST', '/wallet/convert', { amount }),
+  quoteConvert: (amount: number) => request<ConvertQuote | null>('GET', `/wallet/convert/quote?amount=${amount}`),
 
   voiceSession: () => request<VoiceSession>('POST', '/voice/session'),
   voiceTurn: (body: { text: string; sessionId?: string; approvedProposalId?: string }) =>

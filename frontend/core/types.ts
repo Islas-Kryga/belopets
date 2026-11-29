@@ -20,6 +20,8 @@ export interface Pet {
   dailyCap: number
   /** Tools it may use; the Auditor blocks any other. */
   tools: string[]
+  /** Herramientas de su catálogo: las únicas que se le pueden dar. */
+  allowedTools?: string[]
   mode: PetMode
   enabled: boolean
   locked: boolean
@@ -54,6 +56,8 @@ export type NewCustomPet = Pick<CustomPet, 'name' | 'job' | 'icon' | 'tools' | '
 
 export interface TaxieRules {
   percent: 10 | 15 | 20 | 25
+  /** Tope de lo que Taxie separa en un mes. */
+  maxPerMonth?: number
 }
 
 export interface PiggieRules {
@@ -229,4 +233,54 @@ export interface VoiceTurn {
   replyText: string
   proposals: Proposal[]
   intent: string
+}
+
+/** POST /rules/parse: "Así entendí tu regla". No guarda nada hasta que la persona confirma. */
+export interface ParsedRule {
+  understood: string | null
+  update: RuleUpdate | null
+  notes: string[]
+  source: 'llm' | 'palabras-clave'
+}
+
+/** GET /rules/:petType/simulate: la regla actual sobre el último mes. */
+export interface RuleSimulation {
+  petType: 'taxie' | 'piggie' | 'spike'
+  payments: number
+  amount: number
+  yearlyEarnings: number | null
+  text: string
+}
+
+/** GET /today: "Hoy puedes gastar $X". */
+export interface Today {
+  canSpendToday: number
+  daysToNextIncome: number
+  free: number
+  pendingBills: { id: string; name: string; amount: number; dueInDays: number }[]
+}
+
+export interface ConvertRoute {
+  label: string
+  steps: string[]
+  received: number
+  feeUsd: number
+}
+
+/** GET /wallet/convert/quote: dos rutas comparadas y la elegida. */
+export interface ConvertQuote {
+  amount: number
+  to: string
+  chosen: ConvertRoute
+  other: ConvertRoute
+  saved: number
+}
+
+/** Un permiso dado o quitado a un pet. */
+export interface PermissionChange {
+  id: string
+  petType: PetType
+  tool: string
+  action: 'granted' | 'revoked'
+  at: string
 }

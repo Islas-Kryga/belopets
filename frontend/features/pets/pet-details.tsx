@@ -25,6 +25,7 @@ export function PetDetails({
   onModeChange,
   configureHref,
   footerExtra,
+  permissions,
 }: {
   can: string[]
   cannot: string[]
@@ -36,6 +37,8 @@ export function PetDetails({
   onModeChange: (mode: PetMode) => void
   configureHref?: string
   footerExtra?: React.ReactNode
+  /** Permisos block (built-in pets). */
+  permissions?: React.ReactNode
 }) {
   return (
     <Card className="flex flex-col gap-4">
@@ -94,6 +97,8 @@ export function PetDetails({
           </dd>
         </div>
       </dl>
+
+      {permissions}
 
       <div className="flex items-center justify-between gap-3 border-t border-border pt-3">
         <label className="flex items-center gap-2.5 text-sm font-medium">

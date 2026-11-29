@@ -3,7 +3,22 @@
 import { useCallback, useEffect } from 'react'
 import useSWR, { useSWRConfig } from 'swr'
 import { api, fetcher } from '@/core/api'
-import type { Box, CustomPet, Movement, Pet, PetTool, Proposal, RuleSet, Settings, Status, Subscription } from '@/core/types'
+import type {
+  Box,
+  CustomPet,
+  Movement,
+  PermissionChange,
+  Pet,
+  PetTool,
+  PetType,
+  Proposal,
+  RuleSet,
+  Settings,
+  SkippedDecision,
+  Status,
+  Subscription,
+  Today,
+} from '@/core/types'
 
 export const usePets = () => useSWR<Pet[]>('/pets', fetcher)
 export const useCustomPets = () => useSWR<CustomPet[]>('/custom-pets', fetcher)
@@ -15,6 +30,9 @@ export const useBoxes = () => useSWR<Box[]>('/boxes', fetcher)
 export const useSubscriptions = () => useSWR<Subscription[]>('/subscriptions', fetcher)
 export const useStatus = () => useSWR<Status>('/status', fetcher)
 export const useSettings = () => useSWR<Settings>('/settings', fetcher)
+export const useToday = () => useSWR<Today>('/today', fetcher)
+export const useDecisions = () => useSWR<SkippedDecision[]>('/decisions', fetcher)
+export const usePermissionLog = (tipo: PetType) => useSWR<PermissionChange[]>(`/pets/${tipo}/permissions`, fetcher)
 
 export function useTotalBalance() {
   const { data } = useBoxes()

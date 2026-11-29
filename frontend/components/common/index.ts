@@ -6,7 +6,7 @@
  */
 export { AnimatedAmount } from './animated-amount'
 export { Card } from './card'
-export { Chip, type ChipTone } from './chip'
+export { Chip, McpBadge, type ChipTone } from './chip'
 export { CheckRow, ChoiceCards, ChoiceChips, Field, Stepper } from './controls'
 export { HeroCard } from './hero-card'
 export { IconTile } from './icon-tile'

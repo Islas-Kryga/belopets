@@ -3,6 +3,13 @@ import { formatUSD, formatUSDShort } from '@/core/format'
 import { PET_TOOLS } from '@/core/tools'
 import type {
   Box,
+  ConvertQuote,
+  ConvertRoute,
+  ParsedRule,
+  PermissionChange,
+  RuleSimulation,
+  SkippedDecision,
+  Today,
   CustomPet,
   NewCustomPet,
   BoxId,
@@ -331,6 +338,122 @@ export const PROACTIVE_CONVERSION: ProactiveConversion = {
   fxHint: 'Es buen momento para convertir de dólares a pesos.',
 }
 
+/** Pets with the tools of their catalog (the only ones that can be granted). */
+const ALLOWED_TOOLS: Record<string, string[]> = Object.fromEntries(initialPets().map((p) => [p.type, p.tools]))
+const petsOut = () => db.pets.map((p) => ({ ...p, allowedTools: ALLOWED_TOOLS[p.type] ?? p.tools }))
+let permissionLog: PermissionChange[] = []
+
+/** Same two routes as the backend's simulated MCP: USDC → MXN direct, or USDC → USD → MXN. */
+const ROUTES = { direct: { rate: 18.2, fee: 0.012 }, toUsd: { fee: 0.001 }, usdTo: { rate: 18.35, fee: 0.004 } }
+function mockQuote(amount: number): ConvertQuote {
+  const to = USDC_TO_LOCAL.currency
+  const direct: ConvertRoute = {
+    label: `USDC → ${to} directo`,
+    steps: [`USDC → ${to} (tasa ${ROUTES.direct.rate}, comisión ${ROUTES.direct.fee * 100}%)`],
+    received: round(amount * (1 - ROUTES.direct.fee) * ROUTES.direct.rate),
+    feeUsd: round(amount * ROUTES.direct.fee),
+  }
+  const usd = amount * (1 - ROUTES.toUsd.fee)
+  const viaUsd: ConvertRoute = {
+    label: `USDC → USD → ${to}`,
+    steps: [`USDC → USD (comisión ${ROUTES.toUsd.fee * 100}%)`, `USD → ${to} (tasa ${ROUTES.usdTo.rate}, comisión ${ROUTES.usdTo.fee * 100}%)`],
+    received: round(usd * (1 - ROUTES.usdTo.fee) * ROUTES.usdTo.rate),
+    feeUsd: round(amount * ROUTES.toUsd.fee + usd * ROUTES.usdTo.fee),
+  }
+  const [chosen, other] = viaUsd.received > direct.received ? [viaUsd, direct] : [direct, viaUsd]
+  return { amount: round(amount), to, chosen, other, saved: round(chosen.received - other.received) }
+}
+
+/** Days to the next payday (15th or end of month). */
+function daysToNextIncome(now = new Date()) {
+  const d = now.getDate()
+  const lastDay = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate()
+  const next = d < 15 ? 15 : d < lastDay ? lastDay : lastDay + 15
+  return Math.max(1, next - d)
+}
+
+function mockToday(): Today {
+  const days = daysToNextIncome()
+  const free = box('disponible').amount
+  const pendingBills = db.subscriptions
+    .filter((s) => !s.cancelled && s.nextChargeInDays !== undefined && s.nextChargeInDays <= days)
+    .map((s) => ({ id: s.id, name: s.name, amount: s.amount, dueInDays: s.nextChargeInDays! }))
+  const reserved = pendingBills.reduce((sum, b) => sum + b.amount, 0)
+  return { canSpendToday: Math.max(0, round((free - reserved) / days)), daysToNextIncome: days, free, pendingBills }
+}
+
+const ALLOWED_PERCENT = [10, 15, 20, 25] as const
+const normalize = (text: string) => text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+const toNumber = (raw: string) => Number(raw.replace(/[$\s,]/g, ''))
+
+/** Keyword parser (the backend uses Gemini first and this same idea as fallback). */
+function mockParseRule(text: string): ParsedRule {
+  const t = normalize(text)
+  const percent = t.match(/(\d{1,2})\s*%/)?.[1]
+  const monthly = t.match(/(?:mas de|tope de|hasta)\s*\$?\s*([\d.,]+)\s*(?:usd|dolares)?\s*(?:al|por|cada)\s*mes/)?.[1]
+  const keep = t.match(/deja(?:r|me)?\s*(?:siempre\s*)?\$?\s*([\d.,]+)/)?.[1]
+  const toYield = t.match(/(?:mueve|mover|pon(?:er)?|guarda)\s*(?:hasta|maximo)?\s*\$?\s*([\d.,]+)\s*a\s*rend/)?.[1]
+  const ok = (update: RuleUpdate, understood: string, notes: string[] = []): ParsedRule => ({ understood, update, notes, source: 'palabras-clave' })
+
+  if (percent && /impuest|pago|separa|aparta|guarda/.test(t)) {
+    const n = Number(percent)
+    const p = ALLOWED_PERCENT.find((v) => v === n)
+    const max = monthly ? Math.round(toNumber(monthly)) : undefined
+    if (p || max) {
+      const rules = { ...(p ? { percent: p } : {}), ...(max ? { maxPerMonth: max } : {}) }
+      const notes = p ? [] : [`Taxie separa 10, 15, 20 o 25%: ${n}% no está entre las opciones.`]
+      return ok(
+        { petType: 'taxie', rules },
+        `Taxie separa ${p ? `el ${p}%` : 'lo de siempre'} de cada pago para impuestos${max ? `, pero nunca más de ${formatUSDShort(max)} al mes` : ''}. Es una estimación, no asesoría fiscal.`,
+        notes,
+      )
+    }
+  }
+  if (keep || toYield) {
+    const rules = { ...(keep ? { minFree: Math.round(toNumber(keep)) } : {}), ...(toYield ? { maxToYield: Math.round(toNumber(toYield)) } : {}) }
+    const parts = [keep ? `deja siempre ${formatUSDShort(rules.minFree!)} libres` : '', toYield ? `mueve hasta ${formatUSDShort(rules.maxToYield!)} a rendimiento por pago` : '']
+    return ok({ petType: 'piggie', rules }, `Piggie ${parts.filter(Boolean).join(' y ')}.`)
+  }
+  if (/duplicad|repetid/.test(t)) return ok({ petType: 'spike', rules: { duplicates: true } }, 'Spike te avisa de cobros duplicados.')
+  if (/no us|sin uso/.test(t)) return ok({ petType: 'spike', rules: { unused: true } }, 'Spike te avisa de suscripciones que no usas.')
+  return {
+    understood: null,
+    update: null,
+    notes: ['No entendí una regla en esa frase. Prueba: «guarda el 15% de cada pago, pero nunca más de $200 al mes».'],
+    source: 'palabras-clave',
+  }
+}
+
+function mockSimulate(petType: RuleSimulation['petType']): RuleSimulation {
+  const monthAgo = Date.now() - 30 * 24 * 60 * 60 * 1000
+  const incomes = db.movements.filter((m) => m.direction === 'in' && m.status === 'done' && new Date(m.createdAt).getTime() >= monthAgo)
+  if (petType === 'taxie') {
+    const { percent, maxPerMonth } = db.rules.taxie
+    const raw = round(incomes.reduce((s, m) => s + (m.amount * percent) / 100, 0))
+    const amount = maxPerMonth ? Math.min(raw, maxPerMonth) : raw
+    return { petType, payments: incomes.length, amount, yearlyEarnings: null, text: `El último mes Taxie habría separado ${formatUSD(amount)} de ${incomes.length} pago(s). Es una estimación, no asesoría fiscal.` }
+  }
+  if (petType === 'piggie') {
+    const amount = round(incomes.length * db.rules.piggie.maxToYield)
+    const yearly = round(amount * YIELD_RATE)
+    return { petType, payments: incomes.length, amount, yearlyEarnings: yearly, text: `El último mes Piggie habría movido hasta ${formatUSD(amount)} a rendimiento (MEXt 4.50% anual): ≈ ${formatUSD(yearly)} al año. Estimación con saldo simulado.` }
+  }
+  const repeated = db.subscriptions.filter((s) => s.chargesThisMonth > 1)
+  const amount = round(repeated.reduce((s, x) => s + x.amount * (x.chargesThisMonth - 1), 0))
+  return { petType, payments: repeated.length, amount, yearlyEarnings: null, text: `El último mes Spike habría frenado ${repeated.length} cobro(s) repetido(s): ${formatUSD(amount)}.` }
+}
+
+/** One example of a rule that chose to wait, so Historial shows how it reads. */
+const SAMPLE_DECISIONS: SkippedDecision[] = [
+  {
+    id: 'd-demo-piggie',
+    petType: 'piggie',
+    rule: 'IDLE_SWEEP',
+    reason: 'Piggie esperó: en 3 días se cobra Cine en casa ($7.50) y no quiso dejarte corta.',
+    createdAt: new Date(Date.now() - 26 * 60 * 60 * 1000).toISOString(),
+  },
+]
+
 function validAmount(amount: unknown, max?: number) {
   const n = round(Number(amount))
   if (!Number.isFinite(n) || n <= 0) throw new MockApiError('Escribe un monto mayor a 0.')
@@ -512,7 +635,8 @@ function applyEffect(p: Proposal, direction: 1 | -1) {
 type Handler = (params: Record<string, string>, body: any) => unknown
 
 const routes: { method: string; pattern: string; handler: Handler }[] = [
-  { method: 'GET', pattern: '/pets', handler: () => db.pets },
+  { method: 'GET', pattern: '/pets', handler: () => petsOut() },
+  { method: 'GET', pattern: '/pets/:tipo/permissions', handler: ({ tipo }) => permissionLog.filter((l) => l.petType === tipo) },
   {
     method: 'POST',
     pattern: '/pets/:tipo/toggle',
@@ -527,7 +651,7 @@ const routes: { method: string; pattern: string; handler: Handler }[] = [
   {
     method: 'PATCH',
     pattern: '/pets/:tipo',
-    handler: ({ tipo }, body: { maxPerMove?: number; mode?: Pet['mode'] }) => {
+    handler: ({ tipo }, body: { maxPerMove?: number; dailyCap?: number; mode?: Pet['mode']; tools?: string[] }) => {
       const p = pet(tipo)
       if (!p) throw new MockApiError('No encontramos ese pet.')
       if (p.locked) throw new MockApiError('El Auditor siempre está activo para protegerte.')
@@ -535,11 +659,29 @@ const routes: { method: string; pattern: string; handler: Handler }[] = [
         throw new MockApiError(`El tope por movimiento no puede pasar de ${formatUSDShort(GLOBAL_CAPS.perMove)}.`)
       }
       if (typeof body?.maxPerMove === 'number') p.maxPerMove = Math.max(0, Math.round(body.maxPerMove))
+      if (typeof body?.dailyCap === 'number') {
+        if (body.dailyCap > GLOBAL_CAPS.perDay) throw new MockApiError(`El tope diario no puede pasar de ${formatUSDShort(GLOBAL_CAPS.perDay)}.`)
+        p.dailyCap = Math.max(0, Math.round(body.dailyCap))
+      }
+      if (body?.tools) {
+        const allowed = ALLOWED_TOOLS[p.type] ?? []
+        const foreign = body.tools.find((t) => !allowed.includes(t))
+        if (foreign) throw new MockApiError(`${p.name} no puede usar «${foreign}»: no está en su catálogo.`)
+        const next = allowed.filter((t) => body.tools!.includes(t))
+        const at = new Date().toISOString()
+        const log = (tool: string, action: PermissionChange['action']): PermissionChange => ({ id: nextId('perm'), petType: p.type, tool, action, at })
+        permissionLog = [
+          ...next.filter((t) => !p.tools.includes(t)).map((t) => log(t, 'granted')),
+          ...p.tools.filter((t) => !next.includes(t)).map((t) => log(t, 'revoked')),
+          ...permissionLog,
+        ].slice(0, 100)
+        p.tools = next
+      }
       if (body?.mode) {
         p.mode = body.mode
         if (p.type === 'piggie') db.rules.piggie.mode = body.mode
       }
-      return p
+      return { ...p, allowedTools: ALLOWED_TOOLS[p.type] ?? p.tools }
     },
   },
   { method: 'GET', pattern: '/tools', handler: () => PET_TOOLS },
@@ -610,6 +752,24 @@ const routes: { method: string; pattern: string; handler: Handler }[] = [
     },
   },
   { method: 'GET', pattern: '/rules', handler: () => db.rules },
+  {
+    method: 'POST',
+    pattern: '/rules/parse',
+    handler: (_, body: { text?: string }) => {
+      const text = body?.text?.trim() ?? ''
+      if (text.length < 3) throw new MockApiError('Escribe tu regla con unas palabras más.')
+      return mockParseRule(text)
+    },
+  },
+  {
+    method: 'GET',
+    pattern: '/rules/:petType/simulate',
+    handler: ({ petType }) => {
+      if (petType !== 'taxie' && petType !== 'piggie' && petType !== 'spike') throw new MockApiError('Ese pet no tiene regla que simular.')
+      return mockSimulate(petType)
+    },
+  },
+  { method: 'GET', pattern: '/today', handler: () => mockToday() },
   {
     method: 'POST',
     pattern: '/rules',
@@ -695,8 +855,8 @@ const routes: { method: string; pattern: string; handler: Handler }[] = [
     },
   },
   { method: 'GET', pattern: '/status', handler: () => db.status },
-  // ponytail: the mock has no fixed bills, so no rule ever waits; the backend fills this.
-  { method: 'GET', pattern: '/decisions', handler: () => [] },
+  // ponytail: the mock engine never skips; one fixed example shows how a skipped decision reads.
+  { method: 'GET', pattern: '/decisions', handler: () => SAMPLE_DECISIONS },
   { method: 'GET', pattern: '/movements', handler: () => db.movements },
   { method: 'GET', pattern: '/boxes', handler: () => db.boxes },
   { method: 'GET', pattern: '/subscriptions', handler: () => db.subscriptions },
@@ -747,18 +907,27 @@ const routes: { method: string; pattern: string; handler: Handler }[] = [
     },
   },
   {
+    method: 'GET',
+    pattern: '/wallet/convert/quote',
+    handler: (_, query: { amount?: string }) => {
+      const amount = Number(query?.amount)
+      if (!Number.isFinite(amount) || amount <= 0) throw new MockApiError('Escribe un monto mayor a 0.')
+      return mockQuote(amount)
+    },
+  },
+  {
     method: 'POST',
     pattern: '/wallet/convert',
     handler: (_, body: { amount: number }) => {
       const amount = validAmount(body?.amount, box('disponible').amount)
-      const local = round(amount * (1 - USDC_TO_LOCAL.fee) * USDC_TO_LOCAL.rate)
+      const quote = mockQuote(amount)
       box('disponible').amount = round(box('disponible').amount - amount)
       return addMovement({
         actor: 'user',
         title: `Convertiste a ${USDC_TO_LOCAL.currency}`,
         amount,
         direction: 'out',
-        why: `Cambiaste ${amount} USDC por ${local.toLocaleString('es-MX', { minimumFractionDigits: 2 })} ${USDC_TO_LOCAL.currency} (tasa ${USDC_TO_LOCAL.rate}, comisión ${USDC_TO_LOCAL.fee * 100}%). Datos simulados.`,
+        why: `Cambiaste ${amount} USDC por ${quote.chosen.received.toFixed(2)} ${quote.to}. Ruta ${quote.chosen.label}: recibiste ${quote.saved.toFixed(2)} ${quote.to} más que por ${quote.other.label}. Datos simulados.`,
         status: 'done',
       })
     },
@@ -796,7 +965,9 @@ export async function mockRequest<T>(method: string, path: string, body?: unknow
   for (const route of routes) {
     if (route.method !== method) continue
     const params = match(route.pattern, path)
-    if (params) return clone(route.handler(params, body)) as T
+    // GET handlers read the query string; the others, the body.
+    const query = Object.fromEntries(new URLSearchParams(path.split('?')[1] ?? ''))
+    if (params) return clone(route.handler(params, method === 'GET' ? query : body)) as T
   }
   throw new MockApiError(`Ruta simulada desconocida: ${method} ${path}`)
 }
@@ -804,7 +975,8 @@ export async function mockRequest<T>(method: string, path: string, body?: unknow
 /** Synchronous snapshot used as SWR fallback so the first render already has data. */
 export function mockSnapshot() {
   return clone({
-    '/pets': db.pets,
+    '/pets': petsOut(),
+    '/today': mockToday(),
     '/custom-pets': db.customPets,
     '/tools': PET_TOOLS,
     '/rules': db.rules,
@@ -813,7 +985,7 @@ export function mockSnapshot() {
     '/boxes': db.boxes,
     '/subscriptions': db.subscriptions,
     '/status': db.status,
-    '/decisions': [],
+    '/decisions': SAMPLE_DECISIONS,
     '/settings': db.settings,
   })
 }
