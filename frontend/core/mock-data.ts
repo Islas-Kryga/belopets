@@ -4,6 +4,8 @@ import { PET_TOOLS } from '@/core/tools'
 import type {
   Box,
   CustomPet,
+  DailyChallenge,
+  Mission,
   NewCustomPet,
   BoxId,
   MonthlyDebate,
@@ -11,6 +13,7 @@ import type {
   Pet,
   ProactiveConversion,
   Proposal,
+  Referral,
   RuleSet,
   RuleUpdate,
   Settings,
@@ -44,6 +47,9 @@ interface MockDB {
   movements: Movement[]
   status: Status
   settings: Settings
+  referral: Referral
+  dailyChallenge: DailyChallenge
+  missions: Mission[]
 }
 
 const initialPets = (): Pet[] => [
@@ -237,6 +243,32 @@ const initialSubscriptions = (): Subscription[] => [
   { id: 's-nube', name: 'Nube de fotos', amount: 2.99, chargesThisMonth: 1, daysSinceLastUse: 3, duplicateFrozen: false, nextChargeInDays: 7 },
 ]
 
+const initialReferral = (): Referral => ({
+  code: '$valeria',
+  referrerReward: 3,
+  referredReward: 5,
+  invited: 2,
+  earned: 3,
+  missions: [
+    { id: 'r-m1', title: 'Tu amigo crea su cuenta en Belo', done: true },
+    { id: 'r-m2', title: 'Tu amigo completa su primera misión', done: false },
+    { id: 'r-m3', title: 'Tu amigo completa una misión más', done: false },
+  ],
+})
+
+const initialDailyChallenge = (): DailyChallenge => ({
+  id: 'd-hoy',
+  title: 'Revisa tus suscripciones sin uso',
+  xp: 20,
+  done: false,
+})
+
+const initialMissions = (): Mission[] => [
+  { id: 'm-racha', title: 'Entra 3 días seguidos', xp: 30, done: false, pet: 'piggie' },
+  { id: 'm-spike', title: 'Congela un cobro duplicado', xp: 40, done: true, pet: 'spike' },
+  { id: 'm-taxie', title: 'Separa los impuestos de un pago', xp: 30, done: false, pet: 'taxie' },
+]
+
 const pending = (): ProposalState => ({ status: 'pending', approvedAt: null, movementId: null, appliedAmount: 0 })
 
 const createDB = (): MockDB => ({
@@ -262,6 +294,9 @@ const createDB = (): MockDB => ({
   ],
   status: { paused: false },
   settings: { name: 'Valeria', belotag: '$valeria', maxPerDay: 1000, requireApproval: true, streakQuincenas: 3, streakDaysLeft: 4, streakXp: 150 },
+  referral: initialReferral(),
+  dailyChallenge: initialDailyChallenge(),
+  missions: initialMissions(),
 })
 
 let db = createDB()
@@ -636,6 +671,31 @@ const routes: { method: string; pattern: string; handler: Handler }[] = [
   { method: 'GET', pattern: '/boxes', handler: () => db.boxes },
   { method: 'GET', pattern: '/subscriptions', handler: () => db.subscriptions },
   { method: 'GET', pattern: '/settings', handler: () => db.settings },
+  { method: 'GET', pattern: '/referral', handler: () => db.referral },
+  { method: 'GET', pattern: '/daily-challenge', handler: () => db.dailyChallenge },
+  {
+    method: 'POST',
+    pattern: '/daily-challenge/complete',
+    handler: () => {
+      if (db.dailyChallenge.done) throw new MockApiError('El reto de hoy ya está listo.')
+      db.dailyChallenge.done = true
+      db.settings.streakXp = (db.settings.streakXp ?? 0) + db.dailyChallenge.xp
+      return db.dailyChallenge
+    },
+  },
+  { method: 'GET', pattern: '/missions', handler: () => db.missions },
+  {
+    method: 'POST',
+    pattern: '/missions/:id/complete',
+    handler: ({ id }) => {
+      const mission = db.missions.find((m) => m.id === id)
+      if (!mission) throw new MockApiError('Misión no encontrada.')
+      if (mission.done) throw new MockApiError('Esa misión ya está lista.')
+      mission.done = true
+      db.settings.streakXp = (db.settings.streakXp ?? 0) + mission.xp
+      return mission
+    },
+  },
   {
     method: 'PATCH',
     pattern: '/settings',
@@ -699,12 +759,15 @@ const routes: { method: string; pattern: string; handler: Handler }[] = [
     method: 'POST',
     pattern: '/simulate/income',
     handler: () => {
-      const { settings, rules, pets, customPets } = db
+      const { settings, rules, pets, customPets, referral, dailyChallenge, missions } = db
       db = createDB()
       db.settings = settings
       db.rules = rules
       db.pets = pets
       db.customPets = customPets
+      db.referral = referral
+      db.dailyChallenge = dailyChallenge
+      db.missions = missions
       return { ok: true }
     },
   },
@@ -746,6 +809,9 @@ export function mockSnapshot() {
     '/subscriptions': db.subscriptions,
     '/status': db.status,
     '/settings': db.settings,
+    '/referral': db.referral,
+    '/daily-challenge': db.dailyChallenge,
+    '/missions': db.missions,
   })
 }
 

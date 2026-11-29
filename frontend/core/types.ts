@@ -179,3 +179,37 @@ export interface Settings {
   streakDaysLeft?: number
   streakXp?: number
 }
+
+/** Una misión del referido: la completa tu amigo para que Belo te pague el referido. */
+export interface ReferralMission {
+  id: string
+  title: string
+  done: boolean
+}
+
+/** Referidos de Belo (programa de misiones): tú ganas USDT 3 por amigo, tu amigo recibe USDT 5. */
+export interface Referral {
+  code: string
+  referrerReward: number
+  referredReward: number
+  invited: number
+  earned: number
+  missions: ReferralMission[]
+}
+
+/** Reto de hoy: un hábito chico al día que suma XP a tu racha. */
+export interface DailyChallenge {
+  id: string
+  title: string
+  xp: number
+  done: boolean
+}
+
+/** Misión con XP: un logro chico que te acerca al premio de la quincena. */
+export interface Mission {
+  id: string
+  title: string
+  xp: number
+  done: boolean
+  pet: WorkerPetType
+}

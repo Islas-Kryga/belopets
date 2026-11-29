@@ -3,7 +3,7 @@
 import { useCallback } from 'react'
 import useSWR, { useSWRConfig } from 'swr'
 import { api, fetcher } from '@/core/api'
-import type { Box, CustomPet, Movement, Pet, PetTool, Proposal, RuleSet, Settings, Status, Subscription } from '@/core/types'
+import type { Box, CustomPet, DailyChallenge, Mission, Movement, Pet, PetTool, Proposal, Referral, RuleSet, Settings, Status, Subscription } from '@/core/types'
 
 export const usePets = () => useSWR<Pet[]>('/pets', fetcher)
 export const useCustomPets = () => useSWR<CustomPet[]>('/custom-pets', fetcher)
@@ -15,6 +15,9 @@ export const useBoxes = () => useSWR<Box[]>('/boxes', fetcher)
 export const useSubscriptions = () => useSWR<Subscription[]>('/subscriptions', fetcher)
 export const useStatus = () => useSWR<Status>('/status', fetcher)
 export const useSettings = () => useSWR<Settings>('/settings', fetcher)
+export const useReferral = () => useSWR<Referral>('/referral', fetcher)
+export const useDailyChallenge = () => useSWR<DailyChallenge>('/daily-challenge', fetcher)
+export const useMissions = () => useSWR<Mission[]>('/missions', fetcher)
 
 export function useTotalBalance() {
   const { data } = useBoxes()
