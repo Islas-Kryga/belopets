@@ -5,7 +5,9 @@ import { motion, useReducedMotion } from 'framer-motion'
 import { useEffect, useRef, useState } from 'react'
 import { useBeloBotMessage, useBeloBotPanel } from './belo-bot-panel'
 import { PendingProposals } from '@/features/approvals/pending-proposals'
+import { USE_MOCK } from '@/core/config'
 import {
+  api,
   useBoxes,
   useCustomPets,
   useMovements,
@@ -134,6 +136,22 @@ export function ChatView() {
     setDraft('')
   }
 
+  /** Free text: the backend's Pupi (real numbers, understands follow-ups; never approves). Mock or error: local router. */
+  const askFree = async (text: string) => {
+    if (!text.trim()) return
+    if (USE_MOCK) return ask(text)
+    setDraft('')
+    const history = chat.flatMap((m, i) => (m.from === 'user' && chat[i + 1]?.from === 'bot' ? [{ persona: m.text, pupi: chat[i + 1].text }] : [])).slice(-6)
+    setChat((c) => [...c, { from: 'user', text }])
+    let reply: ChatMsg
+    try {
+      reply = { from: 'bot', text: (await api.voiceTurn({ text, history })).replyText }
+    } catch {
+      reply = route(text)
+    }
+    setChat((c) => [...c, reply])
+  }
+
   return (
     <div className="flex flex-col gap-5">
       <div className="flex items-start gap-3">
@@ -246,7 +264,7 @@ export function ChatView() {
         className="flex items-center gap-2"
         onSubmit={(e) => {
           e.preventDefault()
-          ask(draft)
+          void askFree(draft)
         }}
       >
         <input
