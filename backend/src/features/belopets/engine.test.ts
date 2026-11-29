@@ -32,7 +32,7 @@ const arriendo = (over: Partial<Bill> = {}): Bill => ({ id: "b-arriendo", name: 
 
 const RULES: RuleSet = {
     taxie: { percent: 15 },
-    piggie: { minFree: 300, maxToYield: 100, mode: "equilibrado" },
+    piggie: { minFree: 300, maxToYield: 100, mode: "equilibrado", emergencyGoal: 300 },
     spike: { duplicates: true, unused: false, unusual: false },
 };
 

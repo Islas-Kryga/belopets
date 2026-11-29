@@ -1,4 +1,7 @@
+export type { AchievementResponseDTO } from "./AchievementResponseDTO.js";
 export type { BoxResponseDTO } from "./BoxResponseDTO.js";
+export type { MonthlyReportResponseDTO } from "./MonthlyReportResponseDTO.js";
+export type { StreakResponseDTO } from "./StreakResponseDTO.js";
 export type { ConvertQuoteResponseDTO } from "./ConvertQuoteResponseDTO.js";
 export type { ParsedRuleResponseDTO } from "./ParsedRuleResponseDTO.js";
 export type { PermissionChangeResponseDTO } from "./PermissionChangeResponseDTO.js";

@@ -19,6 +19,9 @@ import {
     workerPetParamsSchema,
 } from "../dto/belopets.request.dto.js";
 import type {
+    AchievementResponseDTO,
+    MonthlyReportResponseDTO,
+    StreakResponseDTO,
     BoxResponseDTO,
     ConvertQuoteResponseDTO,
     ParsedRuleResponseDTO,
@@ -39,13 +42,17 @@ import type {
     StatusResponseDTO,
     SubscriptionResponseDTO,
 } from "../dto/index.js";
-import { PET_TOOLS } from "../engine/catalog.js";
+import { PET_TOOLS, goalsOf } from "../engine/catalog.js";
+import { getBelopetsState } from "../state/belopetsStore.js";
 import { BelopetsMapper } from "../mappers/belopets.mapper.js";
 import { approveProposalService } from "../services/approveProposal.service.js";
 import type { ProposalResult } from "../services/approveProposal.service.js";
 import { createCustomPetService } from "../services/createCustomPet.service.js";
 import { deleteCustomPetService } from "../services/deleteCustomPet.service.js";
 import { getRulesService } from "../services/getRules.service.js";
+import { getMonthlyReportService } from "../services/getMonthlyReport.service.js";
+import { getStreakService } from "../services/getStreak.service.js";
+import { listAchievementsService } from "../services/listAchievements.service.js";
 import { getTodayService } from "../services/getToday.service.js";
 import { listPermissionLogService } from "../services/listPermissionLog.service.js";
 import { parseRuleService } from "../services/parseRule.service.js";
@@ -74,9 +81,10 @@ import { togglePetService } from "../services/togglePet.service.js";
 import { undoProposalService } from "../services/undoProposal.service.js";
 
 /** Contrato de `frontend/core/api.ts`: rutas y formas de `frontend/core/types.ts`. */
-const withBoxes = ({ proposal, boxes }: ProposalResult): ProposalWithBoxesResponseDTO => ({
+const goals = (userId: string) => goalsOf(getBelopetsState(userId).rules);
+const withBoxes = ({ proposal, boxes }: ProposalResult, userId: string): ProposalWithBoxesResponseDTO => ({
     ...BelopetsMapper.toProposalDTO(proposal),
-    boxes: BelopetsMapper.toBoxDTOs(boxes),
+    boxes: BelopetsMapper.toBoxDTOs(boxes, goals(userId)),
 });
 
 export class BelopetsController {
@@ -105,7 +113,7 @@ export class BelopetsController {
     public approveProposal = async (req: Request, res: Response): Promise<void> => {
         const { id } = proposalIdParamsSchema.parse(req.params);
         const result = await approveProposalService(getAuthenticatedUserId(req), id);
-        ApiResponse.ok<ProposalWithBoxesResponseDTO>(res, withBoxes(result), "Aprobado y ejecutado");
+        ApiResponse.ok<ProposalWithBoxesResponseDTO>(res, withBoxes(result, getAuthenticatedUserId(req)), "Aprobado y ejecutado");
     };
 
     public rejectProposal = async (req: Request, res: Response): Promise<void> => {
@@ -117,7 +125,7 @@ export class BelopetsController {
     public undoProposal = async (req: Request, res: Response): Promise<void> => {
         const { id } = proposalIdParamsSchema.parse(req.params);
         const result = await undoProposalService(getAuthenticatedUserId(req), id);
-        ApiResponse.ok<ProposalWithBoxesResponseDTO>(res, withBoxes(result), "Deshecho. Todo volvió a como estaba.");
+        ApiResponse.ok<ProposalWithBoxesResponseDTO>(res, withBoxes(result, getAuthenticatedUserId(req)), "Deshecho. Todo volvió a como estaba.");
     };
 
     public pauseAll = async (req: Request, res: Response): Promise<void> => {
@@ -137,8 +145,9 @@ export class BelopetsController {
     };
 
     public listBoxes = async (req: Request, res: Response): Promise<void> => {
-        const boxes = await loadBoxAccounts(getAuthenticatedUserId(req));
-        ApiResponse.ok<BoxResponseDTO[]>(res, BelopetsMapper.toBoxDTOs(boxes), "Cajitas obtenidas");
+        const userId = getAuthenticatedUserId(req);
+        const boxes = await loadBoxAccounts(userId);
+        ApiResponse.ok<BoxResponseDTO[]>(res, BelopetsMapper.toBoxDTOs(boxes, goals(userId)), "Cajitas obtenidas");
     };
 
     public simulateIncome = async (req: Request, res: Response): Promise<void> => {
@@ -224,6 +233,18 @@ export class BelopetsController {
         const { to, amount } = walletSendSchema.parse(req.body);
         const tx = await walletSendService(getAuthenticatedUserId(req), to, amount);
         ApiResponse.ok<MovementResponseDTO>(res, BelopetsMapper.toMovementDTO(tx), "Envío registrado (simulado)");
+    };
+
+    public getStreak = async (req: Request, res: Response): Promise<void> => {
+        ApiResponse.ok<StreakResponseDTO>(res, await getStreakService(getAuthenticatedUserId(req)), "Tu racha");
+    };
+
+    public listAchievements = async (req: Request, res: Response): Promise<void> => {
+        ApiResponse.ok<AchievementResponseDTO[]>(res, await listAchievementsService(getAuthenticatedUserId(req)), "Tus logros");
+    };
+
+    public getMonthlyReport = async (req: Request, res: Response): Promise<void> => {
+        ApiResponse.ok<MonthlyReportResponseDTO>(res, await getMonthlyReportService(getAuthenticatedUserId(req)), "Tu mes con tus pets");
     };
 
     public parseRule = async (req: Request, res: Response): Promise<void> => {

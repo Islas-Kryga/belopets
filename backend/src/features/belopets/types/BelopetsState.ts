@@ -28,4 +28,6 @@ export interface BelopetsState {
     displayName: string | null;
     /** Permisos otorgados o revocados (más reciente primero). */
     permissionLog: readonly PermissionChange[];
+    /** Primera vez que la persona usó Pausar todos (insignia "Pausaste a tiempo"). */
+    pausedAt: string | null;
 }

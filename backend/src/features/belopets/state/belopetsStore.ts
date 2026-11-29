@@ -1,6 +1,6 @@
 import { BELOPETS_DEMO_USER_ID, DEMO_ACCOUNTS } from "../../../core/db/seeds/demoData.js";
 import { dayOf, spentOn } from "../engine/auditor.js";
-import { BOX_BY_KIND, BOX_GOALS, DEMO_INCOME, PET_DEFAULTS } from "../engine/catalog.js";
+import { BOX_BY_KIND, BOX_GOALS, DEMO_INCOME, PET_DEFAULTS, goalsOf } from "../engine/catalog.js";
 import { round2 } from "../engine/money.js";
 import { buildPlan } from "../engine/rules.js";
 import { ProposalNotFoundError } from "../errors/index.js";
@@ -34,7 +34,7 @@ const initialState = (userId: string, now = new Date()): BelopetsState => {
         pets: { piggie: pet("piggie"), spike: pet("spike"), taxie: pet("taxie"), pulpi: pet("pulpi"), auditor: pet("auditor") },
         rules: {
             taxie: { percent: 15 },
-            piggie: { minFree: 300, maxToYield: 100, mode: "equilibrado" },
+            piggie: { minFree: 300, maxToYield: 100, mode: "equilibrado", emergencyGoal: BOX_GOALS.emergencias },
             spike: { duplicates: true, unused: false, unusual: false },
         },
         // Datos simulados: Música+ cobrada dos veces es el caso del guion.
@@ -54,6 +54,7 @@ const initialState = (userId: string, now = new Date()): BelopetsState => {
         customPets: [],
         displayName: null,
         permissionLog: [],
+        pausedAt: null,
     };
 
     // Guion: Valeria acaba de recibir $500 de Estudio Nube y sus pets ya propusieron.
@@ -65,7 +66,7 @@ const initialState = (userId: string, now = new Date()): BelopetsState => {
             pets: state.pets,
             subscriptions: state.subscriptions,
             bills: state.bills,
-            goals: BOX_GOALS,
+            goals: goalsOf(state.rules),
             pending: [],
             now,
         });

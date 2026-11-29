@@ -13,6 +13,8 @@ export interface RuleSet {
         /** Máximo a mover a rendimiento por pago. */
         readonly maxToYield: number;
         readonly mode: PetMode;
+        /** Meta del fondo de emergencias: Piggie lo llena antes de poner plata a rendir. */
+        readonly emergencyGoal: number;
     };
     readonly spike: {
         readonly duplicates: boolean;

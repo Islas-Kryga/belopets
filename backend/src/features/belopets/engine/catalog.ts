@@ -1,5 +1,5 @@
 import type { AccountKind } from "../../../core/db/index.js";
-import type { BoxId, GoalBoxId, PetConfig, PetMode, PetTool, PetType, RuleId, WorkerPetType } from "../types/index.js";
+import type { BoxId, GoalBoxId, PetConfig, PetMode, PetTool, PetType, RuleId, RuleSet, WorkerPetType } from "../types/index.js";
 
 /** MEXt de Belo: 4,50% anual. La tasa es la real; los saldos de la demo son simulados. */
 export const YIELD_RATE = 0.045;
@@ -28,8 +28,14 @@ export const BOX_GOALS: Readonly<Record<GoalBoxId, number>> = { impuestos: 150, 
 
 /** Pago simulado del guion de la demo. */
 export const DEMO_INCOME = { amount: 500, from: "Estudio Nube" } as const;
-// ponytail: racha fija de la demo (igual que el mock); calcularla de los pagos recibidos cuando haya historial real.
-export const DEMO_STREAK = { streakQuincenas: 3, streakDaysLeft: 4, streakXp: 150 } as const;
+/** Metas con la del fondo de emergencias que eligió la persona. */
+export const goalsOf = (rules: RuleSet): Readonly<Record<GoalBoxId, number>> => ({ ...BOX_GOALS, emergencias: rules.piggie.emergencyGoal });
+
+// ponytail: historial de la demo antes de hoy (3 quincenas cumplidas, 2 con impuestos); con historial real, sale de las aprobaciones guardadas.
+export const DEMO_PAST_QUINCENAS = 3;
+export const DEMO_TAX_QUINCENAS = 2;
+/** XP por quincena cumplida: premia el hábito, nunca el monto. */
+export const XP_PER_QUINCENA = 50;
 
 /** Las cajitas del frontend son cuentas existentes (sin tocar el schema). */
 export const KIND_BY_BOX: Record<BoxId, AccountKind> = {

@@ -25,6 +25,7 @@ export const updateRulesService = async (userId: string, update: RuleUpdateReque
                 minFree: update.rules.minFree ?? rules.piggie.minFree,
                 maxToYield: update.rules.maxToYield ?? rules.piggie.maxToYield,
                 mode: update.rules.mode ?? rules.piggie.mode,
+                emergencyGoal: update.rules.emergencyGoal ?? rules.piggie.emergencyGoal,
             };
             state.rules = { ...rules, piggie };
             // El modo de Piggie es el mismo dato en su regla y en su pet.

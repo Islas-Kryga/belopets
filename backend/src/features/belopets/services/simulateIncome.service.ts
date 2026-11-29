@@ -1,5 +1,5 @@
 import { beloMcp } from "../../beloMcp/index.js";
-import { BOX_GOALS, DEMO_INCOME } from "../engine/catalog.js";
+import { DEMO_INCOME, goalsOf } from "../engine/catalog.js";
 import { explainProposals } from "../engine/explain.js";
 import { buildPlan } from "../engine/rules.js";
 import { getBelopetsState } from "../state/belopetsStore.js";
@@ -37,7 +37,7 @@ export const simulateIncomeService = async (userId: string): Promise<void> => {
         pets: state.pets,
         subscriptions: state.subscriptions,
         bills: state.bills,
-        goals: BOX_GOALS,
+        goals: goalsOf(state.rules),
         pending: state.proposals,
         now: new Date(),
     });

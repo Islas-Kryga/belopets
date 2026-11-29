@@ -57,7 +57,12 @@ export const ruleUpdateSchema = z.discriminatedUnion("petType", [
     }),
     z.object({
         petType: z.literal("piggie"),
-        rules: z.strictObject({ minFree: moneySchema.optional(), maxToYield: moneySchema.optional(), mode: modeSchema.optional() }),
+        rules: z.strictObject({
+            minFree: moneySchema.optional(),
+            maxToYield: moneySchema.optional(),
+            mode: modeSchema.optional(),
+            emergencyGoal: moneySchema.optional(),
+        }),
     }),
     z.object({
         petType: z.literal("spike"),

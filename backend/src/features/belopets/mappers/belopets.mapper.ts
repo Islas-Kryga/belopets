@@ -8,7 +8,7 @@ import type {
     ProposalResponseDTO,
 } from "../dto/index.js";
 import { BOX_GOALS, PET_CATALOG, PET_DEFAULTS } from "../engine/catalog.js";
-import type { BoxId, CustomPet, PetConfig, PetType, Proposal } from "../types/index.js";
+import type { BoxId, CustomPet, GoalBoxId, PetConfig, PetType, Proposal } from "../types/index.js";
 
 const ACTORS: readonly string[] = ["piggie", "spike", "taxie", "auditor", "pulpi", "belo"];
 
@@ -49,11 +49,14 @@ export class BelopetsMapper {
     }
 
     /** Siempre las cuatro cajitas; una cuenta que no existe se muestra en 0. */
-    public static toBoxDTOs(accounts: Partial<Record<BoxId, Account>>): BoxResponseDTO[] {
+    public static toBoxDTOs(
+        accounts: Partial<Record<BoxId, Account>>,
+        goals: Readonly<Record<GoalBoxId, number>> = BOX_GOALS,
+    ): BoxResponseDTO[] {
         return (Object.keys(BOXES) as BoxId[]).map((id) => ({
             ...BOXES[id],
             amount: accounts[id]?.balance ?? 0,
-            ...(id === "disponible" ? {} : { goal: BOX_GOALS[id] }),
+            ...(id === "disponible" ? {} : { goal: goals[id] }),
         }));
     }
 
