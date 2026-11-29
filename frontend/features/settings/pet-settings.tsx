@@ -53,7 +53,7 @@ function PetSection({
       <div className={cn('flex flex-col gap-5 p-4 transition-opacity', !pet.enabled && 'pointer-events-none opacity-50')}>
         {children}
         <Field label="Tope por movimiento">
-          <Stepper label="Tope por movimiento" value={pet.maxPerMove} step={50} min={50} max={1000} format={formatUSDShort} onChange={setCap} />
+          <Stepper label="Tope por movimiento" value={pet.maxPerMove} step={50} min={50} max={500} format={formatUSDShort} onChange={setCap} />
         </Field>
       </div>
     </Card>

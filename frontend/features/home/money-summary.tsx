@@ -3,7 +3,7 @@
 import { ChevronRight, TrendingUp } from 'lucide-react'
 import Link from 'next/link'
 import { useBoxes } from '@/core/hooks/use-belopets'
-import { formatUSDShort } from '@/core/format'
+import { formatUSD, formatUSDShort } from '@/core/format'
 import { ACTOR_NAMES, PET_COLORS } from '@/core/pets'
 import type { Box } from '@/core/types'
 import { AnimatedAmount, Card, IconTile, Overline } from '@/components/common'
@@ -12,6 +12,7 @@ const BAR_COLOR: Record<Box['id'], string> = {
   disponible: 'var(--primary)',
   impuestos: PET_COLORS.taxie,
   rendimiento: PET_COLORS.piggie,
+  emergencias: 'var(--warning)',
 }
 
 function Row({ box }: { box: Box }) {
@@ -28,7 +29,7 @@ function Row({ box }: { box: Box }) {
         </p>
         {box.id === 'rendimiento' && box.amount > 0 ? (
           <p className="flex items-center gap-1 text-xs font-medium text-primary">
-            <TrendingUp className="size-3" aria-hidden />≈ {formatUSDShort(Math.round(box.amount * 0.04))} al año · estimación
+            <TrendingUp className="size-3" aria-hidden />≈ {formatUSD(box.amount * 0.045)} al año · MEXt 4.50%
           </p>
         ) : box.note ? (
           <p className="text-xs text-muted-foreground">{box.note}</p>

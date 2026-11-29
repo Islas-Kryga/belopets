@@ -19,7 +19,7 @@ export const palette = {
   violet: { 500: '#7C3AED', 600: '#5D18D1', 700: '#4A12B0' },
   red: { 500: '#FF3A44' },
   yellow: { 400: '#FFDA03' },
-  tether: { 500: '#26A17B' },
+  usdc: { 500: '#2775CA' },
 } as const
 
 export const colors = {

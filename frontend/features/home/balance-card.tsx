@@ -3,7 +3,7 @@
 import { Eye, EyeOff, TrendingUp } from 'lucide-react'
 import { useState } from 'react'
 import { useBoxes } from '@/core/hooks/use-belopets'
-import { AnimatedAmount, Card, TetherIcon } from '@/components/common'
+import { AnimatedAmount, Card, UsdcIcon } from '@/components/common'
 import { formatUSD } from '@/core/format'
 
 const formatPlain = (v: number) => Math.round(v).toLocaleString('en-US')
@@ -21,8 +21,8 @@ export function BalanceCard() {
       <div className="flex items-center justify-between">
         <p className="text-muted-foreground">Saldo disponible</p>
         <span className="inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground">
-          <TetherIcon />
-          USD₮
+          <UsdcIcon />
+          USDC
         </span>
       </div>
       <div className="mt-2 flex items-center justify-between">
@@ -48,11 +48,11 @@ export function BalanceCard() {
       </div>
       <p className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-primary/12 px-3 py-1 text-sm font-semibold text-primary">
         <TrendingUp className="size-4" aria-hidden />
-        {yielding > 0 ? `${formatUSD(yielding)} rindiendo ≈ 4% anual` : 'Tus pets cuidan tu dinero'}
+        {yielding > 0 ? `${formatUSD(yielding)} rindiendo · MEXt 4.50% anual` : 'Tus pets cuidan tu dinero'}
       </p>
       <div className="mt-5 flex items-center justify-between gap-3 border-t border-border pt-4 text-sm">
         <span className="text-muted-foreground">Patrimonio total con lo reservado</span>
-        <span className="font-bold tabular-nums">{hidden ? '••••' : `${formatUSD(total)} USD₮`}</span>
+        <span className="font-bold tabular-nums">{hidden ? '••••' : `${formatUSD(total)} USDC`}</span>
       </div>
     </Card>
   )

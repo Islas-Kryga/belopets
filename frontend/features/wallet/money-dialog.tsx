@@ -14,7 +14,7 @@ import {
 } from '@/components/ui/dialog'
 import { formatUSD } from '@/core/format'
 import { api, useAction, useBoxes } from '@/core/hooks/use-belopets'
-import { USDT_TO_LOCAL } from '@/core/mock-data'
+import { USDC_TO_LOCAL } from '@/core/mock-data'
 
 export type MoneyAction = 'deposit' | 'send' | 'convert'
 
@@ -30,8 +30,8 @@ const COPY: Record<MoneyAction, { title: string; description: string; cta: strin
     cta: 'Enviar',
   },
   convert: {
-    title: `Convertir a ${USDT_TO_LOCAL.currency}`,
-    description: 'Cambia USD₮ de tu saldo libre a tu moneda local.',
+    title: `Convertir a ${USDC_TO_LOCAL.currency}`,
+    description: 'Cambia USDC de tu saldo libre a tu moneda local.',
     cta: 'Convertir',
   },
 }
@@ -64,10 +64,10 @@ export function MoneyDialog({ action, trigger }: { action: MoneyAction; trigger:
         if (action === 'convert') await api.convert(value)
         toast.success(
           action === 'deposit'
-            ? `Ingresaste ${formatUSD(value)} USD₮.`
+            ? `Ingresaste ${formatUSD(value)} USDC.`
             : action === 'send'
-              ? `Enviaste ${formatUSD(value)} USD₮ a ${to.trim()}.`
-              : `Convertiste ${formatUSD(value)} USD₮ a ${USDT_TO_LOCAL.currency}.`,
+              ? `Enviaste ${formatUSD(value)} USDC a ${to.trim()}.`
+              : `Convertiste ${formatUSD(value)} USDC a ${USDC_TO_LOCAL.currency}.`,
         )
         setOpen(false)
       } catch (e) {
@@ -110,7 +110,7 @@ export function MoneyDialog({ action, trigger }: { action: MoneyAction; trigger:
           ) : null}
           <label className="flex flex-col gap-1.5">
             <span className="flex items-baseline justify-between text-sm font-medium">
-              Monto en USD₮
+              Monto en USDC
               {needsFunds ? <span className="text-xs font-normal text-muted-foreground">Libre: {formatUSD(free)}</span> : null}
             </span>
             <input
@@ -127,10 +127,10 @@ export function MoneyDialog({ action, trigger }: { action: MoneyAction; trigger:
             <p className="rounded-xl bg-tile p-3 text-sm text-muted-foreground">
               Recibes ≈{' '}
               <span className="font-semibold text-foreground">
-                {(value * USDT_TO_LOCAL.rate).toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}{' '}
-                {USDT_TO_LOCAL.currency}
+                {(value * (1 - USDC_TO_LOCAL.fee) * USDC_TO_LOCAL.rate).toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}{' '}
+                {USDC_TO_LOCAL.currency}
               </span>{' '}
-              · tasa simulada {USDT_TO_LOCAL.rate}
+              · tasa {USDC_TO_LOCAL.rate}, comisión {USDC_TO_LOCAL.fee * 100}% · simulado
             </p>
           ) : null}
 

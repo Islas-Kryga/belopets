@@ -19,7 +19,7 @@ export function SimulateButton() {
         run(async () => {
           await api.simulateIncome()
           router.push('/')
-          toast.success('Llegó un pago de $500 USD₮ de un cliente.')
+          toast.success('Llegó un pago de $500 USDC de Estudio Nube.')
         })
       }
     >

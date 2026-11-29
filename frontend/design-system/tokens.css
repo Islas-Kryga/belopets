@@ -23,7 +23,7 @@
   --violet-700: #4a12b0;
   --red-500: #ff3a44;
   --yellow-400: #ffda03;
-  --tether-500: #26a17b;
+  --usdc-500: #2775ca;
 
   --pet-piggie: #f472b6;
   --pet-piggie-dark: #be185d;
@@ -147,7 +147,7 @@
   --color-warning: var(--warning);
   --color-warning-foreground: var(--warning-foreground);
   --color-caution: var(--warning);
-  --color-tether: var(--tether-500);
+  --color-usdc: var(--usdc-500);
 
   --color-piggie: var(--pet-piggie);
   --color-spike: var(--pet-spike);

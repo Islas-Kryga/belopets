@@ -2,7 +2,9 @@ export type PetType = 'piggie' | 'spike' | 'taxie' | 'auditor'
 export type WorkerPetType = Exclude<PetType, 'auditor'>
 export type ActorType = PetType | 'belo' | 'user'
 export type PetMode = 'cauteloso' | 'equilibrado' | 'intenso'
-export type BoxId = 'disponible' | 'impuestos' | 'rendimiento'
+export type BoxId = 'disponible' | 'impuestos' | 'rendimiento' | 'emergencias'
+/** Fixed engine rules, by priority: fixed bills → taxes → emergencies → savings → subscriptions. */
+export type RuleId = 'BILL_PAY' | 'TAX_SPLIT' | 'EMERGENCY_FIRST' | 'IDLE_SWEEP' | 'DUPLICATE_SUB' | 'UNUSED_SUB'
 
 export interface Pet {
   type: PetType
@@ -12,6 +14,10 @@ export interface Pet {
   can: string[]
   cannot: string[]
   maxPerMove: number
+  /** Most this pet can move in one day (server-enforced). */
+  dailyCap: number
+  /** Tools it may use; the Auditor blocks any other. */
+  tools: string[]
   mode: PetMode
   enabled: boolean
   locked: boolean
@@ -75,6 +81,8 @@ export interface Box {
   amount: number
   petType: PetType | null
   note?: string
+  /** Goal for reserved boxes. */
+  goal?: number
 }
 
 export interface Snapshot {
@@ -85,11 +93,15 @@ export interface Snapshot {
 
 export type ProposalEffect =
   | { kind: 'move'; from: BoxId; to: BoxId; amount: number }
+  | { kind: 'pay-bill'; billId: string; from: BoxId; amount: number }
   | { kind: 'freeze-duplicate'; subscriptionId: string }
+  | { kind: 'cancel-subscription'; subscriptionId: string }
 
 export interface Proposal {
   id: string
   petType: WorkerPetType
+  rule: RuleId
+  /** Rule priority (1 = fixed bills). */
   order: number
   title: string
   ruleTitle: string
@@ -104,6 +116,23 @@ export interface Proposal {
   after: Snapshot[]
   doneTitle: string
   doneWhy: string
+  createdAt: string
+  /** Changes on approve / reject / undo (`GET /proposals?since=`). */
+  updatedAt: string
+  /** After this the Auditor blocks it (24 h). */
+  expiresAt: string
+}
+
+/** Approve and undo answer with the proposal and the boxes already updated. */
+export type ProposalWithBoxes = Proposal & { boxes: Box[] }
+
+/** A rule that chose not to propose so it would not leave a higher-priority one short. */
+export interface SkippedDecision {
+  id: string
+  petType: WorkerPetType
+  rule: RuleId
+  reason: string
+  createdAt: string
 }
 
 export interface Movement {
@@ -124,6 +153,7 @@ export interface Subscription {
   chargesThisMonth: number
   daysSinceLastUse: number
   duplicateFrozen: boolean
+  cancelled: boolean
 }
 
 export interface Status {
@@ -133,6 +163,11 @@ export interface Status {
 export interface Settings {
   name: string
   belotag: string
+  /** Always true: the server rejects turning it off. */
+  requireApproval: boolean
+  /** Server caps for all pets together. */
+  maxPerMove: number
+  maxPerDay: number
 }
 
 /** Live transcription session: a single-use token (expires in `expiresIn` s) for Buildsol's WebSocket. */

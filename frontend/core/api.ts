@@ -10,9 +10,11 @@ import type {
   Pet,
   PetType,
   Proposal,
+  ProposalWithBoxes,
   RuleSet,
   RuleUpdate,
   Settings,
+  SkippedDecision,
   Status,
   Subscription,
   VoiceSession,
@@ -88,10 +90,12 @@ export const api = {
   getRules: () => request<RuleSet>('GET', '/rules'),
   updateRules: (update: RuleUpdate) => request<RuleSet>('POST', '/rules', update),
 
-  getProposals: () => request<Proposal[]>('GET', '/proposals'),
-  approve: (id: string) => request<Proposal>('POST', `/proposals/${id}/approve`),
+  getProposals: (since?: string) =>
+    request<Proposal[]>('GET', since ? `/proposals?since=${encodeURIComponent(since)}` : '/proposals'),
+  approve: (id: string) => request<ProposalWithBoxes>('POST', `/proposals/${id}/approve`),
   reject: (id: string) => request<Proposal>('POST', `/proposals/${id}/reject`),
-  undo: (id: string) => request<Proposal>('POST', `/proposals/${id}/undo`),
+  undo: (id: string) => request<ProposalWithBoxes>('POST', `/proposals/${id}/undo`),
+  getDecisions: () => request<SkippedDecision[]>('GET', '/decisions'),
 
   pauseAll: (paused: boolean) => request<Status>('POST', '/pause-all', { paused }),
   getStatus: () => request<Status>('GET', '/status'),
@@ -101,7 +105,7 @@ export const api = {
   getSubscriptions: () => request<Subscription[]>('GET', '/subscriptions'),
 
   getSettings: () => request<Settings>('GET', '/settings'),
-  updateSettings: (data: Partial<Settings>) => request<Settings>('PATCH', '/settings', data),
+  updateSettings: (data: Partial<Pick<Settings, 'name' | 'requireApproval'>>) => request<Settings>('PATCH', '/settings', data),
 
   simulateIncome: () => request<{ ok: boolean }>('POST', '/simulate/income'),
   deposit: (amount: number) => request<Movement>('POST', '/wallet/deposit', { amount }),

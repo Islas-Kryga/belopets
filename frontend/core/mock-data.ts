@@ -1,5 +1,5 @@
 import { UNDO_WINDOW_MS } from '@/core/config'
-import { formatUSDShort } from '@/core/format'
+import { formatUSD, formatUSDShort } from '@/core/format'
 import { PET_TOOLS } from '@/core/tools'
 import type {
   Box,
@@ -23,13 +23,21 @@ import type {
  * can switch to real HTTP calls without the UI noticing.
  */
 
-const PAYMENT = { from: 'tu cliente', amount: 500 }
+const PAYMENT = { from: 'Estudio Nube', amount: 500 }
+
+/** Same as the backend: MEXt 4.50%/yr, server caps, proposals expire in 24 h. */
+const YIELD_RATE = 0.045
+const GLOBAL_CAPS = { perMove: 500, perDay: 1000 }
+const PROPOSAL_TTL_MS = 24 * 60 * 60 * 1000
+const RULE_OF: Record<WorkerPetType, Proposal['rule']> = { taxie: 'TAX_SPLIT', piggie: 'IDLE_SWEEP', spike: 'DUPLICATE_SUB' }
+const TOOL_OF: Record<WorkerPetType, string> = { taxie: 'mover_alcancia', piggie: 'mover_rendimiento', spike: 'congelar_cobro' }
 
 type ProposalState = {
   status: Proposal['status']
   approvedAt: string | null
   movementId: string | null
   appliedAmount: number
+  updatedAt: string
 }
 
 interface MockDB {
@@ -42,6 +50,7 @@ interface MockDB {
   movements: Movement[]
   status: Status
   settings: Settings
+  createdAt: string
 }
 
 const initialPets = (): Pet[] => [
@@ -49,10 +58,12 @@ const initialPets = (): Pet[] => [
     type: 'piggie',
     name: 'Piggie',
     job: 'Ahorro y rendimiento',
-    description: 'Encuentra plata quieta y te propone ponerla a rendir.',
-    can: ['Encuentra plata quieta en tu cuenta', 'Te propone moverla a rendimiento'],
+    description: 'Llena tu fondo de emergencias y pone a rendir la plata quieta.',
+    can: ['Llena tu fondo de emergencias primero', 'Te propone mover plata quieta a rendimiento'],
     cannot: ['Nunca mueve dinero sin tu aprobación', 'No envía plata a otras cuentas'],
-    maxPerMove: 200,
+    maxPerMove: 100,
+    dailyCap: 200,
+    tools: ['leer_saldo', 'mover_alcancia', 'mover_rendimiento'],
     mode: 'equilibrado',
     enabled: true,
     locked: false,
@@ -60,11 +71,13 @@ const initialPets = (): Pet[] => [
   {
     type: 'spike',
     name: 'Spike',
-    job: 'Suscripciones y cobros raros',
-    description: 'Vigila cobros duplicados, suscripciones sin uso y gastos raros.',
-    can: ['Detecta cobros duplicados o raros', 'Te propone congelar o cancelar'],
-    cannot: ['Nunca cancela nada sin tu aprobación', 'No ve tus claves ni datos de acceso'],
-    maxPerMove: 200,
+    job: 'Suscripciones y pagos fijos',
+    description: 'Vigila cobros duplicados, suscripciones sin uso y tus pagos fijos.',
+    can: ['Detecta cobros duplicados o sin uso', 'Te propone pagar tus gastos fijos a tiempo'],
+    cannot: ['Nunca cancela ni paga nada sin tu aprobación', 'No ve tus claves ni datos de acceso'],
+    maxPerMove: 400,
+    dailyCap: 400,
+    tools: ['leer_movimientos', 'detectar_suscripciones', 'congelar_cobro', 'cancelar_suscripcion', 'pagar_servicio'],
     mode: 'equilibrado',
     enabled: true,
     locked: false,
@@ -74,9 +87,11 @@ const initialPets = (): Pet[] => [
     name: 'Taxie',
     job: 'Impuestos de freelancer',
     description: 'Separa el porcentaje de impuestos cada vez que te pagan.',
-    can: ['Separa tu % de impuestos al llegar un pago', 'Te muestra cuánto llevas guardado'],
+    can: ['Separa tu % de impuestos al llegar un pago', 'Te muestra cuánto llevas guardado (estimación)'],
     cannot: ['Nunca mueve dinero sin tu aprobación', 'No paga impuestos ni da asesoría fiscal'],
     maxPerMove: 200,
+    dailyCap: 300,
+    tools: ['leer_saldo', 'mover_alcancia'],
     mode: 'equilibrado',
     enabled: true,
     locked: false,
@@ -89,6 +104,8 @@ const initialPets = (): Pet[] => [
     can: ['Revisa cada propuesta contra tus topes', 'Escribe la explicación en simple'],
     cannot: ['No mueve dinero', 'No aprueba nada por ti'],
     maxPerMove: 0,
+    dailyCap: 0,
+    tools: ['leer_saldo', 'leer_movimientos'],
     mode: 'cauteloso',
     enabled: true,
     locked: true,
@@ -102,12 +119,13 @@ const initialRules = (): RuleSet => ({
 })
 
 /** What past test movements already reserved (kept in sync with pastMovements). */
-const PAST_RESERVED = { impuestos: 108, rendimiento: 150 }
+const PAST_RESERVED = { impuestos: 108, rendimiento: 150, emergencias: 300 }
 
 const initialBoxes = (): Box[] => [
   { id: 'disponible', name: 'Libre', group: 'disponible', amount: PAYMENT.amount, petType: null },
-  { id: 'impuestos', name: 'Impuestos', group: 'reservado', amount: PAST_RESERVED.impuestos, petType: 'taxie', note: 'Estimación' },
-  { id: 'rendimiento', name: 'Rindiendo', group: 'reservado', amount: PAST_RESERVED.rendimiento, petType: 'piggie', note: '≈ 4% anual · estimación' },
+  { id: 'impuestos', name: 'Impuestos', group: 'reservado', amount: PAST_RESERVED.impuestos, petType: 'taxie', note: 'Estimación', goal: 150 },
+  { id: 'rendimiento', name: 'Rindiendo', group: 'reservado', amount: PAST_RESERVED.rendimiento, petType: 'piggie', note: 'MEXt 4.50% anual · saldo simulado', goal: 300 },
+  { id: 'emergencias', name: 'Emergencias', group: 'reservado', amount: PAST_RESERVED.emergencias, petType: 'piggie', note: 'Para imprevistos', goal: 300 },
 ]
 
 const daysAgo = (days: number, hour: number, minute = 0) => {
@@ -143,7 +161,7 @@ const pastMovements = (): Movement[] => [
     id: 'm-past-super',
     actor: 'user',
     title: 'Supermercado Central',
-    amount: 42.3,
+    amount: 64.52,
     direction: 'out',
     createdAt: daysAgo(2, 19, 40),
     why: 'Consumo diario que pagaste tú.',
@@ -200,6 +218,16 @@ const pastMovements = (): Movement[] => [
     status: 'done',
   },
   {
+    id: 'm-past-arriendo',
+    actor: 'user',
+    title: 'Arriendo de noviembre',
+    amount: 250,
+    direction: 'out',
+    createdAt: daysAgo(7, 8, 0),
+    why: 'Pago fijo del mes que hiciste tú.',
+    status: 'done',
+  },
+  {
     id: 'm-past-spike-dup',
     actor: 'spike',
     title: 'Cobro duplicado de Nube de fotos · Rechazado por ti',
@@ -212,12 +240,18 @@ const pastMovements = (): Movement[] => [
 ]
 
 const initialSubscriptions = (): Subscription[] => [
-  { id: 's-musica', name: 'Música+', amount: 9.99, chargesThisMonth: 2, daysSinceLastUse: 1, duplicateFrozen: false },
-  { id: 's-video', name: 'Cine en casa', amount: 7.5, chargesThisMonth: 1, daysSinceLastUse: 74, duplicateFrozen: false },
-  { id: 's-nube', name: 'Nube de fotos', amount: 2.99, chargesThisMonth: 1, daysSinceLastUse: 3, duplicateFrozen: false },
+  { id: 's-musica', name: 'Música+', amount: 9.99, chargesThisMonth: 2, daysSinceLastUse: 1, duplicateFrozen: false, cancelled: false },
+  { id: 's-video', name: 'Cine en casa', amount: 7.5, chargesThisMonth: 1, daysSinceLastUse: 74, duplicateFrozen: false, cancelled: false },
+  { id: 's-nube', name: 'Nube de fotos', amount: 2.99, chargesThisMonth: 1, daysSinceLastUse: 3, duplicateFrozen: false, cancelled: false },
 ]
 
-const pending = (): ProposalState => ({ status: 'pending', approvedAt: null, movementId: null, appliedAmount: 0 })
+const pending = (): ProposalState => ({
+  status: 'pending',
+  approvedAt: null,
+  movementId: null,
+  appliedAmount: 0,
+  updatedAt: new Date().toISOString(),
+})
 
 const createDB = (): MockDB => ({
   pets: initialPets(),
@@ -230,7 +264,7 @@ const createDB = (): MockDB => ({
     {
       id: 'm-income',
       actor: 'belo',
-      title: 'Pago recibido',
+      title: `Pago de ${PAYMENT.from}`,
       amount: PAYMENT.amount,
       direction: 'in',
       createdAt: new Date(Date.now() - 2 * 60000).toISOString(),
@@ -240,7 +274,8 @@ const createDB = (): MockDB => ({
     ...pastMovements(),
   ],
   status: { paused: false },
-  settings: { name: 'Valeria', belotag: '$valeria' },
+  settings: { name: 'Valeria', belotag: '$valeria', requireApproval: true, maxPerMove: GLOBAL_CAPS.perMove, maxPerDay: GLOBAL_CAPS.perDay },
+  createdAt: new Date().toISOString(),
 })
 
 let db = createDB()
@@ -252,8 +287,8 @@ const pet = (type: string) => db.pets.find((p) => p.type === type)
 
 class MockApiError extends Error {}
 
-/** Mock rate for "Convertir": 1 USD₮ in local currency. */
-export const USDT_TO_LOCAL = { currency: 'MXN', rate: 18.2 } as const
+/** Simulated rate and fee for "Convertir" (same as the backend's simulated Belo MCP). */
+export const USDC_TO_LOCAL = { currency: 'MXN', rate: 18.2, fee: 0.012 } as const
 
 function validAmount(amount: unknown, max?: number) {
   const n = round(Number(amount))
@@ -268,9 +303,13 @@ function buildProposal(type: WorkerPetType): Proposal | null {
   const base = {
     id: `p-${type}`,
     petType: type,
+    rule: RULE_OF[type],
     reviewedByAuditor: true,
     status: state.status,
     approvedAt: state.approvedAt,
+    createdAt: db.createdAt,
+    updatedAt: state.updatedAt,
+    expiresAt: new Date(Date.parse(db.createdAt) + PROPOSAL_TTL_MS).toISOString(),
   }
 
   if (type === 'taxie') {
@@ -279,32 +318,37 @@ function buildProposal(type: WorkerPetType): Proposal | null {
     const before = state.status === 'approved' ? round(free + amount) : free
     return {
       ...base,
-      order: 1,
+      order: 2,
       title: `Separar ${formatUSDShort(amount)} para impuestos`,
       ruleTitle: `${percent}% de cada pago a impuestos`,
-      explanation: `Te pagaron ${formatUSDShort(PAYMENT.amount)}. Tu regla dice ${percent}% para impuestos: separo ${formatUSDShort(amount)}. Es una estimación.`,
+      explanation: `Te pagaron ${formatUSDShort(PAYMENT.amount)}. Tu regla dice ${percent}% para impuestos: separo ${formatUSDShort(amount)}. Es una estimación, no asesoría fiscal.`,
       amount,
       auditorBlocked: null,
       effect: { kind: 'move', from: 'disponible', to: 'impuestos', amount },
       before: { label: 'libres', value: before, unit: 'usd' },
       after: [{ label: 'libres', value: round(before - amount), unit: 'usd' }],
       doneTitle: `Separó ${formatUSDShort(amount)} para impuestos`,
-      doneWhy: `Taxie separó ${formatUSDShort(amount)} porque tu regla dice ${percent}% de cada pago.`,
+      doneWhy: `Taxie separó ${formatUSDShort(amount)} porque tu regla dice ${percent}% de cada pago. Es una estimación.`,
     }
   }
 
   if (type === 'piggie') {
     const { minFree, maxToYield } = db.rules.piggie
-    const before = state.status === 'approved' ? round(free + state.appliedAmount) : free
+    // Priority: Piggie works on what Taxie leaves (a pending Taxie already has its money set aside).
+    const taxiePending = db.proposals.taxie.status === 'pending' && pet('taxie')?.enabled
+    const reserved = taxiePending ? round((PAYMENT.amount * db.rules.taxie.percent) / 100) : 0
+    const before = state.status === 'approved' ? round(free + state.appliedAmount) : round(free - reserved)
+    const limit = Math.min(maxToYield, pet('piggie')?.maxPerMove ?? maxToYield)
     const amount =
-      state.status === 'approved' ? state.appliedAmount : round(Math.max(0, Math.min(maxToYield, before - minFree)))
-    const yearly = Math.round(amount * 0.04)
+      state.status === 'approved' ? state.appliedAmount : round(Math.max(0, Math.min(limit, before - minFree)))
+    const yearly = round(amount * YIELD_RATE)
+    const afterTax = taxiePending || db.proposals.taxie.status === 'approved' ? 'Después de separar impuestos te quedan' : 'Tienes'
     return {
       ...base,
-      order: 2,
+      order: 4,
       title: `Mover ${formatUSDShort(amount)} a rendimiento`,
-      ruleTitle: `Saldo libre mayor a ${formatUSDShort(minFree)} al llegar un pago`,
-      explanation: `De los ${formatUSDShort(before)}, ${formatUSDShort(amount)} están quietos a $0. En rendimiento generarían aprox. ${formatUSDShort(yearly)} al año.`,
+      ruleTitle: `Dejar ${formatUSDShort(minFree)} libres y mover hasta ${formatUSDShort(limit)} a rendimiento`,
+      explanation: `${afterTax} ${formatUSDShort(before)} libres. Tu regla deja ${formatUSDShort(minFree)} libres, así que muevo ${formatUSDShort(amount)} a MEXt (4.50% anual): ≈ ${formatUSD(yearly)} al año.`,
       amount,
       auditorBlocked: null,
       effect: { kind: 'move', from: 'disponible', to: 'rendimiento', amount },
@@ -314,7 +358,7 @@ function buildProposal(type: WorkerPetType): Proposal | null {
         { label: 'rindiendo', value: round(box('rendimiento').amount + (state.status === 'approved' ? 0 : amount)), unit: 'usd' },
       ],
       doneTitle: `Movió ${formatUSDShort(amount)} a rendimiento`,
-      doneWhy: `Piggie movió ${formatUSDShort(amount)} porque tu saldo libre pasó de ${formatUSDShort(minFree)} al llegar un pago.`,
+      doneWhy: `Piggie movió ${formatUSDShort(amount)} porque tu saldo libre pasaba de ${formatUSDShort(minFree)}.`,
     }
   }
 
@@ -322,25 +366,31 @@ function buildProposal(type: WorkerPetType): Proposal | null {
   const sub = db.subscriptions.find((s) => s.id === 's-musica')!
   return {
     ...base,
-    order: 3,
+    order: 5,
     title: 'Congelar el cobro duplicado',
     ruleTitle: 'Avisarme de cobros duplicados',
-    explanation: 'Tu suscripción de música se cobró dos veces este mes. ¿Congelo el duplicado?',
+    explanation: `Tu suscripción de ${sub.name} se cobró 2 veces este mes (${formatUSDShort(sub.amount)} cada vez). ¿Congelo el duplicado?`,
     amount: sub.amount,
     auditorBlocked: null,
     effect: { kind: 'freeze-duplicate', subscriptionId: sub.id },
     before: { label: 'cobros', value: 2, unit: 'cobros' },
     after: [{ label: 'cobro', value: 1, unit: 'cobros' }],
     doneTitle: 'Congeló el cobro duplicado',
-    doneWhy: 'Spike congeló el cobro repetido de tu música porque tu regla dice avisarte de cobros duplicados.',
+    doneWhy: `Spike congeló el cobro repetido de ${sub.name} porque tu regla dice avisarte de cobros duplicados.`,
   }
 }
 
+/** Same checks as the backend Auditor (daily caps live only on the server). */
 function auditorCheck(p: Proposal): string | null {
-  if (p.status !== 'pending' || p.effect.kind !== 'move') return null
-  const cap = pet(p.petType)?.maxPerMove ?? 0
-  if (p.amount <= 0) return 'No hay plata quieta para mover según tu regla.'
-  if (p.amount > cap) return `Supera tu tope de ${formatUSDShort(cap)} por movimiento.`
+  if (p.status !== 'pending') return null
+  const owner = pet(p.petType)
+  if (!owner?.enabled) return `${owner?.name ?? 'Este pet'} está apagado: enciéndelo para aprobar esto.`
+  if (!owner.tools.includes(TOOL_OF[p.petType])) return `${owner.name} no tiene permiso para esto.`
+  if (Date.parse(p.expiresAt) < Date.now()) return 'Esta propuesta venció (duran 24 horas). Tus pets te harán una nueva.'
+  if (p.effect.kind !== 'move') return null
+  if (p.amount <= 0) return 'El monto de esta propuesta no es válido.'
+  if (p.amount > owner.maxPerMove) return `Supera el tope de ${owner.name}: ${formatUSDShort(owner.maxPerMove)} por movimiento.`
+  if (p.amount > GLOBAL_CAPS.perMove) return `Supera el tope general de ${formatUSDShort(GLOBAL_CAPS.perMove)} por movimiento.`
   if (box(p.effect.from).amount < p.amount) return 'No hay saldo libre suficiente.'
   return null
 }
@@ -370,7 +420,8 @@ function applyEffect(p: Proposal, direction: 1 | -1) {
   if (p.effect.kind === 'move') {
     box(p.effect.from).amount = round(box(p.effect.from).amount - direction * p.effect.amount)
     box(p.effect.to).amount = round(box(p.effect.to).amount + direction * p.effect.amount)
-  } else {
+  } else if (p.effect.kind === 'freeze-duplicate') {
+    // ponytail: the mock only proposes moves and one freeze; pay-bill / cancel live in the backend.
     const { subscriptionId } = p.effect
     const sub = db.subscriptions.find((s) => s.id === subscriptionId)!
     sub.duplicateFrozen = direction === 1
@@ -399,6 +450,10 @@ const routes: { method: string; pattern: string; handler: Handler }[] = [
     handler: ({ tipo }, body: { maxPerMove?: number; mode?: Pet['mode'] }) => {
       const p = pet(tipo)
       if (!p) throw new MockApiError('No encontramos ese pet.')
+      if (p.locked) throw new MockApiError('El Auditor siempre está activo para protegerte.')
+      if (typeof body?.maxPerMove === 'number' && body.maxPerMove > GLOBAL_CAPS.perMove) {
+        throw new MockApiError(`El tope por movimiento no puede pasar de ${formatUSDShort(GLOBAL_CAPS.perMove)}.`)
+      }
       if (typeof body?.maxPerMove === 'number') p.maxPerMove = Math.max(0, Math.round(body.maxPerMove))
       if (body?.mode) {
         p.mode = body.mode
@@ -493,7 +548,6 @@ const routes: { method: string; pattern: string; handler: Handler }[] = [
       if (db.status.paused) throw new MockApiError('Tus pets están en pausa.')
       const { type, proposal } = findProposal(id)
       if (proposal.status !== 'pending') throw new MockApiError('Esta propuesta ya no está pendiente.')
-      if (!pet(type)?.enabled) throw new MockApiError(`${pet(type)?.name} está apagado.`)
       if (proposal.auditorBlocked) throw new MockApiError(proposal.auditorBlocked)
       applyEffect(proposal, 1)
       const movement = addMovement({
@@ -509,8 +563,9 @@ const routes: { method: string; pattern: string; handler: Handler }[] = [
         approvedAt: new Date().toISOString(),
         movementId: movement.id,
         appliedAmount: proposal.amount,
+        updatedAt: new Date().toISOString(),
       }
-      return buildProposal(type)
+      return { ...buildProposal(type), boxes: db.boxes }
     },
   },
   {
@@ -548,7 +603,7 @@ const routes: { method: string; pattern: string; handler: Handler }[] = [
         movement.why = 'Lo deshiciste a tiempo. Todo volvió a como estaba.'
       }
       db.proposals[type] = pending()
-      return buildProposal(type)
+      return { ...buildProposal(type), boxes: db.boxes }
     },
   },
   {
@@ -560,6 +615,8 @@ const routes: { method: string; pattern: string; handler: Handler }[] = [
     },
   },
   { method: 'GET', pattern: '/status', handler: () => db.status },
+  // ponytail: the mock has no fixed bills, so no rule ever waits; the backend fills this.
+  { method: 'GET', pattern: '/decisions', handler: () => [] },
   { method: 'GET', pattern: '/movements', handler: () => db.movements },
   { method: 'GET', pattern: '/boxes', handler: () => db.boxes },
   { method: 'GET', pattern: '/subscriptions', handler: () => db.subscriptions },
@@ -568,7 +625,10 @@ const routes: { method: string; pattern: string; handler: Handler }[] = [
     method: 'PATCH',
     pattern: '/settings',
     handler: (_, body: Partial<Settings>) => {
-      db.settings = { ...db.settings, ...body, belotag: db.settings.belotag }
+      if (body?.requireApproval === false) {
+        throw new MockApiError('Pedir tu aprobación siempre está activo: ningún pet mueve dinero sin tu sí.')
+      }
+      if (body?.name !== undefined) db.settings = { ...db.settings, name: body.name }
       return db.settings
     },
   },
@@ -611,14 +671,14 @@ const routes: { method: string; pattern: string; handler: Handler }[] = [
     pattern: '/wallet/convert',
     handler: (_, body: { amount: number }) => {
       const amount = validAmount(body?.amount, box('disponible').amount)
-      const local = round(amount * USDT_TO_LOCAL.rate)
+      const local = round(amount * (1 - USDC_TO_LOCAL.fee) * USDC_TO_LOCAL.rate)
       box('disponible').amount = round(box('disponible').amount - amount)
       return addMovement({
         actor: 'user',
-        title: `Convertiste a ${USDT_TO_LOCAL.currency}`,
+        title: `Convertiste a ${USDC_TO_LOCAL.currency}`,
         amount,
         direction: 'out',
-        why: `Cambiaste ${amount} USD₮ por ${local.toLocaleString('es-MX', { minimumFractionDigits: 2 })} ${USDT_TO_LOCAL.currency} (tasa simulada ${USDT_TO_LOCAL.rate}).`,
+        why: `Cambiaste ${amount} USDC por ${local.toLocaleString('es-MX', { minimumFractionDigits: 2 })} ${USDC_TO_LOCAL.currency} (tasa ${USDC_TO_LOCAL.rate}, comisión ${USDC_TO_LOCAL.fee * 100}%). Datos simulados.`,
         status: 'done',
       })
     },
@@ -673,6 +733,7 @@ export function mockSnapshot() {
     '/boxes': db.boxes,
     '/subscriptions': db.subscriptions,
     '/status': db.status,
+    '/decisions': [],
     '/settings': db.settings,
   })
 }
