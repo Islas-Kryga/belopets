@@ -40,4 +40,8 @@ export interface BelopetsState {
     /** Claves de datos que la persona borró: no se vuelven a deducir. */
     forgottenMemory: readonly string[];
     notificationsRead: readonly string[];
+    /** Última vez que la persona hizo cada hábito (decidir, avisos, coach, memoria). */
+    habits: Readonly<Record<string, string>>;
+    /** Días (AAAA-MM-DD, Bogotá) en que cumplió el reto diario. */
+    dailyDone: readonly string[];
 }

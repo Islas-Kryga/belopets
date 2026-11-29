@@ -47,6 +47,9 @@ import type {
     NotificationResponseDTO,
     RecommendationResponseDTO,
     WeeklyReportResponseDTO,
+    MissionsResponseDTO,
+    PetMoodResponseDTO,
+    RankingResponseDTO,
 } from "../dto/index.js";
 import { PET_TOOLS, goalsOf } from "../engine/catalog.js";
 import { getBelopetsState } from "../state/belopetsStore.js";
@@ -59,6 +62,9 @@ import { getRulesService } from "../services/getRules.service.js";
 import { getMonthlyReportService, getWeeklyReportService } from "../services/getMonthlyReport.service.js";
 import { getStreakService } from "../services/getStreak.service.js";
 import { getFxService } from "../services/getFx.service.js";
+import { getMissionsService, recordHabit } from "../services/missions.service.js";
+import { listMoodsService } from "../services/moods.service.js";
+import { getRankingService } from "../services/ranking.service.js";
 import { forgetMemoryService, listMemoryService } from "../services/memory.service.js";
 import { listRecommendationsService } from "../services/listRecommendations.service.js";
 import { listNotificationsService, markNotificationReadService } from "../services/notifications.service.js";
@@ -123,12 +129,14 @@ export class BelopetsController {
     public approveProposal = async (req: Request, res: Response): Promise<void> => {
         const { id } = proposalIdParamsSchema.parse(req.params);
         const result = await approveProposalService(getAuthenticatedUserId(req), id);
+        recordHabit(getAuthenticatedUserId(req), "decidir");
         ApiResponse.ok<ProposalWithBoxesResponseDTO>(res, withBoxes(result, getAuthenticatedUserId(req)), "Aprobado y ejecutado");
     };
 
     public rejectProposal = async (req: Request, res: Response): Promise<void> => {
         const { id } = proposalIdParamsSchema.parse(req.params);
         const proposal = await rejectProposalService(getAuthenticatedUserId(req), id);
+        recordHabit(getAuthenticatedUserId(req), "decidir");
         ApiResponse.ok<ProposalResponseDTO>(res, BelopetsMapper.toProposalDTO(proposal), "Rechazado. No se movió nada.");
     };
 
@@ -258,6 +266,7 @@ export class BelopetsController {
     };
 
     public getWeeklyReport = async (req: Request, res: Response): Promise<void> => {
+        recordHabit(getAuthenticatedUserId(req), "coach");
         ApiResponse.ok<WeeklyReportResponseDTO>(res, await getWeeklyReportService(getAuthenticatedUserId(req)), "Tu semana con tus pets");
     };
 
@@ -266,6 +275,8 @@ export class BelopetsController {
     };
 
     public listMemory = async (req: Request, res: Response): Promise<void> => {
+        // Belo Bot lee la memoria al cargar: solo la pantalla /memoria (?vista=1) cuenta como hábito.
+        if (req.query.vista) recordHabit(getAuthenticatedUserId(req), "memoria");
         ApiResponse.ok<MemoryFactResponseDTO[]>(res, await listMemoryService(getAuthenticatedUserId(req)), "Lo que Pupi sabe de ti");
     };
 
@@ -284,7 +295,20 @@ export class BelopetsController {
 
     public markNotificationRead = async (req: Request, res: Response): Promise<void> => {
         const { id } = itemIdParamsSchema.parse(req.params);
+        recordHabit(getAuthenticatedUserId(req), "avisos");
         ApiResponse.ok<NotificationResponseDTO[]>(res, await markNotificationReadService(getAuthenticatedUserId(req), id), "Aviso leído");
+    };
+
+    public getMissions = async (req: Request, res: Response): Promise<void> => {
+        ApiResponse.ok<MissionsResponseDTO>(res, await getMissionsService(getAuthenticatedUserId(req)), "Tus misiones");
+    };
+
+    public listMoods = async (req: Request, res: Response): Promise<void> => {
+        ApiResponse.ok<PetMoodResponseDTO[]>(res, await listMoodsService(getAuthenticatedUserId(req)), "Cómo están tus pets");
+    };
+
+    public getRanking = async (req: Request, res: Response): Promise<void> => {
+        ApiResponse.ok<RankingResponseDTO>(res, await getRankingService(getAuthenticatedUserId(req)), "Ranking (demo)");
     };
 
     public parseRule = async (req: Request, res: Response): Promise<void> => {

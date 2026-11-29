@@ -24,4 +24,7 @@ export type { MemoryFactResponseDTO } from "./MemoryFactResponseDTO.js";
 export type { NotificationResponseDTO } from "./NotificationResponseDTO.js";
 export type { RecommendationResponseDTO } from "./RecommendationResponseDTO.js";
 export type { WeeklyReportResponseDTO } from "./WeeklyReportResponseDTO.js";
+export type { MissionDTO, MissionsResponseDTO } from "./MissionsResponseDTO.js";
+export type { PetMoodResponseDTO } from "./PetMoodResponseDTO.js";
+export type { RankingResponseDTO } from "./RankingResponseDTO.js";
 export type { SubscriptionResponseDTO } from "./SubscriptionResponseDTO.js";
