@@ -1,50 +1,47 @@
-import { AccountNotFoundError } from "../../accounts/errors/index.js";
-import { accountsRepository } from "../../accounts/index.js";
-import { transactionsRepository } from "../../transactions/index.js";
-import { DEMO_INCOME } from "../engine/catalog.js";
-import { round2 } from "../engine/money.js";
-import { buildProposals } from "../engine/rules.js";
+import { beloMcp } from "../../beloMcp/index.js";
+import { BOX_GOALS, DEMO_INCOME } from "../engine/catalog.js";
+import { explainProposals } from "../engine/explain.js";
+import { buildPlan } from "../engine/rules.js";
 import { getBelopetsState } from "../state/belopetsStore.js";
-import { loadBoxAccounts } from "./loadBoxAccounts.service.js";
+import { balancesOf, loadBoxAccounts } from "./loadBoxAccounts.service.js";
 
 /**
- * Simula que llega un pago (dato simulado) y deja que cada pet proponga según
- * sus reglas fijas. Si los pets están en pausa, el pago entra pero nadie propone.
- *
- * ponytail: cada pago reemplaza las propuestas anteriores (como el mock del
- * frontend); si se necesitan varias tandas abiertas, acumular por pago.
+ * Simula que llega un pago (dato simulado) por el MCP y deja que cada pet
+ * proponga según sus reglas fijas. Las propuestas se suman a las pendientes;
+ * el Auditor las explica en simple. En pausa el pago entra, pero nadie propone.
  */
 export const simulateIncomeService = async (userId: string): Promise<void> => {
     const state = getBelopetsState(userId);
-    const boxes = await loadBoxAccounts(userId);
-    const free = boxes.disponible;
-    if (!free) throw new AccountNotFoundError("debito");
-
     const income = DEMO_INCOME.amount;
-    await accountsRepository.applyDeltas(userId, [{ accountId: free.id, delta: income }]);
-    await transactionsRepository.create({
+
+    await beloMcp.executeApprovedOperation(
         userId,
-        accountId: free.id,
-        type: "income",
-        description: "Pago recibido (simulado)",
-        category: null,
-        amount: income,
-        currency: free.currency,
-        occurredAt: new Date(),
-        agent: "Belo",
-        note: state.paused
-            ? `Llegó tu pago de ${DEMO_INCOME.from}. Tus pets están en pausa: no propusieron nada.`
-            : `Llegó tu pago de ${DEMO_INCOME.from}. Belo Bot les pasó la tarea a tus pets.`,
-    });
+        { kind: "deposit", toKind: "debito", amount: income },
+        { by: "user" },
+        {
+            type: "income",
+            agent: "Belo",
+            description: `Pago de ${DEMO_INCOME.from} (simulado)`,
+            note: state.paused
+                ? `Llegó tu pago de ${DEMO_INCOME.from}. Tus pets están en pausa: no propusieron nada.`
+                : `Llegó tu pago de ${DEMO_INCOME.from}. Belo Bot les pasó la tarea a tus pets.`,
+        },
+    );
 
     if (state.paused) return;
 
-    state.proposals = buildProposals({
+    const plan = buildPlan({
         income,
-        free: round2(free.balance + income),
-        yieldBalance: boxes.rendimiento?.balance ?? 0,
+        balances: balancesOf(await loadBoxAccounts(userId)),
         rules: state.rules,
         pets: state.pets,
         subscriptions: state.subscriptions,
+        bills: state.bills,
+        goals: BOX_GOALS,
+        pending: state.proposals,
+        now: new Date(),
     });
+    const proposals = await explainProposals(plan.proposals);
+    state.proposals = [...state.proposals, ...proposals];
+    state.skipped = [...plan.skipped, ...state.skipped].slice(0, 30);
 };

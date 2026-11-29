@@ -9,6 +9,9 @@ export interface PetResponseDTO {
     readonly can: readonly string[];
     readonly cannot: readonly string[];
     readonly maxPerMove: number;
+    readonly dailyCap: number;
+    /** Herramientas que puede usar; el Auditor bloquea cualquier otra. */
+    readonly tools: readonly string[];
     readonly mode: PetMode;
     readonly enabled: boolean;
     readonly locked: boolean;

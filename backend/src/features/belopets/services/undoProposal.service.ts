@@ -1,14 +1,9 @@
-import { AccountNotFoundError } from "../../accounts/errors/index.js";
-import { accountsRepository } from "../../accounts/index.js";
 import { transactionsRepository } from "../../transactions/index.js";
 import { UNDO_GRACE_MS, UNDO_WINDOW_MS } from "../engine/catalog.js";
+import { movesMoney } from "../engine/rules.js";
+import { AlreadyResolvedError, ProposalExpiredError } from "../errors/index.js";
 import {
-    InsufficientBalanceError,
-    ProposalNotApprovedError,
-    ProposalNotPendingError,
-    UndoWindowExpiredError,
-} from "../errors/index.js";
-import {
+    addSpent,
     findProposal,
     getBelopetsState,
     lockProposal,
@@ -16,43 +11,27 @@ import {
     unlockProposal,
 } from "../state/belopetsStore.js";
 import type { Proposal } from "../types/index.js";
+import type { ProposalResult } from "./approveProposal.service.js";
 import { loadBoxAccounts } from "./loadBoxAccounts.service.js";
+import { revertProposal } from "./proposalEffects.service.js";
 
 /**
  * Revierte una propuesta aprobada dentro de la ventana de 30 s. Funciona
  * también en pausa: deshacer siempre protege al usuario.
  */
-export const undoProposalService = async (userId: string, id: string, now = Date.now()): Promise<Proposal> => {
+export const undoProposalService = async (userId: string, id: string, now = Date.now()): Promise<ProposalResult> => {
     const state = getBelopetsState(userId);
     const proposal = findProposal(state, id);
 
-    if (proposal.status !== "approved" || proposal.approvedAt === null) throw new ProposalNotApprovedError(id);
+    if (proposal.status !== "approved" || proposal.approvedAt === null) throw new AlreadyResolvedError("No hay nada que deshacer.");
     if (now - Date.parse(proposal.approvedAt) > UNDO_WINDOW_MS + UNDO_GRACE_MS) {
-        throw new UndoWindowExpiredError(id, UNDO_WINDOW_MS / 1000);
+        throw new ProposalExpiredError(`Pasaron más de ${UNDO_WINDOW_MS / 1000} segundos; ya no se puede deshacer.`);
     }
-    if (!lockProposal(id)) throw new ProposalNotPendingError(id);
+    if (!lockProposal(id)) throw new AlreadyResolvedError();
 
     try {
-        const effect = proposal.effect;
-
-        if (effect.kind === "move") {
-            const boxes = await loadBoxAccounts(userId);
-            const from = boxes[effect.from];
-            const to = boxes[effect.to];
-            if (!from || !to) throw new AccountNotFoundError(!from ? effect.from : effect.to);
-
-            const reverted = await accountsRepository.applyDeltas(userId, [
-                { accountId: to.id, delta: -effect.amount },
-                { accountId: from.id, delta: effect.amount },
-            ]);
-            if (!reverted) throw new InsufficientBalanceError("Esa plata ya se usó; no se puede deshacer.");
-        } else {
-            state.subscriptions = state.subscriptions.map((s) =>
-                s.id === effect.subscriptionId
-                    ? { ...s, duplicateFrozen: false, chargesThisMonth: proposal.before.value }
-                    : s,
-            );
-        }
+        await revertProposal(userId, state, proposal);
+        if (movesMoney(proposal.effect)) addSpent(state, proposal.petType, -proposal.amount);
 
         if (proposal.movementId) {
             await transactionsRepository.updateStatus(
@@ -63,9 +42,15 @@ export const undoProposalService = async (userId: string, id: string, now = Date
             );
         }
 
-        const pending: Proposal = { ...proposal, status: "pending", approvedAt: null, movementId: null };
+        const pending: Proposal = {
+            ...proposal,
+            status: "pending",
+            approvedAt: null,
+            movementId: null,
+            updatedAt: new Date(now).toISOString(),
+        };
         replaceProposal(state, pending);
-        return pending;
+        return { proposal: pending, boxes: await loadBoxAccounts(userId) };
     } finally {
         unlockProposal(id);
     }

@@ -1,5 +1,6 @@
 import { DEMO_INCOME, PET_CATALOG } from "../../belopets/engine/catalog.js";
 import { formatUSD as f, round2 } from "../../belopets/engine/money.js";
+import { outOfFree } from "../../belopets/engine/rules.js";
 import { getRulesService } from "../../belopets/services/getRules.service.js";
 import { getStatusService } from "../../belopets/services/getStatus.service.js";
 import { listProposalsService } from "../../belopets/services/listProposals.service.js";
@@ -26,7 +27,7 @@ const pendingOf = (list: readonly Proposal[]): Proposal[] => list.filter((p) => 
 
 /** Lo que queda libre si se aprueba todo lo que sale de la cajita libre. */
 const freeAfter = (free: number, pending: readonly Proposal[]): number =>
-    round2(free - pending.reduce((sum, p) => (p.effect.kind === "move" && p.effect.from === "disponible" ? sum + p.effect.amount : sum), 0));
+    round2(free - pending.reduce((sum, p) => sum + outOfFree(p.effect), 0));
 
 /** "Taxie propone separar $75 para impuestos, Piggie mover $100 a rendimiento y Spike congelar…". Corto: cabe en ≈ 20 s. */
 function describeProposals(pending: readonly Proposal[]): string {
@@ -113,8 +114,8 @@ export const voiceTurnService = async (
 
         case "suscripciones": {
             const subs = await listSubscriptionsService(userId);
-            const dup = subs.filter((s) => s.chargesThisMonth > 1 && !s.duplicateFrozen).length;
-            const unused = subs.filter((s) => s.daysSinceLastUse >= 60).length;
+            const dup = subs.filter((s) => s.chargesThisMonth > 1 && !s.duplicateFrozen && !s.cancelled).length;
+            const unused = subs.filter((s) => s.daysSinceLastUse >= 60 && !s.cancelled).length;
             return reply(`Spike vigila ${subs.length} suscripciones: ${dup} con cobro duplicado y ${unused} sin uso en 60 días. Si quieres congelar algo, te lo propone para que lo apruebes.`);
         }
 

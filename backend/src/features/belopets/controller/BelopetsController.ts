@@ -3,6 +3,7 @@ import { ApiResponse } from "../../../core/http/ApiResponse.js";
 import { getAuthenticatedUserId } from "../../users/middlewares/requireUser.js";
 import {
     customPetIdParamsSchema,
+    listProposalsQuerySchema,
     newCustomPetSchema,
     pauseAllSchema,
     petTypeParamsSchema,
@@ -22,20 +23,24 @@ import type {
     PetResponseDTO,
     PetToolResponseDTO,
     ProposalResponseDTO,
+    ProposalWithBoxesResponseDTO,
     RuleSetResponseDTO,
     SettingsResponseDTO,
     SimulateIncomeResponseDTO,
+    SkippedDecisionResponseDTO,
     StatusResponseDTO,
     SubscriptionResponseDTO,
 } from "../dto/index.js";
 import { PET_TOOLS } from "../engine/catalog.js";
 import { BelopetsMapper } from "../mappers/belopets.mapper.js";
 import { approveProposalService } from "../services/approveProposal.service.js";
+import type { ProposalResult } from "../services/approveProposal.service.js";
 import { createCustomPetService } from "../services/createCustomPet.service.js";
 import { deleteCustomPetService } from "../services/deleteCustomPet.service.js";
 import { getRulesService } from "../services/getRules.service.js";
 import { getSettingsService } from "../services/getSettings.service.js";
 import { listCustomPetsService } from "../services/listCustomPets.service.js";
+import { listDecisionsService } from "../services/listDecisions.service.js";
 import { listSubscriptionsService } from "../services/listSubscriptions.service.js";
 import { updateCustomPetService } from "../services/updateCustomPet.service.js";
 import { updatePetService } from "../services/updatePet.service.js";
@@ -56,6 +61,11 @@ import { togglePetService } from "../services/togglePet.service.js";
 import { undoProposalService } from "../services/undoProposal.service.js";
 
 /** Contrato de `frontend/core/api.ts`: rutas y formas de `frontend/core/types.ts`. */
+const withBoxes = ({ proposal, boxes }: ProposalResult): ProposalWithBoxesResponseDTO => ({
+    ...BelopetsMapper.toProposalDTO(proposal),
+    boxes: BelopetsMapper.toBoxDTOs(boxes),
+});
+
 export class BelopetsController {
     public listPets = async (req: Request, res: Response): Promise<void> => {
         const pets = await listPetsService(getAuthenticatedUserId(req));
@@ -69,14 +79,20 @@ export class BelopetsController {
     };
 
     public listProposals = async (req: Request, res: Response): Promise<void> => {
-        const proposals = await listProposalsService(getAuthenticatedUserId(req));
+        const { since } = listProposalsQuerySchema.parse(req.query);
+        const proposals = await listProposalsService(getAuthenticatedUserId(req), since);
         ApiResponse.ok<ProposalResponseDTO[]>(res, proposals.map(BelopetsMapper.toProposalDTO), "Propuestas obtenidas");
+    };
+
+    public listDecisions = async (req: Request, res: Response): Promise<void> => {
+        const decisions = await listDecisionsService(getAuthenticatedUserId(req));
+        ApiResponse.ok<SkippedDecisionResponseDTO[]>(res, [...decisions], "Decisiones obtenidas");
     };
 
     public approveProposal = async (req: Request, res: Response): Promise<void> => {
         const { id } = proposalIdParamsSchema.parse(req.params);
-        const proposal = await approveProposalService(getAuthenticatedUserId(req), id);
-        ApiResponse.ok<ProposalResponseDTO>(res, BelopetsMapper.toProposalDTO(proposal), "Aprobado y ejecutado");
+        const result = await approveProposalService(getAuthenticatedUserId(req), id);
+        ApiResponse.ok<ProposalWithBoxesResponseDTO>(res, withBoxes(result), "Aprobado y ejecutado");
     };
 
     public rejectProposal = async (req: Request, res: Response): Promise<void> => {
@@ -87,8 +103,8 @@ export class BelopetsController {
 
     public undoProposal = async (req: Request, res: Response): Promise<void> => {
         const { id } = proposalIdParamsSchema.parse(req.params);
-        const proposal = await undoProposalService(getAuthenticatedUserId(req), id);
-        ApiResponse.ok<ProposalResponseDTO>(res, BelopetsMapper.toProposalDTO(proposal), "Deshecho. Todo volvió a como estaba.");
+        const result = await undoProposalService(getAuthenticatedUserId(req), id);
+        ApiResponse.ok<ProposalWithBoxesResponseDTO>(res, withBoxes(result), "Deshecho. Todo volvió a como estaba.");
     };
 
     public pauseAll = async (req: Request, res: Response): Promise<void> => {
@@ -180,8 +196,8 @@ export class BelopetsController {
     };
 
     public updateSettings = async (req: Request, res: Response): Promise<void> => {
-        const { name } = updateSettingsSchema.parse(req.body);
-        const settings = await updateSettingsService(getAuthenticatedUserId(req), name);
+        const changes = updateSettingsSchema.parse(req.body);
+        const settings = await updateSettingsService(getAuthenticatedUserId(req), changes);
         ApiResponse.ok<SettingsResponseDTO>(res, settings, "Configuración guardada");
     };
 

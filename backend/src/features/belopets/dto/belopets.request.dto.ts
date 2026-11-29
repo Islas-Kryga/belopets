@@ -11,6 +11,11 @@ export const proposalIdParamsSchema = z.object({
     id: z.string().trim().min(1).max(64),
 });
 
+/** Query de `GET /proposals`: `since` (ISO) trae solo lo que cambió después. */
+export const listProposalsQuerySchema = z.object({
+    since: z.iso.datetime({ offset: true }).optional(),
+});
+
 /** Body de `POST /pause-all`. */
 export const pauseAllSchema = z.object({
     paused: z.boolean(),
@@ -46,6 +51,8 @@ export const ruleUpdateSchema = z.discriminatedUnion("petType", [
 /** Body de `PATCH /settings`. El belotag no se cambia (se ignora si llega). */
 export const updateSettingsSchema = z.object({
     name: z.string().trim().min(1).max(60).optional(),
+    /** Se acepta para responder con un error claro: el servidor nunca lo apaga. */
+    requireApproval: z.boolean().optional(),
 });
 
 /** Params de `/custom-pets/:id`. */

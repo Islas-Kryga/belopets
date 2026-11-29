@@ -7,7 +7,7 @@ import type {
     PetResponseDTO,
     ProposalResponseDTO,
 } from "../dto/index.js";
-import { PET_CATALOG } from "../engine/catalog.js";
+import { BOX_GOALS, PET_CATALOG } from "../engine/catalog.js";
 import type { BoxId, CustomPet, PetConfig, PetType, Proposal } from "../types/index.js";
 
 const ACTORS: readonly string[] = ["piggie", "spike", "taxie", "auditor", "belo"];
@@ -15,7 +15,8 @@ const ACTORS: readonly string[] = ["piggie", "spike", "taxie", "auditor", "belo"
 const BOXES: Record<BoxId, Omit<BoxResponseDTO, "amount">> = {
     disponible: { id: "disponible", name: "Libre", group: "disponible", petType: null },
     impuestos: { id: "impuestos", name: "Impuestos", group: "reservado", petType: "taxie", note: "Estimación" },
-    rendimiento: { id: "rendimiento", name: "Rindiendo", group: "reservado", petType: "piggie", note: "≈ 4.5% anual · simulado" },
+    rendimiento: { id: "rendimiento", name: "Rindiendo", group: "reservado", petType: "piggie", note: "MEXt 4.50% anual · saldo simulado" },
+    emergencias: { id: "emergencias", name: "Emergencias", group: "reservado", petType: "piggie", note: "Para imprevistos" },
 };
 
 export class BelopetsMapper {
@@ -29,6 +30,8 @@ export class BelopetsMapper {
             can: info.can,
             cannot: info.cannot,
             maxPerMove: config.maxPerMove,
+            dailyCap: config.dailyCap,
+            tools: config.tools,
             mode: config.mode,
             enabled: config.enabled,
             locked: info.locked,
@@ -44,9 +47,13 @@ export class BelopetsMapper {
         return dto;
     }
 
-    /** Siempre las tres cajitas; una cuenta que no existe se muestra en 0. */
+    /** Siempre las cuatro cajitas; una cuenta que no existe se muestra en 0. */
     public static toBoxDTOs(accounts: Partial<Record<BoxId, Account>>): BoxResponseDTO[] {
-        return (Object.keys(BOXES) as BoxId[]).map((id) => ({ ...BOXES[id], amount: accounts[id]?.balance ?? 0 }));
+        return (Object.keys(BOXES) as BoxId[]).map((id) => ({
+            ...BOXES[id],
+            amount: accounts[id]?.balance ?? 0,
+            ...(id === "disponible" ? {} : { goal: BOX_GOALS[id] }),
+        }));
     }
 
     public static toMovementDTO(tx: Transaction): MovementResponseDTO {

@@ -33,6 +33,7 @@ export class BelopetsRoutes extends BaseRoutes<BelopetsController> {
         this.router.post("/proposals/:id/approve", requireUser, c.approveProposal);
         this.router.post("/proposals/:id/reject", requireUser, c.rejectProposal);
         this.router.post("/proposals/:id/undo", requireUser, c.undoProposal);
+        this.router.get("/decisions", requireUser, c.listDecisions);
 
         this.router.post("/pause-all", requireUser, c.pauseAll);
         this.router.get("/status", requireUser, c.getStatus);

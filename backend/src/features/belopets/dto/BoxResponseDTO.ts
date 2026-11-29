@@ -8,4 +8,6 @@ export interface BoxResponseDTO {
     readonly amount: number;
     readonly petType: PetType | null;
     readonly note?: string;
+    /** Meta de la cajita (las reservadas). */
+    readonly goal?: number;
 }

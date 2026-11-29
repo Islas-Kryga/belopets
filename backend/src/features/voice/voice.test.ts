@@ -15,6 +15,7 @@ const { listProposalsService } = await import("../belopets/services/listProposal
 const { approveProposalService } = await import("../belopets/services/approveProposal.service.js");
 const { setPauseAllService } = await import("../belopets/services/setPauseAll.service.js");
 const { balancesOf, loadBoxAccounts } = await import("../belopets/services/loadBoxAccounts.service.js");
+const { formatUSD } = await import("../belopets/engine/money.js");
 
 const user = "valeria";
 const boxes = async () => balancesOf(await loadBoxAccounts(user));
@@ -53,7 +54,7 @@ describe("turnos de Belo Bot (PERSISTENCE=memory, valeria)", () => {
     it("'¿Cuánto tengo libre?' responde con el saldo real", async () => {
         const { disponible } = await boxes();
         const r = await voiceTurnService(user, { text: "¿Cuánto tengo libre?" });
-        assert.match(r.replyText, new RegExp(`Tienes \\$${disponible.toFixed(2).replace(".", "\\.")} libres`));
+        assert.ok(r.replyText.startsWith(`Tienes ${formatUSD(disponible)} libres`));
     });
 
     it("'me llegó un pago': Taxie y Piggie proponen, monto y saldo después, propuesta en pantalla", async () => {
@@ -77,7 +78,7 @@ describe("turnos de Belo Bot (PERSISTENCE=memory, valeria)", () => {
         await approveProposalService(user, taxie.id);
         const r = await voiceTurnService(user, { text: "", approvedProposalId: taxie.id });
         const { disponible } = await boxes();
-        assert.equal(r.replyText, `Listo. Taxie separó $75 para impuestos. Te quedan $${disponible.toFixed(2)} libres.`);
+        assert.equal(r.replyText, `Listo. Taxie separó $75 para impuestos. Te quedan ${formatUSD(disponible)} libres.`);
     });
 
     it("en pausa no propone ni aprueba", async () => {

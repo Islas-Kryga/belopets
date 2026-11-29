@@ -1,14 +1,22 @@
 import type { TransactionType } from "../../../core/db/index.js";
-import { AccountNotFoundError } from "../../accounts/errors/index.js";
-import { accountsRepository } from "../../accounts/index.js";
+import { InternalError } from "../../../core/http/errors/index.js";
+import { beloMcp } from "../../beloMcp/index.js";
+import type { McpOperation } from "../../beloMcp/index.js";
 import { transactionsRepository } from "../../transactions/index.js";
 import type { Transaction } from "../../transactions/index.js";
 import { InsufficientBalanceError } from "../errors/index.js";
-import { loadBoxAccounts } from "./loadBoxAccounts.service.js";
+
+/** El movimiento recién registrado por el MCP, para devolverlo al frontend. */
+export const findMovement = async (userId: string, id: string | null): Promise<Transaction> => {
+    const tx = (await transactionsRepository.findByUserId(userId, 50)).find((t) => t.id === id);
+    if (!tx) throw new InternalError("No encontramos el movimiento que se acaba de registrar.");
+    return tx;
+};
 
 /**
- * Movimiento que hace el propio usuario sobre su saldo libre (ingresar, enviar,
- * convertir). No pasa por los pets: es una acción directa suya. Datos simulados.
+ * Movimiento que hace el propio usuario sobre su saldo libre (ingresar,
+ * enviar). No pasa por los pets: es una acción directa suya, aprobada por él,
+ * ejecutada por el MCP de Belo. Datos simulados.
  *
  * @throws {InsufficientBalanceError} si dejaría el saldo libre en negativo.
  */
@@ -17,22 +25,12 @@ export const applyWalletMovement = async (
     delta: number,
     entry: { readonly type: TransactionType; readonly description: string; readonly note: string },
 ): Promise<Transaction> => {
-    const { disponible } = await loadBoxAccounts(userId);
-    if (!disponible) throw new AccountNotFoundError("debito");
-
-    const moved = await accountsRepository.applyDeltas(userId, [{ accountId: disponible.id, delta }]);
-    if (!moved) throw new InsufficientBalanceError("No te alcanza el saldo libre para ese monto.");
-
-    return transactionsRepository.create({
-        userId,
-        accountId: disponible.id,
-        type: entry.type,
-        description: entry.description,
-        category: null,
-        amount: delta,
-        currency: disponible.currency,
-        occurredAt: new Date(),
-        agent: null,
-        note: entry.note,
-    });
+    const amount = Math.abs(delta);
+    const operation: McpOperation =
+        delta >= 0
+            ? { kind: "deposit", toKind: "debito", amount }
+            : { kind: "pay", fromKind: "debito", amount, payee: entry.description };
+    const receipt = await beloMcp.executeApprovedOperation(userId, operation, { by: "user" }, { ...entry, agent: null });
+    if (!receipt) throw new InsufficientBalanceError("No te alcanza el saldo libre para ese monto.");
+    return findMovement(userId, receipt.transactionId);
 };

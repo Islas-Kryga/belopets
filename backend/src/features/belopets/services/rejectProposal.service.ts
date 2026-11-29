@@ -1,6 +1,6 @@
 import { transactionsRepository } from "../../transactions/index.js";
 import { PET_LEDGER } from "../engine/catalog.js";
-import { ProposalNotPendingError } from "../errors/index.js";
+import { AlreadyResolvedError } from "../errors/index.js";
 import {
     findProposal,
     getBelopetsState,
@@ -14,7 +14,7 @@ import type { Proposal } from "../types/index.js";
 export const rejectProposalService = async (userId: string, id: string): Promise<Proposal> => {
     const state = getBelopetsState(userId);
     const proposal = findProposal(state, id);
-    if (proposal.status !== "pending" || !lockProposal(id)) throw new ProposalNotPendingError(id);
+    if (proposal.status !== "pending" || !lockProposal(id)) throw new AlreadyResolvedError();
 
     try {
         const { type, agent } = PET_LEDGER[proposal.petType];
@@ -32,7 +32,7 @@ export const rejectProposalService = async (userId: string, id: string): Promise
             note: "Lo rechazaste, así que no se movió nada.",
         });
 
-        const rejected: Proposal = { ...proposal, status: "rejected", auditorBlocked: null };
+        const rejected: Proposal = { ...proposal, status: "rejected", auditorBlocked: null, updatedAt: new Date().toISOString() };
         replaceProposal(state, rejected);
         return rejected;
     } finally {

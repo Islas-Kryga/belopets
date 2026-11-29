@@ -1,51 +1,85 @@
+import { BELOPETS_DEMO_USER_ID, DEMO_ACCOUNTS } from "../../../core/db/seeds/demoData.js";
+import { dayOf, spentOn } from "../engine/auditor.js";
+import { BOX_BY_KIND, BOX_GOALS, DEMO_INCOME, PET_DEFAULTS } from "../engine/catalog.js";
+import { round2 } from "../engine/money.js";
+import { buildPlan } from "../engine/rules.js";
 import { ProposalNotFoundError } from "../errors/index.js";
-import type { BelopetsState, PetConfig, PetType, Proposal } from "../types/index.js";
+import type { BelopetsState, BoxId, PetConfig, PetType, Proposal, WorkerPetType } from "../types/index.js";
 
 /**
- * Estado Belopets por usuario (pets, reglas, suscripciones, propuestas, pausa).
- *
- * Vive en memoria igual que `agents/approvals/pendingApprovals.ts`: se pierde
- * al reiniciar y no sirve con varias instancias. El dinero y el historial sí
- * van por los repositorios de `accounts` y `transactions`.
+ * Estado Belopets por usuario (pets, reglas, suscripciones, pagos fijos,
+ * propuestas, pausa). Vive en memoria: se pierde al reiniciar y no sirve con
+ * varias instancias. El dinero y el historial van por el MCP de Belo.
  * ponytail: Map en memoria; tablas MySQL cuando haga falta sobrevivir reinicios.
  */
-const pet = (type: PetType, maxPerMove: number): PetConfig => ({
+const pet = (type: PetType): PetConfig => ({
     type,
     enabled: true,
-    maxPerMove,
+    ...PET_DEFAULTS[type],
     mode: type === "auditor" ? "cauteloso" : "equilibrado",
 });
 
-const initialState = (): BelopetsState => ({
-    pets: {
-        piggie: pet("piggie", 200),
-        spike: pet("spike", 200),
-        taxie: pet("taxie", 200),
-        auditor: pet("auditor", 0),
-    },
-    rules: {
-        taxie: { percent: 15 },
-        piggie: { minFree: 300, maxToYield: 100, mode: "equilibrado" },
-        spike: { duplicates: true, unused: false, unusual: false },
-    },
-    // Datos simulados: Música+ cobrada dos veces es el caso del guion.
-    subscriptions: [
-        { id: "s-musica", name: "Música+", amount: 9.99, chargesThisMonth: 2, daysSinceLastUse: 1, duplicateFrozen: false },
-        { id: "s-video", name: "Cine en casa", amount: 7.5, chargesThisMonth: 1, daysSinceLastUse: 74, duplicateFrozen: false },
-        { id: "s-nube", name: "Nube de fotos", amount: 2.99, chargesThisMonth: 1, daysSinceLastUse: 3, duplicateFrozen: false },
-    ],
-    proposals: [],
-    paused: false,
-    customPets: [],
-    displayName: null,
-});
+/** Saldos del seed, para armar la primera tanda sin esperar a la base. */
+const seedBalances = (userId: string): Record<BoxId, number> => {
+    const balances: Record<BoxId, number> = { disponible: 0, impuestos: 0, rendimiento: 0, emergencias: 0 };
+    for (const account of DEMO_ACCOUNTS) {
+        const box = BOX_BY_KIND[account.kind];
+        if (account.userId === userId && box) balances[box] = account.balance;
+    }
+    return balances;
+};
+
+const initialState = (userId: string, now = new Date()): BelopetsState => {
+    const state: BelopetsState = {
+        pets: { piggie: pet("piggie"), spike: pet("spike"), taxie: pet("taxie"), auditor: pet("auditor") },
+        rules: {
+            taxie: { percent: 15 },
+            piggie: { minFree: 300, maxToYield: 100, mode: "equilibrado" },
+            spike: { duplicates: true, unused: false, unusual: false },
+        },
+        // Datos simulados: Música+ cobrada dos veces es el caso del guion.
+        subscriptions: [
+            { id: "s-musica", name: "Música+", amount: 9.99, chargesThisMonth: 2, daysSinceLastUse: 1, duplicateFrozen: false, cancelled: false },
+            { id: "s-video", name: "Cine en casa", amount: 7.5, chargesThisMonth: 1, daysSinceLastUse: 74, duplicateFrozen: false, cancelled: false },
+            { id: "s-nube", name: "Nube de fotos", amount: 2.99, chargesThisMonth: 1, daysSinceLastUse: 3, duplicateFrozen: false, cancelled: false },
+        ],
+        bills: [
+            { id: "b-arriendo", name: "Arriendo de diciembre", amount: 250, previousAmount: 250, dueInDays: 9, paid: false },
+            { id: "b-internet", name: "Internet", amount: 30, previousAmount: 25, dueInDays: 12, paid: false },
+        ],
+        proposals: [],
+        skipped: [],
+        spentToday: { date: dayOf(now), total: 0, byPet: {} },
+        paused: false,
+        customPets: [],
+        displayName: null,
+    };
+
+    // Guion: Valeria acaba de recibir $500 de Estudio Nube y sus pets ya propusieron.
+    if (userId === BELOPETS_DEMO_USER_ID) {
+        const plan = buildPlan({
+            income: DEMO_INCOME.amount,
+            balances: seedBalances(userId),
+            rules: state.rules,
+            pets: state.pets,
+            subscriptions: state.subscriptions,
+            bills: state.bills,
+            goals: BOX_GOALS,
+            pending: [],
+            now,
+        });
+        state.proposals = plan.proposals;
+        state.skipped = plan.skipped;
+    }
+    return state;
+};
 
 const states = new Map<string, BelopetsState>();
 
 export function getBelopetsState(userId: string): BelopetsState {
     let state = states.get(userId);
     if (!state) {
-        state = initialState();
+        state = initialState(userId);
         states.set(userId, state);
     }
     return state;
@@ -59,6 +93,16 @@ export function findProposal(state: BelopetsState, id: string): Proposal {
 
 export function replaceProposal(state: BelopetsState, next: Proposal): void {
     state.proposals = state.proposals.map((p) => (p.id === next.id ? next : p));
+}
+
+/** Suma (o resta, al deshacer) lo que un pet movió hoy, para los topes diarios. */
+export function addSpent(state: BelopetsState, petType: WorkerPetType, amount: number, now = new Date()): void {
+    const today = spentOn(state.spentToday, now);
+    state.spentToday = {
+        date: today.date,
+        total: round2(Math.max(0, today.total + amount)),
+        byPet: { ...today.byPet, [petType]: round2(Math.max(0, (today.byPet[petType] ?? 0) + amount)) },
+    };
 }
 
 /**

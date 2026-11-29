@@ -66,9 +66,10 @@ export const DEMO_ACCOUNTS: readonly DemoAccount[] = [
     { userId: "ana", kind: "tarjeta", alias: "Tarjeta Belo", balance: 0 },
     { userId: "beto", kind: "debito", alias: "Cuenta principal", balance: 2350.75 },
     // Saldos = resultado de los movimientos demo de valeria (ver abajo).
-    { userId: BELOPETS_DEMO_USER_ID, kind: "debito", alias: "Libre", balance: 272.22, currency: "USD" },
+    { userId: BELOPETS_DEMO_USER_ID, kind: "debito", alias: "Libre", balance: 500, currency: "USD" },
     { userId: BELOPETS_DEMO_USER_ID, kind: "impuestos", alias: "Impuestos", balance: 108, currency: "USD" },
     { userId: BELOPETS_DEMO_USER_ID, kind: "ahorro", alias: "Rindiendo", balance: 150, currency: "USD" },
+    { userId: BELOPETS_DEMO_USER_ID, kind: "emergencias", alias: "Emergencias", balance: 300, currency: "USD" },
 ];
 
 /* ------------------------------ movimientos ------------------------------ */
@@ -179,12 +180,16 @@ export const DEMO_TRANSACTIONS: readonly DemoTransaction[] = [
         "Lo enviaste tú. Los pets nunca envían dinero a otras cuentas."),
     usd("tx-val-05", "expense", "Cine en casa mensual", -7.5, "2026-11-20T14:00:00.000Z", null,
         "Spike notó que no la usas hace más de 2 meses."),
-    usd("tx-val-06", "expense", "Supermercado Central", -42.3, "2026-11-26T01:40:00.000Z", null,
+    usd("tx-val-06", "expense", "Supermercado Central", -64.52, "2026-11-26T01:40:00.000Z", null,
         "Consumo diario que pagaste tú."),
     usd("tx-val-07", "expense", "Música+ mensual", -9.99, "2026-11-27T16:12:00.000Z", null,
         "Cobro de tu suscripción del mes."),
     usd("tx-val-08", "expense", "Música+ mensual · 2º cobro", -9.99, "2026-11-27T16:14:00.000Z", null,
         "Mismo monto dos minutos después: posible cobro duplicado."),
+    usd("tx-val-09", "expense", "Arriendo de noviembre", -250, "2026-11-21T13:00:00.000Z", null,
+        "Pago fijo del mes que hiciste tú."),
+    usd("tx-val-10", "income", "Pago de Estudio Nube", 500, "2026-11-28T14:00:00.000Z", "Belo",
+        "Te acaba de llegar este pago. Belo Bot les pasó la tarea a tus pets."),
 ];
 
 /* ------------------------------ subagentes ------------------------------ */

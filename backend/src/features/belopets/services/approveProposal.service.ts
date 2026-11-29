@@ -1,16 +1,8 @@
-import { AccountNotFoundError } from "../../accounts/errors/index.js";
-import { accountsRepository } from "../../accounts/index.js";
-import { transactionsRepository } from "../../transactions/index.js";
-import { audit } from "../engine/auditor.js";
-import { PET_CATALOG, PET_LEDGER } from "../engine/catalog.js";
+import { audit, auditContextOf } from "../engine/auditor.js";
+import { movesMoney } from "../engine/rules.js";
+import { AlreadyResolvedError, fromAuditIssue, PausedError } from "../errors/index.js";
 import {
-    AuditorBlockedError,
-    BelopetsPausedError,
-    InsufficientBalanceError,
-    PetDisabledError,
-    ProposalNotPendingError,
-} from "../errors/index.js";
-import {
+    addSpent,
     findProposal,
     getBelopetsState,
     lockProposal,
@@ -19,73 +11,44 @@ import {
 } from "../state/belopetsStore.js";
 import type { Proposal } from "../types/index.js";
 import { balancesOf, loadBoxAccounts } from "./loadBoxAccounts.service.js";
+import type { BoxAccounts } from "./loadBoxAccounts.service.js";
+import { executeProposal } from "./proposalEffects.service.js";
+
+/** Propuesta resuelta + cajitas al día, para que la pantalla no espere otra lectura. */
+export interface ProposalResult {
+    readonly proposal: Proposal;
+    readonly boxes: BoxAccounts;
+}
 
 /**
  * Ejecuta una propuesta aprobada por el usuario. Es el ÚNICO camino por el que
- * un pet mueve dinero, y el Auditor revisa otra vez justo antes.
+ * un pet mueve dinero: pausa, candado, Auditor otra vez y recién ahí el MCP.
  */
-export const approveProposalService = async (userId: string, id: string): Promise<Proposal> => {
+export const approveProposalService = async (userId: string, id: string, now = new Date()): Promise<ProposalResult> => {
     const state = getBelopetsState(userId);
-    if (state.paused) throw new BelopetsPausedError();
+    if (state.paused) throw new PausedError();
 
     const proposal = findProposal(state, id);
-    if (proposal.status !== "pending" || !lockProposal(id)) throw new ProposalNotPendingError(id);
+    if (proposal.status !== "pending" || !lockProposal(id)) throw new AlreadyResolvedError();
 
     try {
-        if (!state.pets[proposal.petType].enabled) {
-            throw new PetDisabledError(proposal.petType, PET_CATALOG[proposal.petType].name);
-        }
+        const issue = audit(proposal, auditContextOf(state, balancesOf(await loadBoxAccounts(userId)), now));
+        if (issue) throw fromAuditIssue(issue);
 
-        const boxes = await loadBoxAccounts(userId);
-        const blocked = audit(proposal, state, balancesOf(boxes));
-        if (blocked) throw new AuditorBlockedError(id, blocked);
+        const receipt = await executeProposal(userId, state, proposal);
+        if (movesMoney(proposal.effect)) addSpent(state, proposal.petType, proposal.amount, now);
 
-        const { type, agent } = PET_LEDGER[proposal.petType];
-        const effect = proposal.effect;
-        let accountId: string | null = null;
-        let currency = boxes.disponible?.currency ?? "USD";
-
-        if (effect.kind === "move") {
-            const from = boxes[effect.from];
-            const to = boxes[effect.to];
-            if (!from || !to) throw new AccountNotFoundError(!from ? effect.from : effect.to);
-
-            const moved = await accountsRepository.applyDeltas(userId, [
-                { accountId: from.id, delta: -effect.amount },
-                { accountId: to.id, delta: effect.amount },
-            ]);
-            if (!moved) throw new InsufficientBalanceError();
-            accountId = from.id;
-            currency = from.currency;
-        } else {
-            state.subscriptions = state.subscriptions.map((s) =>
-                s.id === effect.subscriptionId ? { ...s, duplicateFrozen: true, chargesThisMonth: 1 } : s,
-            );
-        }
-
-        // Congelar no mueve saldo: el monto queda solo como referencia del cobro.
-        const movement = await transactionsRepository.create({
-            userId,
-            accountId,
-            type,
-            description: proposal.doneTitle,
-            category: null,
-            amount: -proposal.amount,
-            currency,
-            occurredAt: new Date(),
-            agent,
-            note: proposal.doneWhy,
-        });
-
+        const at = now.toISOString();
         const approved: Proposal = {
             ...proposal,
             status: "approved",
-            approvedAt: new Date().toISOString(),
-            movementId: movement.id,
+            approvedAt: at,
+            updatedAt: at,
+            movementId: receipt.transactionId,
             auditorBlocked: null,
         };
         replaceProposal(state, approved);
-        return approved;
+        return { proposal: approved, boxes: await loadBoxAccounts(userId) };
     } finally {
         unlockProposal(id);
     }
