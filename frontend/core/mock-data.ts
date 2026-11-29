@@ -99,6 +99,18 @@ const initialPets = (): Pet[] => [
     locked: false,
   },
   {
+    type: 'pulpi',
+    name: 'Pulpi',
+    job: 'Contabilidad',
+    description: 'Organiza tus movimientos y te hace resúmenes contables.',
+    can: ['Organizar tus movimientos', 'Resúmenes contables'],
+    cannot: ['Mover dinero'],
+    maxPerMove: 0,
+    mode: 'cauteloso',
+    enabled: true,
+    locked: false,
+  },
+  {
     type: 'auditor',
     name: 'Auditor',
     job: 'Revisa todo antes que tú',
@@ -261,7 +273,8 @@ const createDB = (): MockDB => ({
   rules: initialRules(),
   boxes: initialBoxes(),
   subscriptions: initialSubscriptions(),
-  proposals: { taxie: pending(), piggie: pending(), spike: pending() },
+  // Pulpi nunca propone (solo lectura): su estado existe solo para el tipo.
+  proposals: { taxie: pending(), piggie: pending(), spike: pending(), pulpi: pending() },
   movements: [
     {
       id: 'm-income',
@@ -317,6 +330,7 @@ function validAmount(amount: unknown, max?: number) {
 
 function buildProposal(type: WorkerPetType): Proposal | null {
   const state = db.proposals[type]
+  if (type === 'pulpi') return null // Pulpi es solo lectura: nunca propone.
   const free = box('disponible').amount
   const base = {
     id: `p-${type}`,

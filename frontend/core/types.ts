@@ -1,4 +1,4 @@
-export type PetType = 'piggie' | 'spike' | 'taxie' | 'auditor'
+export type PetType = 'piggie' | 'spike' | 'taxie' | 'auditor' | 'pulpi'
 export type WorkerPetType = Exclude<PetType, 'auditor'>
 export type ActorType = PetType | 'belo' | 'user'
 export type PetMode = 'cauteloso' | 'equilibrado' | 'intenso'

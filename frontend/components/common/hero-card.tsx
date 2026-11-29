@@ -10,6 +10,7 @@ import { cn } from '@/lib/utils'
 export function HeroCard({
   gradient,
   image,
+  fallbackIcon,
   children,
   badge,
   grayscale,
@@ -17,7 +18,9 @@ export function HeroCard({
   contentClassName,
 }: {
   gradient: readonly [string, string]
-  image: string
+  image?: string
+  /** Shown instead of the mascot image when the pet has no image file. */
+  fallbackIcon?: React.ReactNode
   children: React.ReactNode
   badge?: React.ReactNode
   grayscale?: boolean
@@ -65,14 +68,24 @@ export function HeroCard({
             transition={{ type: 'spring', stiffness: 260, damping: 18 }}
             className="size-24 sm:size-28"
           >
-            <motion.img
-              src={image}
-              alt=""
-              draggable={false}
-              className="size-full object-contain"
-              animate={reduceMotion ? undefined : { y: [0, -5, 0] }}
-              transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
-            />
+            {fallbackIcon ? (
+              <motion.div
+                animate={reduceMotion ? undefined : { y: [0, -5, 0] }}
+                transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
+                className="flex size-full items-center justify-center text-white/80 [&_svg]:size-20 sm:[&_svg]:size-24"
+              >
+                {fallbackIcon}
+              </motion.div>
+            ) : image ? (
+              <motion.img
+                src={image}
+                alt=""
+                draggable={false}
+                className="size-full object-contain"
+                animate={reduceMotion ? undefined : { y: [0, -5, 0] }}
+                transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
+              />
+            ) : null}
           </motion.div>
         </div>
       </div>
