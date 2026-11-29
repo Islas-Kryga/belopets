@@ -3,6 +3,7 @@ import { BeloBotCard } from '@/features/belo-bot/belo-bot-card'
 import { AntExpenses } from '@/features/home/ant-expenses'
 import { BalanceCard } from '@/features/home/balance-card'
 import { MoneySummary } from '@/features/home/money-summary'
+import { Simulator } from '@/features/home/simulator'
 import { RecentTransactions } from '@/features/wallet/recent-transactions'
 import { WalletActions } from '@/features/wallet/wallet-actions'
 
@@ -16,6 +17,7 @@ export default function WalletPage() {
         <WalletActions />
         <PendingProposals />
         <AntExpenses />
+        <Simulator />
         <RecentTransactions limit={6} />
         <BeloBotCard />
       </div>
