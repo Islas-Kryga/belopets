@@ -30,7 +30,7 @@ export function PetDetails({
   cannot: string[]
   limit: number
   mode: PetMode
-  rule: string
+  rule: string | null
   enabled: boolean
   onToggle: () => void
   onModeChange: (mode: PetMode) => void
@@ -65,16 +65,18 @@ export function PetDetails({
       </div>
 
       <dl className="flex flex-col gap-3 border-t border-border pt-3 text-sm">
-        <div className="flex flex-col gap-1.5">
-          <dt>
-            <Overline as="span">Regla activa</Overline>
-          </dt>
-          <dd>
-            <Chip icon={<ListChecks aria-hidden />} className="font-medium whitespace-normal">
-              {rule}
-            </Chip>
-          </dd>
-        </div>
+        {rule ? (
+          <div className="flex flex-col gap-1.5">
+            <dt>
+              <Overline as="span">Regla activa</Overline>
+            </dt>
+            <dd>
+              <Chip icon={<ListChecks aria-hidden />} className="font-medium whitespace-normal">
+                {rule}
+              </Chip>
+            </dd>
+          </div>
+        ) : null}
         <div className="flex items-center justify-between gap-3">
           <dt>
             <Overline as="span">Tope</Overline>

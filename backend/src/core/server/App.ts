@@ -4,6 +4,7 @@ import express, {
 import { errorHandler, notFoundHandler } from "../http/errors/index.js";
 import { cors } from "../http/middlewares/cors.js";
 import { ApiRouter } from "../routes/ApiRouter.js";
+import { FrontendBridgeRoutes } from "../../features/frontend-bridge/routes/FrontendBridgeRoutes.js";
 
 export class App {
   public readonly instance: Application;
@@ -27,6 +28,9 @@ export class App {
 
   private configureRoutes(): void {
     this.instance.use("/api/", new ApiRouter().router);
+    // Puente del frontend: el frontend llama `${API_URL}/pets`, `/proposals`,
+    // etc. SIN prefijo `/api`, así que estas rutas van en la raíz.
+    this.instance.use(new FrontendBridgeRoutes().router);
   }
 
   /**

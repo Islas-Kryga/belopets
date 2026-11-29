@@ -12,6 +12,8 @@ export const metadata: Metadata = {
   description:
     'Belopets son agentes con forma de mascota que administran tu billetera belo con reglas claras, aprobación humana y explicaciones simples.',
   generator: 'v0.app',
+  manifest: '/manifest.json',
+  appleWebApp: { capable: true, title: 'Belopets' },
   icons: {
     icon: [
       { url: '/icon-light-32x32.png', media: '(prefers-color-scheme: light)' },

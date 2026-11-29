@@ -1,8 +1,9 @@
 import { formatUSDShort } from '@/core/format'
 import type { RuleSet, WorkerPetType } from '@/core/types'
 
-/** One readable line with the active rule of a pet, e.g. "15% de cada pago a impuestos". */
-export function ruleSummary(type: WorkerPetType, rules: RuleSet | undefined): string {
+/** One readable line with the active rule of a pet, e.g. "15% de cada pago a impuestos". Null when the pet has no rules (Pulpi). */
+export function ruleSummary(type: WorkerPetType, rules: RuleSet | undefined): string | null {
+  if (type === 'pulpi') return null
   if (!rules) return '…'
   if (type === 'taxie') return `${rules.taxie.percent}% de cada pago a impuestos`
   if (type === 'piggie')

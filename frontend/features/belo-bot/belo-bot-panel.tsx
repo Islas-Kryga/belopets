@@ -53,6 +53,7 @@ const TASKS: Record<WorkerPetType, string> = {
   taxie: 'Separar los impuestos de tu pago',
   piggie: 'Buscar plata quieta para que rinda',
   spike: 'Revisar cobros duplicados o raros',
+  pulpi: 'Organizar tus movimientos y hacer resúmenes',
 }
 
 const STATUS_LABEL: Record<Proposal['status'], { label: string; className: string }> = {
@@ -178,10 +179,10 @@ function BeloBotPanel({ open, onOpenChange }: { open: boolean; onOpenChange: (op
         <SheetHeader className="flex-row items-center gap-3 p-5 pb-3">
           <IconTile icon="belo" size="lg" />
           <div>
-            <SheetTitle className="text-lg font-bold">Belo Bot</SheetTitle>
+            <SheetTitle className="text-lg font-bold">Pupi</SheetTitle>
             <SheetDescription className="flex items-center gap-1.5">
               <span aria-hidden className="size-1.5 rounded-full bg-primary" />
-              Orquestando {3 + customPets.length} pets · Tu agente general
+              Belo Bot · Orquestando {4 + customPets.length} pets
             </SheetDescription>
           </div>
         </SheetHeader>
@@ -241,7 +242,7 @@ function BeloBotPanel({ open, onOpenChange }: { open: boolean; onOpenChange: (op
             <div>
               <h3 className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">Le pasé cada tarea a</h3>
               <ul className="mt-3 flex flex-col gap-2">
-                {(['taxie', 'piggie', 'spike'] as const).map((type) => {
+                {(['taxie', 'piggie', 'spike', 'pulpi'] as const).map((type) => {
                   const proposal = proposals.find((p) => p.petType === type)
                   const s = proposal ? STATUS_LABEL[proposal.status] : null
                   return (

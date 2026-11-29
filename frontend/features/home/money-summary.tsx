@@ -76,6 +76,21 @@ export function MoneySummary() {
           ))}
         </div>
       </div>
+      {(() => {
+        const yielding = boxes.find((b) => b.id === 'rendimiento')?.amount ?? 0
+        const yearly = Math.round(yielding * 0.045)
+        return (
+          <Card className="mt-2">
+            <p className="text-sm font-semibold">¿Qué habría pasado?</p>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Si esos {formatUSDShort(yielding)} se quedaban quietos en tu cuenta: $0 al año.
+            </p>
+            <p className="mt-1 text-sm">
+              Con Piggie al 4.50% (MEXt): ≈ {formatUSDShort(yearly)} al año.
+            </p>
+          </Card>
+        )
+      })()}
     </section>
   )
 }

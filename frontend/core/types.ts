@@ -1,4 +1,4 @@
-export type PetType = 'piggie' | 'spike' | 'taxie' | 'auditor'
+export type PetType = 'piggie' | 'spike' | 'taxie' | 'auditor' | 'pulpi'
 export type WorkerPetType = Exclude<PetType, 'auditor'>
 export type ActorType = PetType | 'belo' | 'user'
 export type PetMode = 'cauteloso' | 'equilibrado' | 'intenso'
@@ -15,6 +15,10 @@ export interface Pet {
   mode: PetMode
   enabled: boolean
   locked: boolean
+  /** Nivel del pet: sube cuando cumples tus reglas varias quincenas seguidas. */
+  level?: number
+  /** Quincenas seguidas cumpliendo las reglas. */
+  streakWeeks?: number
 }
 
 /** A tool a pet can use. Tools that move money always need the user's approval. */
@@ -117,20 +121,61 @@ export interface Movement {
   status: 'done' | 'rejected' | 'undone'
 }
 
+/** Propuesta proactiva de Pupi: convertir solo lo necesario para la semana, con tu aprobación. */
+export interface ProactiveConversion {
+  id: string
+  petType: 'belo'
+  kind: 'conversion'
+  amount: number
+  currency: string
+  rate: number
+  reason: string
+  fxHint: string
+}
+
 export interface Subscription {
   id: string
   name: string
   amount: number
+  /** Precio mensual anterior, cuando subió de precio. */
+  previousAmount?: number
   chargesThisMonth: number
   daysSinceLastUse: number
   duplicateFrozen: boolean
+  /** Días que faltan para el próximo cobro. Opcional: el backend real puede no mandarlo. */
+  nextChargeInDays?: number
 }
 
 export interface Status {
   paused: boolean
 }
 
+/** One line of the monthly pets debate. */
+export interface DebateLine {
+  pet: WorkerPetType | 'auditor'
+  text: string
+}
+
+/** The end-of-month debate: the pets discuss the month's stats and deliver a report. */
+export interface MonthlyDebate {
+  month: string
+  lines: DebateLine[]
+  report: {
+    spentLess: number
+    subscriptionsMore: number
+    incomeDown: boolean
+    saved: number
+  }
+}
+
 export interface Settings {
   name: string
   belotag: string
+  /** Tope total que los pets pueden mover en un día (USD). */
+  maxPerDay: number
+  /** Candado: ningún pet mueve dinero sin tu aprobación. Siempre true; no se puede apagar. */
+  requireApproval: boolean
+  streakQuincenas?: number
+  streakDaysLeft?: number
+  streakXp?: number
 }
