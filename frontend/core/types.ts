@@ -184,6 +184,10 @@ export interface Settings {
   fxAlertEnabled?: boolean
   /** Umbral de la alerta: avisa cuando 1 USD₮ valga menos de esto en MXN. */
   fxAlertThreshold?: number
+  /** Piggie aparta solo a Rindiendo cada quincena. */
+  autoDepositRindiendo?: boolean
+  /** Taxie separa solo los impuestos de cada pago. */
+  autoDepositImpuestos?: boolean
 }
 
 /** Cotización USD₮ → moneda local (simulada con la tasa del demo). */

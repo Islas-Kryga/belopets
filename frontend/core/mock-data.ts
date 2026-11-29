@@ -294,7 +294,7 @@ const createDB = (): MockDB => ({
     ...pastMovements(),
   ],
   status: { paused: false },
-  settings: { name: 'Valeria', belotag: '$valeria', maxPerDay: 1000, requireApproval: true, streakQuincenas: 3, streakDaysLeft: 4, streakXp: 150, whatsappReports: true, fxAlertEnabled: true, fxAlertThreshold: 17.5 },
+  settings: { name: 'Valeria', belotag: '$valeria', maxPerDay: 1000, requireApproval: true, streakQuincenas: 3, streakDaysLeft: 4, streakXp: 150, whatsappReports: true, fxAlertEnabled: true, fxAlertThreshold: 17.5, autoDepositRindiendo: false, autoDepositImpuestos: true },
   referral: initialReferral(),
   dailyChallenge: initialDailyChallenge(),
   missions: initialMissions(),

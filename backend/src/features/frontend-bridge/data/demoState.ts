@@ -89,6 +89,8 @@ export interface Settings {
     whatsappReports?: boolean;
     fxAlertEnabled?: boolean;
     fxAlertThreshold?: number;
+    autoDepositRindiendo?: boolean;
+    autoDepositImpuestos?: boolean;
 }
 
 export interface ReferralMission {
@@ -220,7 +222,7 @@ const rules: RuleSet = {
     spike: { duplicates: true, unused: false, unusual: false },
 };
 
-const settings: Settings = { name: "Valeria", belotag: "$valeria", maxPerDay: 1000, requireApproval: true, streakQuincenas: 3, streakDaysLeft: 4, streakXp: 150, whatsappReports: true, fxAlertEnabled: true, fxAlertThreshold: 17.5 };
+const settings: Settings = { name: "Valeria", belotag: "$valeria", maxPerDay: 1000, requireApproval: true, streakQuincenas: 3, streakDaysLeft: 4, streakXp: 150, whatsappReports: true, fxAlertEnabled: true, fxAlertThreshold: 17.5, autoDepositRindiendo: false, autoDepositImpuestos: true };
 
 const referral: Referral = {
     code: "$valeria",
@@ -507,6 +509,8 @@ export const demoState = {
         if (typeof body?.requireApproval === "boolean") settings.requireApproval = body.requireApproval;
         if (typeof body?.whatsappReports === "boolean") settings.whatsappReports = body.whatsappReports;
         if (typeof body?.fxAlertEnabled === "boolean") settings.fxAlertEnabled = body.fxAlertEnabled;
+        if (typeof body?.autoDepositRindiendo === "boolean") settings.autoDepositRindiendo = body.autoDepositRindiendo;
+        if (typeof body?.autoDepositImpuestos === "boolean") settings.autoDepositImpuestos = body.autoDepositImpuestos;
         if (typeof body?.fxAlertThreshold === "number" && body.fxAlertThreshold >= 15 && body.fxAlertThreshold <= 20) {
             settings.fxAlertThreshold = body.fxAlertThreshold;
         }
