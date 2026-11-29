@@ -4,7 +4,6 @@ import express, {
 import { errorHandler, notFoundHandler } from "../http/errors/index.js";
 import { cors } from "../http/middlewares/cors.js";
 import { ApiRouter } from "../routes/ApiRouter.js";
-import { FrontendBridgeRoutes } from "../../features/frontend-bridge/routes/FrontendBridgeRoutes.js";
 
 export class App {
   public readonly instance: Application;
@@ -22,15 +21,15 @@ export class App {
     this.instance.disable("x-powered-by");
     // CORS primero: el preflight debe responderse antes de tocar el body.
     this.instance.use(cors);
-    this.instance.use(express.json({ limit: "100kb" }));
+    this.instance.use(express.json({ limit: "2mb" }));
     this.instance.use(express.urlencoded({ extended: true, limit: "100kb" }));
   }
 
   private configureRoutes(): void {
     this.instance.use("/api/", new ApiRouter().router);
-    // Puente del frontend: el frontend llama `${API_URL}/pets`, `/proposals`,
-    // etc. SIN prefijo `/api`, así que estas rutas van en la raíz.
-    this.instance.use(new FrontendBridgeRoutes().router);
+    // El puente de demo (features/frontend-bridge) NO se monta: duplicaba el
+    // estado y no aplicaba los candados del servidor (topes $500/$1,000,
+    // aprobación fija, 30 s para deshacer). El frontend usa /api (BelopetsRoutes).
   }
 
   /**

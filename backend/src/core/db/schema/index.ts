@@ -10,10 +10,11 @@
 export { accounts, ACCOUNT_KINDS } from "./accounts.js";
 export type { AccountKind, AccountRow, NewAccountRow } from "./accounts.js";
 
-export { transactions, TRANSACTION_TYPES } from "./transactions.js";
+export { transactions, TRANSACTION_STATUSES, TRANSACTION_TYPES } from "./transactions.js";
 export type {
     NewTransactionRow,
     TransactionRow,
+    TransactionStatus,
     TransactionType,
 } from "./transactions.js";
 

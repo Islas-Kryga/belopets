@@ -1,96 +1,142 @@
 'use client'
 
 import { useState } from 'react'
-import Link from 'next/link'
 import { Check, MessageCircle } from 'lucide-react'
 import { toast } from 'sonner'
-import { Card, IconTile, SectionHeader } from '@/components/common'
+import { Card, Chip, IconTile, SectionHeader } from '@/components/common'
 import { Button } from '@/components/ui/button'
-import { ACTOR_NAMES } from '@/core/pets'
-import { MONTHLY_DEBATE } from '@/core/mock-data'
-import { useSettings } from '@/core/hooks/use-belopets'
 import { formatUSD } from '@/core/format'
+import { useMonthlyReport, useWeeklyReport } from '@/core/hooks/use-belopets'
+import { RecommendationItem } from '@/features/home/recommendations'
+import { ACTOR_NAMES } from '@/core/pets'
+import type { MonthlyReport, WeeklyReport } from '@/core/types'
+import { cn } from '@/lib/utils'
 
-/**
- * The monthly pets debate: the pets discuss the month's stats and deliver
- * a final report. WhatsApp only gets the summary — the full debate lives here.
- */
+const TOTALS: { key: keyof MonthlyReport['totals']; label: string; estimate?: boolean }[] = [
+  { key: 'in', label: 'Entró' },
+  { key: 'out', label: 'Salió' },
+  { key: 'taxesSaved', label: 'Separado para impuestos', estimate: true },
+  { key: 'yieldMoved', label: 'Puesto a rendir' },
+  { key: 'yieldEarnedEstimate', label: 'Rendimiento estimado', estimate: true },
+  { key: 'subscriptionsSaved', label: 'Frenado en suscripciones' },
+]
+
+type View = 'mes' | 'semana'
+
+/** Mes o semana (coach semanal): mismas cifras por código y el mismo debate, sobre otro periodo. */
 export function MonthlyDebate() {
+  const [view, setView] = useState<View>('mes')
+  const monthly = useMonthlyReport()
+  const weekly = useWeeklyReport(view === 'semana')
+  const { data: report, error } = view === 'mes' ? monthly : weekly
+
+  return (
+    <div className="flex flex-col gap-6">
+      <div role="tablist" aria-label="Periodo del reporte" className="flex gap-2">
+        {(['mes', 'semana'] as const).map((v) => (
+          <button
+            key={v}
+            role="tab"
+            aria-selected={view === v}
+            onClick={() => setView(v)}
+            className={cn('rounded-full px-4 py-2 text-sm font-medium', view === v ? 'bg-primary text-primary-foreground' : 'bg-tile text-foreground')}
+          >
+            {v === 'mes' ? 'Mi mes' : 'Coach de la semana'}
+          </button>
+        ))}
+      </div>
+      {error ? (
+        <p className="text-sm text-danger">No pudimos armar tu reporte. Intenta de nuevo en un momento.</p>
+      ) : !report ? (
+        <p className="text-sm text-muted-foreground">Tus pets están revisando tus números…</p>
+      ) : (
+        <ReportBody report={report} view={view} />
+      )}
+    </div>
+  )
+}
+
+function ReportBody({ report, view }: { report: MonthlyReport | WeeklyReport; view: View }) {
   const [sent, setSent] = useState(false)
-  const { data: settings } = useSettings()
-  const { month, lines, report } = MONTHLY_DEBATE
-  const whatsappOn = settings?.whatsappReports ?? true
-
-  const whatsappPreview = `Tu mes con tus pets: gastaste ${formatUSD(report.spentLess)} menos y ahorraste ${formatUSD(report.saved)}. Tus pets debatieron tu mes. Toca aquí para ver el debate completo.`
-
-  const sendByWhatsApp = () => {
-    setSent(true)
-    toast('Reporte enviado por WhatsApp')
-  }
+  const { totals } = report
+  const recs = 'recommendations' in report ? report.recommendations : []
+  const whatsappPreview = `${view === 'mes' ? 'Tu mes' : 'Tu semana'} con tus pets (${report.period}): entraron ${formatUSD(totals.in)} y separaste ${formatUSD(totals.taxesSaved)} para impuestos. Toca aquí para ver el debate completo.`
 
   return (
     <div className="flex flex-col gap-8">
-      <Card as="section" padding="lg" aria-label={`Debate de ${month}`}>
-        <SectionHeader title="El debate" aside={<span className="text-sm text-muted-foreground">{month}</span>} />
+      <section aria-label={`Totales de ${report.period}`} className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+        {TOTALS.map((t) => (
+          <Card key={t.key} padding="md" className="flex flex-col gap-1">
+            <span className="text-xs text-muted-foreground">{t.label}</span>
+            <span className="text-lg font-bold tabular-nums">{formatUSD(totals[t.key])}</span>
+            {t.estimate ? (
+              <Chip size="sm" tone="estimate">
+                Estimación
+              </Chip>
+            ) : null}
+          </Card>
+        ))}
+      </section>
+
+      <Card as="section" padding="lg" aria-label={`Debate de ${report.period}`}>
+        <SectionHeader
+          title="El debate"
+          aside={<span className="text-sm text-muted-foreground first-letter:uppercase">{report.period}</span>}
+        />
         <div className="flex flex-col gap-4">
-          {lines.map((line) => (
-            <div key={`${line.pet}-${line.text.slice(0, 12)}`} className="flex items-start gap-3">
-              <IconTile icon={line.pet} size="sm" alt={ACTOR_NAMES[line.pet]} />
+          {report.debate.map((line, i) => (
+            <div key={`${line.petType}-${i}`} className="flex items-start gap-3">
+              <IconTile icon={line.petType} size="sm" alt={ACTOR_NAMES[line.petType]} />
               <div className="min-w-0 rounded-2xl bg-tile px-4 py-3">
-                <p className="text-sm font-semibold">{ACTOR_NAMES[line.pet]}</p>
-                <p className="mt-1 text-sm">{line.text}</p>
+                <p className="text-sm font-semibold">{ACTOR_NAMES[line.petType]}</p>
+                <p className="mt-1 text-sm">{line.line}</p>
               </div>
             </div>
           ))}
         </div>
+        <p className="mt-4 text-xs text-muted-foreground">
+          {report.source === 'llm' ? 'Redactado con IA a partir de tus cifras; cada número se revisó con código.' : 'Las cifras salen de tus movimientos.'}
+        </p>
       </Card>
 
-      <Card as="section" padding="lg" aria-label="Reporte final del mes">
-        <SectionHeader title="Tu reporte final" />
-        <dl className="flex flex-col gap-3 text-sm">
-          <div className="flex items-center justify-between gap-3">
-            <dt className="text-muted-foreground">Gastaste menos que el mes pasado</dt>
-            <dd className="font-bold tabular-nums">{formatUSD(report.spentLess)}</dd>
-          </div>
-          <div className="flex items-center justify-between gap-3">
-            <dt className="text-muted-foreground">Gastaste más en suscripciones</dt>
-            <dd className="font-bold tabular-nums">{formatUSD(report.subscriptionsMore)}</dd>
-          </div>
-          <div className="flex items-center justify-between gap-3">
-            <dt className="text-muted-foreground">Tus ingresos este mes</dt>
-            <dd className="font-bold tabular-nums">
-              {formatUSD(report.income)}{' '}
-              <span className="text-xs font-semibold text-muted-foreground">
-                {report.incomeDown ? '↓ bajaron' : '↑ subieron'}
-              </span>
-            </dd>
-          </div>
-          <div className="flex items-center justify-between gap-3 border-t border-border pt-3">
-            <dt className="text-muted-foreground">Ahorraste este mes</dt>
-            <dd className="font-bold tabular-nums text-primary">{formatUSD(report.saved)}</dd>
-          </div>
-        </dl>
+      {recs.length > 0 ? (
+        <Card as="section" padding="lg" aria-label="Tu coach de la semana">
+          <SectionHeader title="Para la próxima semana" />
+          <ul className="divide-y divide-border">
+            {recs.map((r) => (
+              <RecommendationItem key={r.id} r={r} />
+            ))}
+          </ul>
+        </Card>
+      ) : null}
+
+      <Card as="section" padding="lg" aria-label="Lo más importante">
+        <SectionHeader title="Lo más importante" />
+        <ul className="flex list-disc flex-col gap-2 pl-5 text-sm">
+          {report.highlights.map((h) => (
+            <li key={h}>{h}</li>
+          ))}
+        </ul>
       </Card>
 
       <Card as="section" padding="lg" aria-label="Enviar por WhatsApp">
         <SectionHeader title="Llévalo a WhatsApp" />
         <p className="rounded-2xl bg-tile px-4 py-3 text-sm">{whatsappPreview}</p>
         <p className="mt-3 text-sm text-muted-foreground">
-          Por WhatsApp solo llega el resumen. El debate completo se queda en la app.
+          Por WhatsApp solo llega el resumen. El debate completo se queda en la app. En esta demo el envío es simulado.
         </p>
-        {whatsappOn ? (
-          <Button type="button" onClick={sendByWhatsApp} disabled={sent} className="mt-4">
-            {sent ? <Check className="size-4" aria-hidden /> : <MessageCircle className="size-4" aria-hidden />}
-            {sent ? 'Enviado por WhatsApp' : 'Enviar por WhatsApp'}
-          </Button>
-        ) : (
-          <p className="mt-4 text-sm font-medium">
-            El reporte por WhatsApp está apagado.{' '}
-            <Link href="/configuracion" className="text-primary underline underline-offset-4">
-              Actívalo en Configuración
-            </Link>
-          </p>
-        )}
+        <Button
+          type="button"
+          onClick={() => {
+            setSent(true)
+            toast('Demo: así llegaría el resumen a tu WhatsApp. No se envió nada.')
+          }}
+          disabled={sent}
+          className="mt-4"
+        >
+          {sent ? <Check className="size-4" aria-hidden /> : <MessageCircle className="size-4" aria-hidden />}
+          {sent ? 'Listo (simulado)' : 'Enviar por WhatsApp'}
+        </Button>
       </Card>
     </div>
   )

@@ -14,6 +14,7 @@ backend/*.log
 backend/coverage/
 backend/uploads/
 backend/tmp/
+backend/.vercel/
 
 
 # --- frontend ---
@@ -24,8 +25,4 @@ frontend/*.tsbuildinfo
 frontend/.vercel/
 
 # --- docs (solo local, no se sube) ---
-docs/
-# Excepción: el módulo de rutas /api/docs del backend SÍ se sube (ApiRouter
-# lo importa; sin él el servidor no arranca).
-!backend/src/core/docs/
-!backend/src/core/docs/**
+/docs/

@@ -1,49 +1,101 @@
 'use client'
 
-import { TrendingUp } from 'lucide-react'
+import { ShieldCheck, TrendingUp } from 'lucide-react'
 import { toast } from 'sonner'
 import { api, useAction, useBoxes, useRules, useSettings } from '@/core/hooks/use-belopets'
 import { formatUSDShort } from '@/core/format'
-import { ACTOR_NAMES, PET_COLORS } from '@/core/pets'
+import { ACTOR_NAMES, BOX_COLORS } from '@/core/pets'
 import type { Box, BoxId } from '@/core/types'
-import { AnimatedAmount, Card, IconTile, Overline } from '@/components/common'
+import { AnimatedAmount, Card, ChoiceChips, IconTile, Overline } from '@/components/common'
 import { Switch } from '@/components/ui/switch'
 
-const BAR_COLOR: Record<BoxId, string> = {
-  disponible: 'var(--primary)',
-  impuestos: PET_COLORS.taxie,
-  rendimiento: PET_COLORS.piggie,
-}
+const EMERGENCY_GOALS = [300, 500, 1000, 1500] as const
 
-function BoxCard({ box, total }: { box: Box; total: number }) {
-  const pct = total > 0 ? Math.round((box.amount / total) * 100) : 0
+/**
+ * Depósito automático de una cajita. Encenderlo es tu sí para esa regla: el
+ * servidor la aplica al llegar cada pago, con los mismos topes y 30 s para deshacer.
+ */
+function AutoDeposit({ box }: { box: Box }) {
   const { data: settings } = useSettings()
   const { data: rules } = useRules()
   const run = useAction()
   const auto =
-    box.id === 'rendimiento'
+    box.id === 'impuestos'
       ? {
-          label: 'Apártalo solo cada quincena',
-          sub: `Piggie aparta ${formatUSDShort(rules?.piggie.maxToYield ?? 100)} cada quincena`,
-          checked: settings?.autoDepositRindiendo ?? false,
-          onChange: (v: boolean) =>
-            run(async () => {
-              await api.updateSettings({ autoDepositRindiendo: v })
-              toast.success(v ? 'Automático activado: Piggie apartará solo cada quincena.' : 'Automático apagado: Rindiendo ya no se llena solo.')
-            }),
+          key: 'autoDepositImpuestos' as const,
+          label: 'Sepáralo solo de cada pago',
+          sub: `Taxie separa ${rules?.taxie.percent ?? 15}% de cada pago sin esperar tu sí`,
+          on: 'Automático: Taxie separará tus impuestos al llegar cada pago.',
+          off: 'Apagado: Taxie te pedirá tu sí cada vez.',
         }
-      : box.id === 'impuestos'
+      : box.id === 'rendimiento'
         ? {
-            label: 'Sepáralo solo de cada pago',
-            sub: `Taxie separa ${rules?.taxie.percent ?? 15}% de cada pago`,
-            checked: settings?.autoDepositImpuestos ?? true,
-            onChange: (v: boolean) =>
-              run(async () => {
-                await api.updateSettings({ autoDepositImpuestos: v })
-                toast.success(v ? 'Automático activado: Taxie separará los impuestos de cada pago.' : 'Automático apagado: los impuestos ya no se separan solos.')
-              }),
+            key: 'autoDepositRindiendo' as const,
+            label: 'Apártalo solo de cada pago',
+            sub: `Piggie aparta hasta ${formatUSDShort(rules?.piggie.maxToYield ?? 100)} de cada pago sin esperar tu sí`,
+            on: 'Automático: Piggie pondrá a rendir al llegar cada pago.',
+            off: 'Apagado: Piggie te pedirá tu sí cada vez.',
           }
         : null
+  if (!auto) return null
+  const toggle = (v: boolean) =>
+    run(async () => {
+      try {
+        await api.updateSettings({ [auto.key]: v })
+        toast.success(v ? auto.on : auto.off)
+      } catch (e) {
+        toast.error(e instanceof Error ? e.message : 'No se guardó el cambio.')
+      }
+    })
+  return (
+    <label className="flex items-center justify-between gap-3 border-t border-border pt-3">
+      <span>
+        <span className="block text-sm font-medium">{auto.label}</span>
+        <span className="block text-xs text-muted-foreground">{auto.sub}. Topes y deshacer, igual.</span>
+      </span>
+      <Switch checked={settings?.[auto.key] ?? false} onCheckedChange={toggle} aria-label={auto.label} />
+    </label>
+  )
+}
+
+/** Fondo de emergencias: meta elegida por la persona y la regla EMERGENCY_FIRST a la vista. */
+function EmergencyGoal({ box }: { box: Box }) {
+  const run = useAction()
+  const goal = box.goal ?? 0
+  const pct = goal > 0 ? Math.min(100, Math.round((box.amount / goal) * 100)) : 0
+  const setGoal = (emergencyGoal: number) =>
+    run(async () => {
+      try {
+        await api.updateRules({ petType: 'piggie', rules: { emergencyGoal } })
+        toast.success(`Meta del fondo: ${formatUSDShort(emergencyGoal)}. Piggie la llena antes de poner plata a rendir.`)
+      } catch (e) {
+        toast.error(e instanceof Error ? e.message : 'No se guardó la meta.')
+      }
+    })
+  return (
+    <div className="flex flex-col gap-2 border-t border-border pt-3">
+      <p className="flex items-start gap-1.5 text-xs">
+        <ShieldCheck className="mt-0.5 size-3.5 shrink-0 text-primary" aria-hidden />
+        <span>
+          <span className="font-semibold">Primero el fondo de emergencias:</span> Piggie lo llena antes de poner plata a rendir.
+        </span>
+      </p>
+      <p className="text-xs text-muted-foreground">
+        {formatUSDShort(box.amount)} de {formatUSDShort(goal)} · {pct}% de tu meta
+      </p>
+      <ChoiceChips
+        label="Meta del fondo de emergencias"
+        options={EMERGENCY_GOALS}
+        value={(EMERGENCY_GOALS as readonly number[]).includes(goal) ? (goal as (typeof EMERGENCY_GOALS)[number]) : EMERGENCY_GOALS[0]}
+        format={(v) => formatUSDShort(v)}
+        onChange={setGoal}
+      />
+    </div>
+  )
+}
+
+function BoxCard({ box, total }: { box: Box; total: number }) {
+  const pct = total > 0 ? Math.round((box.amount / total) * 100) : 0
   return (
     <Card padding="md" className="flex flex-col gap-3">
       <div className="flex items-center gap-3">
@@ -58,26 +110,18 @@ function BoxCard({ box, total }: { box: Box; total: number }) {
       </div>
       {box.id === 'rendimiento' && box.amount > 0 ? (
         <p className="flex items-center gap-1 text-xs font-medium text-primary">
-          <TrendingUp className="size-3" aria-hidden />≈ {formatUSDShort(Math.round(box.amount * 0.04))} al año · estimación
+          <TrendingUp className="size-3" aria-hidden />≈ {formatUSDShort(Math.round(box.amount * 0.045))} al año con MEXt 4.50% · estimación
         </p>
       ) : box.note ? (
         <p className="text-xs text-muted-foreground">{box.note}</p>
       ) : null}
       <div className="h-2 overflow-hidden rounded-full bg-tile" role="img" aria-label={`${box.name}: ${pct}% de tu dinero`}>
-        <div className="h-full transition-[width] duration-700" style={{ width: `${pct}%`, backgroundColor: BAR_COLOR[box.id] }} />
+        <div className="h-full transition-[width] duration-700" style={{ width: `${pct}%`, backgroundColor: BOX_COLORS[box.id] }} />
       </div>
       <p className="text-xs text-muted-foreground">
         {pct}% de tu dinero · {box.group === 'disponible' ? 'Disponible' : 'Reservado'}
       </p>
-      {auto ? (
-        <label className="flex items-center justify-between gap-3 border-t border-border pt-3">
-          <span>
-            <span className="block text-sm font-medium">{auto.label}</span>
-            <span className="block text-xs text-muted-foreground">{auto.sub}</span>
-          </span>
-          <Switch checked={auto.checked} onCheckedChange={auto.onChange} aria-label={auto.label} />
-        </label>
-      ) : null}
+      {box.id === 'emergencias' ? <EmergencyGoal box={box} /> : <AutoDeposit box={box} />}
     </Card>
   )
 }

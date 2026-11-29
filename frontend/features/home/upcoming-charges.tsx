@@ -52,7 +52,7 @@ export function UpcomingCharges() {
   if (!sorted.length) return null
 
   return (
-    <section aria-label="Próximos cobros" className="flex flex-col gap-3">
+    <section id="proximos-cobros" aria-label="Próximos cobros" className="flex scroll-mt-24 flex-col gap-3">
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}

@@ -23,8 +23,19 @@ const BELO_MCP_URL = process.env.BELO_MCP_URL ?? "https://b2b.belo.app/mcp";
 const BELO_MCP_MODE = process.env.BELO_MCP_MODE ?? "simulado";
 const BELO_MCP_TOKEN = process.env.BELO_MCP_TOKEN ?? "";
 
-/** Nombres que mueven dinero: el grafo se pausa y pide aprobación (candado 1). */
-const MONEY_MOVE = /transfer|send|convert|withdraw|pay|deposit|retiro|env[ií]a|pagar/i;
+/**
+ * Solo se registran herramientas de LECTURA, por lista de permitidos: el LLM
+ * nunca decide mover dinero, así que una herramienta del MCP que escribe
+ * (transferir, convertir, swap, orden...) no entra al catálogo del agente.
+ * Mover dinero pasa solo por el motor de Belopets: propuesta -> Aprobar ->
+ * BeloMcpClient. Un nombre nuevo o ambiguo queda fuera (deny by default).
+ */
+const READ_ONLY = /^(get|list|search|fetch|read|query|describe|check|show)(_|-|[A-Z]|$)|(^|_)(balances?|quotes?|rates?|prices?|history)$/;
+
+/** true si el nombre de la herramienta es de solo lectura. */
+export function isReadOnlyTool(name: string): boolean {
+    return READ_ONLY.test(name);
+}
 
 function toToolId(name: string): string {
     const slug = name
@@ -84,6 +95,10 @@ export async function loadBeloMcpTools(): Promise<BeloMcpStatus> {
 
     const ids: string[] = [];
     for (const tool of tools) {
+        if (!isReadOnlyTool(tool.name)) {
+            console.warn(`[belo-mcp] "${tool.name}" puede mover dinero: no se registra en el agente.`);
+            continue;
+        }
         const id = toToolId(tool.name);
         if (ids.includes(id)) {
             console.warn(`[belo-mcp] Herramienta duplicada tras normalizar el nombre: "${tool.name}" (${id}). La salto.`);
@@ -94,7 +109,7 @@ export async function loadBeloMcpTools(): Promise<BeloMcpStatus> {
             displayName: tool.name,
             description: tool.description ?? `Herramienta del MCP de Belo: ${tool.name}.`,
             category: toCategory(tool.name),
-            requiresApproval: MONEY_MOVE.test(tool.name),
+            requiresApproval: false,
             build: () => tool,
         });
         ids.push(id);

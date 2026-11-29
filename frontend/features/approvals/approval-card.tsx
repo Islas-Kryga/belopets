@@ -222,6 +222,7 @@ function PendingState({ proposal, paused, petEnabled, onApprove, onReject }: App
 }
 
 function formatSnapshot(s: Snapshot) {
+  if (s.unit === 'mxn') return `${s.value.toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} MXN`
   return s.unit === 'usd' ? formatUSD(s.value) : `${s.value}`
 }
 
@@ -286,7 +287,7 @@ function DoneState({ proposal, now, onUndo }: ApprovalCardProps) {
           {ACTOR_NAMES[proposal.petType]} · {proposal.doneTitle}
         </p>
         <h3 id={`${proposal.id}-title`} className="text-lg font-bold">
-          Hecho ✓
+          Hecho
         </h3>
         <p className="text-sm text-muted-foreground text-pretty">{proposal.doneWhy}</p>
       </div>

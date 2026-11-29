@@ -91,7 +91,7 @@ npm start          # escucha en http://localhost:5000
 # 2. Frontend apuntando al backend (en otra terminal):
 cd frontend
 npm install
-NEXT_PUBLIC_API_URL=http://localhost:5000 npm run dev
+NEXT_PUBLIC_API_URL=http://localhost:5000/api npm run dev
 ```
 
 > El token del MCP dura **1 hora** y se renueva con el refresh token

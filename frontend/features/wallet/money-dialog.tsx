@@ -2,6 +2,8 @@
 
 import { useState } from 'react'
 import { toast } from 'sonner'
+import useSWR from 'swr'
+import { McpBadge } from '@/components/common'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -14,7 +16,9 @@ import {
 } from '@/components/ui/dialog'
 import { formatUSD } from '@/core/format'
 import { api, useAction, useBoxes } from '@/core/hooks/use-belopets'
-import { USDT_TO_LOCAL } from '@/core/mock-data'
+import { USDC_TO_LOCAL } from '@/core/mock-data'
+import { fetcher } from '@/core/api'
+import type { ConvertQuote } from '@/core/types'
 
 export type MoneyAction = 'deposit' | 'send' | 'convert'
 
@@ -30,8 +34,8 @@ const COPY: Record<MoneyAction, { title: string; description: string; cta: strin
     cta: 'Enviar',
   },
   convert: {
-    title: `Convertir a ${USDT_TO_LOCAL.currency}`,
-    description: 'Cambia USD₮ de tu saldo libre a tu moneda local.',
+    title: `Convertir a ${USDC_TO_LOCAL.currency}`,
+    description: 'Cambia USDC de tu saldo libre a tu moneda local.',
     cta: 'Convertir',
   },
 }
@@ -54,6 +58,12 @@ export function MoneyDialog({ action, trigger }: { action: MoneyAction; trigger:
   const needsFunds = action !== 'deposit'
   const tooMuch = needsFunds && value > free
   const canSave = value > 0 && !tooMuch && (action !== 'send' || to.trim().length > 0) && !saving
+  const { data: quote } = useSWR<ConvertQuote | null>(
+    open && action === 'convert' && value > 0 && !tooMuch ? `/wallet/convert/quote?amount=${value}` : null,
+    fetcher,
+    { keepPreviousData: true },
+  )
+  const local = (n: number) => n.toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 
   const submit = () =>
     run(async () => {
@@ -64,10 +74,10 @@ export function MoneyDialog({ action, trigger }: { action: MoneyAction; trigger:
         if (action === 'convert') await api.convert(value)
         toast.success(
           action === 'deposit'
-            ? `Ingresaste ${formatUSD(value)} USD₮.`
+            ? `Ingresaste ${formatUSD(value)} USDC.`
             : action === 'send'
-              ? `Enviaste ${formatUSD(value)} USD₮ a ${to.trim()}.`
-              : `Convertiste ${formatUSD(value)} USD₮ a ${USDT_TO_LOCAL.currency}.`,
+              ? `Enviaste ${formatUSD(value)} USDC a ${to.trim()}.`
+              : `Convertiste ${formatUSD(value)} USDC a ${USDC_TO_LOCAL.currency}.`,
         )
         setOpen(false)
       } catch (e) {
@@ -110,7 +120,7 @@ export function MoneyDialog({ action, trigger }: { action: MoneyAction; trigger:
           ) : null}
           <label className="flex flex-col gap-1.5">
             <span className="flex items-baseline justify-between text-sm font-medium">
-              Monto en USD₮
+              Monto en USDC
               {needsFunds ? <span className="text-xs font-normal text-muted-foreground">Libre: {formatUSD(free)}</span> : null}
             </span>
             <input
@@ -123,15 +133,26 @@ export function MoneyDialog({ action, trigger }: { action: MoneyAction; trigger:
             />
           </label>
           {tooMuch ? <p className="text-sm text-danger">No te alcanza el saldo libre para ese monto.</p> : null}
-          {action === 'convert' && value > 0 && !tooMuch ? (
-            <p className="rounded-xl bg-tile p-3 text-sm text-muted-foreground">
-              Recibes ≈{' '}
-              <span className="font-semibold text-foreground">
-                {(value * USDT_TO_LOCAL.rate).toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}{' '}
-                {USDT_TO_LOCAL.currency}
-              </span>{' '}
-              · tasa simulada {USDT_TO_LOCAL.rate}
-            </p>
+          {action === 'convert' && value > 0 && !tooMuch && quote ? (
+            <div className="flex flex-col gap-1.5 rounded-xl bg-tile p-3 text-sm" aria-live="polite">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span>
+                  Recibes ≈{' '}
+                  <span className="font-semibold">
+                    {local(quote.chosen.received)} {quote.to}
+                  </span>
+                </span>
+                <McpBadge />
+              </div>
+              <p className="text-muted-foreground">
+                Mejor ruta: {quote.chosen.label} · comisión {formatUSD(quote.chosen.feeUsd)}
+              </p>
+              {quote.saved > 0 ? (
+                <p className="text-muted-foreground">
+                  Te ahorra {local(quote.saved)} {quote.to} frente a {quote.other.label} ({local(quote.other.received)} {quote.to}).
+                </p>
+              ) : null}
+            </div>
           ) : null}
 
           <DialogFooter className="gap-2">

@@ -72,6 +72,20 @@ export const METACONFIG = {
             ? getEnvList("CORS_ORIGINS")
             : ["*"],
     },
+    voice: {
+        /** Buildsol (voz). Solo en el servidor; nunca llega al navegador. */
+        solApiKey: getEnvOptional("SOL_API_KEY", ""),
+        solBaseUrl: getEnvOptional("SOL_BASE_URL", "https://api.buildsol.ai"),
+        /** Vacío = la voz por defecto de Buildsol. La demo usa una de Colombia. */
+        solVoiceId: getEnvOptional("SOL_VOICE_ID", ""),
+        /** Gemini solo clasifica la intención de la frase; sin clave, palabras clave. */
+        geminiApiKey: getEnvOptional("GEMINI_API_KEY", ""),
+        intentModel: getEnvOptional("VOICE_INTENT_MODEL", "gemini-3.5-flash-lite"),
+        /** Más que esto y la llamada se siente trabada: se usan palabras clave. */
+        intentTimeoutMs: getEnvInt("VOICE_INTENT_TIMEOUT_MS", 3_000),
+        /** Pupi entiende y redacta en una sola llamada; más que esto y responde con su plantilla. */
+        replyTimeoutMs: getEnvInt("VOICE_REPLY_TIMEOUT_MS", 5_000),
+    },
     db: {
         persistence: detectedPersistence,
         host: getEnvOptional("DB_HOST", "localhost"),

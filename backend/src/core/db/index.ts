@@ -21,6 +21,7 @@ export type {
     NewUserRow,
     NewUserSubagentRow,
     TransactionRow,
+    TransactionStatus,
     TransactionType,
     UserRow,
     UserSubagentRow,

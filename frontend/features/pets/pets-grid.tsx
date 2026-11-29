@@ -1,6 +1,6 @@
 "use client";
 
-import { Lock, Pencil, Plus, Trash2 } from "lucide-react";
+import { Lock, Pencil, Plus, ShieldCheck, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Card, Chip, HeroCard, IconTile } from "@/components/common";
 import { Button } from "@/components/ui/button";
@@ -23,6 +23,7 @@ import type { CustomPet, Pet, PetMode, WorkerPetType } from "@/core/types";
 import { CreatePetDialog } from "@/features/pets/create-pet-dialog";
 import { PetDetails } from "@/features/pets/pet-details";
 import { PetHeroCard } from "@/features/pets/pet-hero-card";
+import { PetPermissions } from "@/features/pets/pet-permissions";
 import { MODE_LABELS, ruleSummary } from "@/features/pets/rule-summary";
 
 function useNotify() {
@@ -69,11 +70,12 @@ function CustomPetCard({ pet, paused, animDelay = 0 }: { pet: CustomPet; paused:
             {chosen.length === 1 ? "herramienta" : "herramientas"}
           </span>
         </p>
-        <Chip tone="glassDark" className="mt-auto max-w-full font-medium whitespace-normal text-left leading-snug">
+        <p className="mt-auto flex items-center gap-1.5 pt-3 text-xs font-semibold text-white/90">
+          <ShieldCheck className="size-3.5 shrink-0" aria-hidden />
           {pet.maxPerMove > 0
-            ? `Tope: ${formatUSDShort(pet.maxPerMove)} por movimiento`
+            ? `Tope ${formatUSDShort(pet.maxPerMove)} por movimiento`
             : "Solo lectura · no mueve dinero"}
-        </Chip>
+        </p>
       </HeroCard>
       <PetDetails
         can={chosen.map((t) => t.name)}
@@ -198,6 +200,7 @@ export function PetsGrid() {
               rule={ruleSummary(pet.type, rules)}
               enabled={pet.enabled}
               configureHref={pet.type === 'pulpi' ? undefined : `/configuracion#${pet.type}`}
+              permissions={pet.locked ? undefined : <PetPermissions pet={pet} />}
               onToggle={() =>
                 notify(async () => {
                   const p = await api.togglePet(pet.type);

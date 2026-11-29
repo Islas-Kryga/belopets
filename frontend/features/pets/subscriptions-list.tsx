@@ -15,7 +15,7 @@ export function SubscriptionsList() {
   const [open, setOpen] = useState(false)
 
   return (
-    <section aria-label="Suscripciones vigiladas">
+    <section id="suscripciones" aria-label="Suscripciones vigiladas" className="scroll-mt-24">
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}

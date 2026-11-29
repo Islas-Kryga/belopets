@@ -1,25 +1,23 @@
 'use client'
 
+import Link from 'next/link'
 import { Check, ChevronDown, Target } from 'lucide-react'
 import { useState } from 'react'
-import { toast } from 'sonner'
-import { api, useAction, useMissions } from '@/core/hooks/use-belopets'
+import { useMissions } from '@/core/hooks/use-belopets'
 import { Card } from '@/components/common'
-import { Button } from '@/components/ui/button'
+import { buttonVariants } from '@/components/ui/button'
 
-/** Misiones con XP: tres logros chicos en una lista compacta, sin pantallas nuevas. */
+/**
+ * Misiones con XP en una lista compacta. Cada una se cumple haciendo el hábito
+ * (el botón lleva ahí), nunca tocando "Completar": XP por hábitos, no por clics.
+ */
 export function MissionsList() {
-  const { data: missions } = useMissions()
-  const run = useAction()
+  const { data } = useMissions()
   const [open, setOpen] = useState(false)
-  if (!missions) return null
+  if (!data) return null
+  const missions = [data.daily, ...data.missions]
   const done = missions.filter((m) => m.done).length
 
-  const complete = (id: string, title: string, xp: number) =>
-    run(async () => {
-      await api.completeMission(id)
-      toast.success(`Misión lista: ${title} (+${xp} XP)`)
-    })
 
   return (
     <Card as="section" padding="lg" aria-label="Misiones">
@@ -52,9 +50,9 @@ export function MissionsList() {
                 Lista
               </span>
             ) : (
-              <Button variant="secondary" size="sm" onClick={() => complete(m.id, m.title, m.xp)}>
-                Completar
-              </Button>
+              <Link href={m.cta.href} className={buttonVariants({ variant: 'secondary', size: 'sm' })}>
+                {m.cta.label}
+              </Link>
             )}
           </li>
         ))}

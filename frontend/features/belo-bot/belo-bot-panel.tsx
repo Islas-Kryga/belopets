@@ -1,37 +1,68 @@
 'use client'
 
-import { Check, ChevronRight, SendHorizontal } from 'lucide-react'
+import { Check, ChevronRight, ListChecks, Phone, SendHorizontal } from 'lucide-react'
 import { useRouter } from 'next/navigation'
-import { createContext, useContext, useMemo, useState } from 'react'
+import { createContext, useContext, useMemo, useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import {
+  api,
   useBoxes,
   useCustomPets,
   useMovements,
   useProposals,
   useRules,
+  useMemory,
+  useSettings,
   useStatus,
   useSubscriptions,
   useTools,
 } from '@/core/hooks/use-belopets'
+import { USE_MOCK } from '@/core/config'
 import { formatUSDShort } from '@/core/format'
-import { ACTOR_NAMES } from '@/core/pets'
+import { ACTOR_NAMES, PET_IMAGES } from '@/core/pets'
 import type { CustomPet, Proposal, WorkerPetType } from '@/core/types'
 import { cn } from '@/lib/utils'
 import { IconTile } from '@/components/common'
+import { CallScreen } from '@/features/belo-bot/call/call-screen'
 
-const PanelContext = createContext<{ open: boolean; setOpen: (open: boolean) => void } | null>(null)
+const PanelContext = createContext<{
+  open: boolean
+  setOpen: (open: boolean) => void
+  /** Abre la llamada con Pupi desde cualquier pantalla. */
+  startCall: () => void
+} | null>(null)
 
 export function BeloBotPanelProvider({ children }: { children: React.ReactNode }) {
   const [open, setOpen] = useState(false)
-  const value = useMemo(() => ({ open, setOpen }), [open])
+  const [calling, setCalling] = useState(false)
+  const value = useMemo(
+    () => ({
+      open,
+      setOpen,
+      startCall: () => {
+        setOpen(false)
+        setCalling(true)
+      },
+    }),
+    [open],
+  )
   return (
     <PanelContext.Provider value={value}>
       {children}
       <BeloBotPanel open={open} onOpenChange={setOpen} />
+      <CallHost open={calling} onOpenChange={setCalling} />
     </PanelContext.Provider>
   )
+}
+
+/** La llamada vive aquí (no dentro del panel) para abrirse desde el Chat, el panel o la barra. */
+function CallHost({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
+  const route = useRouter_()
+  // Sin backend: las mismas respuestas, pero Pupi no abre siempre igual.
+  const spins = useRef(0)
+  const opener = () => ['', 'Claro. ', 'Va, te cuento. ', 'Mira: '][spins.current++ % 4]
+  return <CallScreen open={open} onOpenChange={onOpenChange} fallback={(t) => opener() + route(t).text} />
 }
 
 export function useBeloBotPanel() {
@@ -45,7 +76,7 @@ export function useBeloBotMessage() {
   const { data: status } = useStatus()
   const pending = proposals.filter((p) => p.status === 'pending').length
   if (status?.paused) return 'Tus pets están en pausa. Cuando los reactives, sigo revisando tu pago de $500.'
-  if (pending > 0) return 'Llegó tu pago de $500. Tus pets ya revisaron qué hacer. Esto te propongo 👇'
+  if (pending > 0) return 'Llegó tu pago de $500. Tus pets ya revisaron qué hacer. Esto te propongo:'
   return 'Listo, ya decidiste todo lo de tu pago de hoy. Tus pets siguen atentos.'
 }
 
@@ -64,11 +95,11 @@ const STATUS_LABEL: Record<Proposal['status'], { label: string; className: strin
 
 type ChatMsg = { from: 'user' | 'bot'; pet?: WorkerPetType; custom?: CustomPet; text: string }
 
-const QUICK: { label: string; pet?: WorkerPetType; icon: string }[] = [
-  { label: 'Analizar ahorro', pet: 'piggie', icon: '🐷' },
-  { label: 'Calcular impuestos', pet: 'taxie', icon: '🐱' },
-  { label: 'Auditar suscripciones', pet: 'spike', icon: '🐶' },
-  { label: 'Resumen de reglas', icon: '📋' },
+const QUICK: { label: string; pet?: WorkerPetType }[] = [
+  { label: 'Analizar ahorro', pet: 'piggie' },
+  { label: 'Calcular impuestos', pet: 'taxie' },
+  { label: 'Auditar suscripciones', pet: 'spike' },
+  { label: 'Resumen de reglas' },
 ]
 
 /** Belo Bot routes the request to the right pet. Deterministic for the demo; an LLM can replace `route` later. */
@@ -80,6 +111,9 @@ function useRouter_() {
   const { data: tools = [] } = useTools()
   const { data: movements = [] } = useMovements()
   const { data: status } = useStatus()
+  const { data: memory = [] } = useMemory()
+  const { data: proposals = [] } = useProposals()
+  const { data: settings } = useSettings()
   const box = (id: string) => boxes.find((b) => b.id === id)?.amount ?? 0
 
   /** A custom Belopet answers only with what its tools let it read or propose. */
@@ -109,6 +143,26 @@ function useRouter_() {
     const custom = customPets.find((p) => t.includes(p.name.toLowerCase()))
     if (custom) return askCustom(custom)
     if (!rules) return { from: 'bot', text: 'Dame un segundo, estoy leyendo tus reglas.' }
+    if (/^\s*(hola|buen[oa]s|hey|qu[eé] tal|gracias)/.test(t))
+      return { from: 'bot', text: `¡Hola${settings ? `, ${settings.name}` : ''}! Soy Pupi. Pregúntame por tu saldo, tus suscripciones o lo que tienes por aprobar.` }
+    if (/pendiente|por aprobar|propuesta/.test(t)) {
+      const pending = proposals.filter((p) => p.status === 'pending' && !p.auditorBlocked)
+      return {
+        from: 'bot',
+        text: pending.length
+          ? `Tienes ${pending.length} por aprobar: ${pending.map((p) => `${ACTOR_NAMES[p.petType]} quiere ${p.title.charAt(0).toLowerCase()}${p.title.slice(1)}`).join('; ')}. Nada se mueve hasta que tú toques Aprobar.`
+          : 'No tienes nada por aprobar. Te aviso cuando tus pets propongan algo.',
+      }
+    }
+    if (/cu[aá]nto tengo|saldo|libre|disponible/.test(t))
+      return { from: 'bot', text: `Tienes ${formatUSDShort(box('disponible'))} libres, ${formatUSDShort(box('impuestos'))} para impuestos y ${formatUSDShort(box('rendimiento'))} rindiendo.` }
+    if (/qu[eé] sabes de m[ií]|me conoces|qu[eé] recuerdas/.test(t))
+      return {
+        from: 'bot',
+        text: memory.length
+          ? `Esto sé de ti: ${memory.slice(0, 3).map((m) => m.fact).join(' ')} Puedes borrar cualquier dato en Lo que Pupi sabe de ti.`
+          : 'Todavía no recuerdo nada de ti.',
+      }
     if (/ahorr|rend|piggie|guardar/.test(t))
       return {
         from: 'bot',
@@ -163,11 +217,27 @@ function BeloBotPanel({ open, onOpenChange }: { open: boolean; onOpenChange: (op
   const { data: customPets = [] } = useCustomPets()
   const [chat, setChat] = useState<ChatMsg[]>([])
   const [draft, setDraft] = useState('')
+  const { startCall } = useBeloBotPanel()
 
   const ask = (text: string) => {
     if (!text.trim()) return
     setChat((c) => [...c, { from: 'user', text }, route(text)])
     setDraft('')
+  }
+
+  /** Free text goes to the backend's Belo Bot turn (real balances; it never approves). Mock or error: local router. */
+  const askFree = async (text: string) => {
+    if (!text.trim()) return
+    setDraft('')
+    if (USE_MOCK) return ask(text)
+    setChat((c) => [...c, { from: 'user', text }])
+    let reply: ChatMsg
+    try {
+      reply = { from: 'bot', text: (await api.voiceTurn({ text })).replyText }
+    } catch {
+      reply = route(text)
+    }
+    setChat((c) => [...c, reply])
   }
 
   return (
@@ -178,13 +248,17 @@ function BeloBotPanel({ open, onOpenChange }: { open: boolean; onOpenChange: (op
       >
         <SheetHeader className="flex-row items-center gap-3 p-5 pb-3">
           <IconTile icon="belo" size="lg" />
-          <div>
+          <div className="flex-1">
             <SheetTitle className="text-lg font-bold">Pupi</SheetTitle>
             <SheetDescription className="flex items-center gap-1.5">
               <span aria-hidden className="size-1.5 rounded-full bg-primary" />
               Belo Bot · Orquestando {4 + customPets.length} pets
             </SheetDescription>
           </div>
+          <Button size="lg" className="rounded-xl" onClick={startCall}>
+            <Phone aria-hidden />
+            Llamar a Pupi
+          </Button>
         </SheetHeader>
 
         <div className="flex flex-col gap-5 px-5 pb-6">
@@ -200,7 +274,11 @@ function BeloBotPanel({ open, onOpenChange }: { open: boolean; onOpenChange: (op
                 onClick={() => ask(q.label)}
                 className="flex items-center gap-2 rounded-xl border border-border bg-tile px-3 py-2.5 text-left text-sm font-medium outline-none hover:bg-tile/70 focus-visible:ring-3 focus-visible:ring-ring/60"
               >
-                <span aria-hidden>{q.icon}</span>
+                {q.pet ? (
+                  <img src={PET_IMAGES[q.pet]} alt="" className="size-5 object-contain" />
+                ) : (
+                  <ListChecks className="size-5 text-muted-foreground" aria-hidden />
+                )}
                 {q.label}
               </button>
             ))}
@@ -230,7 +308,7 @@ function BeloBotPanel({ open, onOpenChange }: { open: boolean; onOpenChange: (op
                     {m.custom ? <CustomAvatar pet={m.custom} /> : <IconTile icon={m.pet ?? 'belo'} size="sm" />}
                     <div className="rounded-2xl rounded-tl-sm bg-tile px-4 py-2.5 text-sm leading-relaxed">
                       <p className="mb-0.5 text-xs font-semibold text-muted-foreground">
-                        Belo Bot{m.custom ? ` · ${m.custom.name}` : m.pet ? ` · ${ACTOR_NAMES[m.pet]}` : ''}
+                        Pupi{m.custom ? ` · ${m.custom.name}` : m.pet ? ` · ${ACTOR_NAMES[m.pet]}` : ''}
                       </p>
                       <p>{m.text}</p>
                     </div>
@@ -291,14 +369,14 @@ function BeloBotPanel({ open, onOpenChange }: { open: boolean; onOpenChange: (op
             className="flex items-center gap-2"
             onSubmit={(e) => {
               e.preventDefault()
-              ask(draft)
+              void askFree(draft)
             }}
           >
             <input
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
-              placeholder="Pídele algo a Belo Bot…"
-              aria-label="Mensaje para Belo Bot"
+              placeholder="Pídele algo a Pupi…"
+              aria-label="Mensaje para Pupi"
               className="h-12 flex-1 rounded-full border border-border bg-tile px-4 text-sm outline-none placeholder:text-tertiary focus-visible:ring-3 focus-visible:ring-ring/60"
             />
             <button
@@ -314,7 +392,7 @@ function BeloBotPanel({ open, onOpenChange }: { open: boolean; onOpenChange: (op
             className="h-14 w-full text-base font-semibold"
             onClick={() => {
               onOpenChange(false)
-              router.push('/#por-aprobar')
+              router.push('/chat#por-aprobar')
             }}
           >
             Ver lo que espera tu sí

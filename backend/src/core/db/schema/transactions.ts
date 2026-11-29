@@ -24,6 +24,14 @@ export const TRANSACTION_TYPES = [
 export type TransactionType = (typeof TRANSACTION_TYPES)[number];
 
 /**
+ * Estado del movimiento. `rejected` y `undone` no mueven saldo: quedan en el
+ * historial para explicar lo que un pet propuso y no se hizo.
+ */
+export const TRANSACTION_STATUSES = ["done", "rejected", "undone"] as const;
+
+export type TransactionStatus = (typeof TRANSACTION_STATUSES)[number];
+
+/**
  * Movimientos por usuario.
  *
  * `amount` va **con signo**: positivo entra, negativo sale. Así sumar el saldo
@@ -51,6 +59,9 @@ export const transactions = mysqlTable(
         currency: char("currency", { length: 3 }).notNull().default("MXN"),
         occurredAt: datetime("occurred_at", { mode: "date", fsp: 3 }).notNull(),
         agent: varchar("agent", { length: 40 }),
+        status: mysqlEnum("status", TRANSACTION_STATUSES).notNull().default("done"),
+        /** El "por qué" en lenguaje simple que ve el usuario en el historial. */
+        note: varchar("note", { length: 300 }),
         createdAt: datetime("created_at", { mode: "date", fsp: 3 })
             .notNull()
             .default(sql`CURRENT_TIMESTAMP(3)`),

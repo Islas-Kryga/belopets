@@ -13,4 +13,17 @@ export interface AccountsRepository {
     findById(id: string, userId: string): Promise<Account | null>;
 
     create(input: CreateAccountInput): Promise<Account>;
+
+    /**
+     * Suma cada `delta` al saldo de su cuenta, todo o nada.
+     *
+     * Devuelve `false` (sin cambiar nada) si alguna cuenta no es del usuario o
+     * quedaría en negativo. Un movimiento entre cajitas son dos deltas.
+     */
+    applyDeltas(userId: string, deltas: readonly AccountDelta[]): Promise<boolean>;
+}
+
+export interface AccountDelta {
+    readonly accountId: string;
+    readonly delta: number;
 }

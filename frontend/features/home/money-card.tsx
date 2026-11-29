@@ -3,18 +3,12 @@
 import { Eye, EyeOff, TrendingUp } from 'lucide-react'
 import { useState } from 'react'
 import { useBoxes } from '@/core/hooks/use-belopets'
-import { AnimatedAmount, Card, IconTile, TetherIcon } from '@/components/common'
+import { AnimatedAmount, Card, IconTile, UsdcIcon } from '@/components/common'
 import { formatUSDShort } from '@/core/format'
-import { ACTOR_NAMES, PET_COLORS } from '@/core/pets'
+import { ACTOR_NAMES, BOX_COLORS } from '@/core/pets'
 import type { Box } from '@/core/types'
 
 const formatPlain = (v: number) => Math.round(v).toLocaleString('en-US')
-
-const BAR_COLOR: Record<Box['id'], string> = {
-  disponible: 'var(--primary)',
-  impuestos: PET_COLORS.taxie,
-  rendimiento: PET_COLORS.piggie,
-}
 
 /**
  * Tu dinero en una sola tarjeta: saldo disponible, tus tres cajitas,
@@ -33,8 +27,8 @@ export function MoneyCard() {
       <div className="flex items-center justify-between">
         <p className="text-muted-foreground">Tu dinero</p>
         <span className="inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground">
-          <TetherIcon />
-          USD₮
+          <UsdcIcon />
+          USDC
         </span>
       </div>
       <div className="mt-2 flex items-center justify-between">
@@ -87,7 +81,7 @@ export function MoneyCard() {
             <div
               key={b.id}
               className="h-full transition-[width] duration-700"
-              style={{ width: `${(b.amount / total) * 100}%`, backgroundColor: BAR_COLOR[b.id] }}
+              style={{ width: `${(b.amount / total) * 100}%`, backgroundColor: BOX_COLORS[b.id] }}
             />
           ))}
         </div>

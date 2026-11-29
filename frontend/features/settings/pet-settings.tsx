@@ -1,6 +1,6 @@
 'use client'
 
-import { ChevronDown } from 'lucide-react'
+import { ChevronDown, type LucideIcon, Rocket, Scale, Turtle } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useTheme } from 'next-themes'
 import { toast } from 'sonner'
@@ -14,10 +14,10 @@ import { Card, CheckRow, ChoiceCards, ChoiceChips, Field, IconTile, ProtectionLi
 import { AlertsSettings } from '@/features/settings/alerts-settings'
 import { NaturalRule } from '@/features/settings/natural-rule'
 
-const MODES: readonly { id: PetMode; emoji: string; title: string; text: string }[] = [
-  { id: 'cauteloso', emoji: '🐢', title: 'Cauteloso', text: 'Mueve poco y deja más libre.' },
-  { id: 'equilibrado', emoji: '⚖️', title: 'Equilibrado', text: 'Lo justo según tu regla.' },
-  { id: 'intenso', emoji: '🚀', title: 'Intenso', text: 'Pone a rendir todo lo que puede.' },
+const MODES: readonly { id: PetMode; icon: LucideIcon; title: string; text: string }[] = [
+  { id: 'cauteloso', icon: Turtle, title: 'Cauteloso', text: 'Mueve poco y deja más libre.' },
+  { id: 'equilibrado', icon: Scale, title: 'Equilibrado', text: 'Lo justo según tu regla.' },
+  { id: 'intenso', icon: Rocket, title: 'Intenso', text: 'Pone a rendir todo lo que puede.' },
 ]
 
 /* ---------- bloque plegable (misma idea que en Mis pets) ---------- */
@@ -106,7 +106,7 @@ function PetSection({
         <div className={cn('flex flex-col gap-5 p-4 transition-opacity', !pet.enabled && 'pointer-events-none opacity-50')}>
           {children}
           <Field label="Tope por movimiento">
-            <Stepper label="Tope por movimiento" value={pet.maxPerMove} step={50} min={50} max={1000} format={formatUSDShort} onChange={setCap} />
+            <Stepper label="Tope por movimiento" value={pet.maxPerMove} step={50} min={50} max={500} format={formatUSDShort} onChange={setCap} />
           </Field>
         </div>
       ) : null}
@@ -250,23 +250,15 @@ export function PetSettings() {
             </span>
             <Switch checked={settings?.requireApproval ?? true} disabled aria-label="Pedir mi aprobación siempre" />
           </label>
-          <div className="mt-4">
-            <Field label="Tope por día">
-              <Stepper
-                label="Tope por día"
-                value={settings?.maxPerDay ?? 1000}
-                step={100}
-                min={100}
-                max={5000}
-                format={formatUSDShort}
-                onChange={(maxPerDay) =>
-                  run(async () => {
-                    await api.updateSettings({ maxPerDay })
-                    toast.success(`Tope por día actualizado. Tus pets no moverán más de ${formatUSDShort(maxPerDay)} al día.`)
-                  })
-                }
-              />
-            </Field>
+          <div className="mt-4 flex items-center justify-between gap-4 rounded-xl bg-muted/40 p-4">
+            <div>
+              <p className="font-medium">Tope por día</p>
+              <p className="text-sm text-muted-foreground">
+                Entre todos tus pets, nunca más de {formatUSDShort(settings?.maxPerDay ?? 1000)} al día ni{' '}
+                {formatUSDShort(settings?.maxPerMove ?? 500)} por movimiento. Lo cuida el servidor.
+              </p>
+            </div>
+            <span className="text-lg font-bold tabular-nums">{formatUSDShort(settings?.maxPerDay ?? 1000)}</span>
           </div>
         </Card>
         </CollapsibleBlock>

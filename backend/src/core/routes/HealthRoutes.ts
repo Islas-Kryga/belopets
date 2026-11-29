@@ -2,6 +2,7 @@ import { Router } from "express";
 import type { Request, Response } from "express";
 import { ApiResponse } from "../http/ApiResponse.js";
 import { getDatabaseInfo, pingDatabase } from "../db/index.js";
+import { METACONFIG } from "../metaconfig/index.js";
 
 /**
  * `GET /api/health`
@@ -18,6 +19,19 @@ export class HealthRoutes {
     }
 
     private getHealth = async (_req: Request, res: Response): Promise<void> => {
+        if (METACONFIG.db.persistence === "memory") {
+            ApiResponse.ok(
+                res,
+                {
+                    status: "ok",
+                    uptimeSeconds: Math.round(process.uptime()),
+                    database: { ok: true, name: "memory", version: null },
+                },
+                "Servicio saludable (datos en memoria, se reinician al apagar)",
+            );
+            return;
+        }
+
         try {
             const database = await getDatabaseInfo();
 

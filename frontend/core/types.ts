@@ -2,7 +2,11 @@ export type PetType = 'piggie' | 'spike' | 'taxie' | 'auditor' | 'pulpi'
 export type WorkerPetType = Exclude<PetType, 'auditor'>
 export type ActorType = PetType | 'belo' | 'user'
 export type PetMode = 'cauteloso' | 'equilibrado' | 'intenso'
-export type BoxId = 'disponible' | 'impuestos' | 'rendimiento'
+export type BoxId = 'disponible' | 'impuestos' | 'rendimiento' | 'emergencias'
+/** Fixed engine rules, by priority: fixed bills → taxes → emergencies → savings → subscriptions. */
+export type RuleId = 'BILL_PAY' | 'TAX_SPLIT' | 'EMERGENCY_FIRST' | 'IDLE_SWEEP' | 'DUPLICATE_SUB' | 'UNUSED_SUB' | 'FX_BUDGET'
+/** Mock only for now (Spike caza subidas de precio); the backend engine does not propose it yet. */
+| 'PRICE_HIKE'
 
 export interface Pet {
   type: PetType
@@ -12,6 +16,12 @@ export interface Pet {
   can: string[]
   cannot: string[]
   maxPerMove: number
+  /** Most this pet can move in one day (server-enforced). */
+  dailyCap: number
+  /** Tools it may use; the Auditor blocks any other. */
+  tools: string[]
+  /** Herramientas de su catálogo: las únicas que se le pueden dar. */
+  allowedTools?: string[]
   mode: PetMode
   enabled: boolean
   locked: boolean
@@ -46,12 +56,16 @@ export type NewCustomPet = Pick<CustomPet, 'name' | 'job' | 'icon' | 'tools' | '
 
 export interface TaxieRules {
   percent: 10 | 15 | 20 | 25
+  /** Tope de lo que Taxie separa en un mes. */
+  maxPerMonth?: number
 }
 
 export interface PiggieRules {
   minFree: number
   maxToYield: number
   mode: PetMode
+  /** Meta del fondo de emergencias: Piggie lo llena antes de poner plata a rendir. */
+  emergencyGoal: number
 }
 
 export interface SpikeRules {
@@ -79,21 +93,29 @@ export interface Box {
   amount: number
   petType: PetType | null
   note?: string
+  /** Goal for reserved boxes. */
+  goal?: number
 }
 
 export interface Snapshot {
   label: string
   value: number
-  unit: 'usd' | 'cobros'
+  unit: 'usd' | 'cobros' | 'mxn'
 }
 
 export type ProposalEffect =
   | { kind: 'move'; from: BoxId; to: BoxId; amount: number }
+  | { kind: 'pay-bill'; billId: string; from: BoxId; amount: number }
   | { kind: 'freeze-duplicate'; subscriptionId: string }
+  | { kind: 'cancel-subscription'; subscriptionId: string }
+  /** USDC → local currency; `amountLocal` is what the MCP quoted when proposing (simulated). */
+  | { kind: 'convert'; from: BoxId; amount: number; to: string; amountLocal: number }
 
 export interface Proposal {
   id: string
   petType: WorkerPetType
+  rule: RuleId
+  /** Rule priority (1 = fixed bills). */
   order: number
   title: string
   ruleTitle: string
@@ -108,6 +130,23 @@ export interface Proposal {
   after: Snapshot[]
   doneTitle: string
   doneWhy: string
+  createdAt: string
+  /** Changes on approve / reject / undo (`GET /proposals?since=`). */
+  updatedAt: string
+  /** After this the Auditor blocks it (24 h). */
+  expiresAt: string
+}
+
+/** Approve and undo answer with the proposal and the boxes already updated. */
+export type ProposalWithBoxes = Proposal & { boxes: Box[] }
+
+/** A rule that chose not to propose so it would not leave a higher-priority one short. */
+export interface SkippedDecision {
+  id: string
+  petType: WorkerPetType
+  rule: RuleId
+  reason: string
+  createdAt: string
 }
 
 export interface Movement {
@@ -121,16 +160,74 @@ export interface Movement {
   status: 'done' | 'rejected' | 'undone'
 }
 
-/** Propuesta proactiva de Pupi: convertir solo lo necesario para la semana, con tu aprobación. */
-export interface ProactiveConversion {
+/** GET /fx: today's simulated USD → local rate against its 7-day average. */
+export interface Fx {
+  pair: string
+  current: number
+  average7d: number
+  diffPercent: number
+  better: boolean
+  history: { date: string; rate: number }[]
+  source: 'simulado'
+}
+
+/** GET /memory: one row of user_memory. */
+export interface MemoryFact {
   id: string
-  petType: 'belo'
-  kind: 'conversion'
-  amount: number
-  currency: string
-  rate: number
+  userId: string
+  fact: string
+  source: string
+  createdAt: string
+}
+
+export interface Cta {
+  label: string
+  href: string
+}
+
+/** GET /recommendations: at most 3, each with its action. */
+export interface Recommendation {
+  id: string
+  title: string
+  body: string
+  cta: Cta
+}
+
+/** GET /missions: one mission or today's challenge. Fixed XP per habit, never by amounts. */
+export interface Mission {
+  id: string
+  title: string
+  description: string
+  xp: number
+  done: boolean
+  cta: Cta
+}
+
+export interface Missions {
+  xp: { total: number; streak: number; missions: number; daily: number; level: number; levelFloor: number; nextLevelAt: number }
+  daily: Mission
+  missions: Mission[]
+}
+
+export type Mood = 'feliz' | 'tranquilo' | 'atento' | 'preocupado' | 'dormido'
+
+/** GET /moods: how each pet feels about your money (fixed rules, no LLM). */
+export interface PetMood {
+  petType: 'taxie' | 'piggie' | 'spike'
+  mood: Mood
   reason: string
-  fxHint: string
+  cta: Cta | null
+}
+
+/** GET /ranking: habit XP. Everyone but you is fictional (demo). */
+export interface Ranking {
+  entries: { position: number; name: string; xp: number; you: boolean; demo: boolean }[]
+  note: string
+}
+
+/** GET /notifications: always with a CTA. */
+export interface AppNotification extends Recommendation {
+  read: boolean
 }
 
 export interface Subscription {
@@ -142,6 +239,7 @@ export interface Subscription {
   chargesThisMonth: number
   daysSinceLastUse: number
   duplicateFrozen: boolean
+  cancelled: boolean
   /** Días que faltan para el próximo cobro. Opcional: el backend real puede no mandarlo. */
   nextChargeInDays?: number
 }
@@ -151,50 +249,28 @@ export interface Status {
 }
 
 /** One line of the monthly pets debate. */
-export interface DebateLine {
-  pet: WorkerPetType | 'auditor'
-  text: string
-}
-
-/** The end-of-month debate: the pets discuss the month's stats and deliver a report. */
-export interface MonthlyDebate {
-  month: string
-  lines: DebateLine[]
-  report: {
-    spentLess: number
-    subscriptionsMore: number
-    income: number
-    incomeDown: boolean
-    saved: number
-  }
-}
-
 export interface Settings {
   name: string
   belotag: string
-  /** Tope total que los pets pueden mover en un día (USD). */
-  maxPerDay: number
-  /** Candado: ningún pet mueve dinero sin tu aprobación. Siempre true; no se puede apagar. */
+  /** Always true: the server rejects turning it off. */
   requireApproval: boolean
+  /** Server caps for all pets together. */
+  maxPerMove: number
+  maxPerDay: number
+  /** Racha quincenal (gamificación sana). Opcional: el backend aún no la manda. */
   streakQuincenas?: number
   streakDaysLeft?: number
   streakXp?: number
-  /** El reporte mensual llega por WhatsApp (solo el resumen). Si es false, no llega nada. */
+  /** El reporte mensual llega por WhatsApp (solo el resumen). */
   whatsappReports?: boolean
-  /** Avisar cuando el dólar baje del umbral. */
+  /** Avisar cuando 1 USD baje de `fxAlertThreshold` en moneda local. Solo avisa: nunca convierte. */
   fxAlertEnabled?: boolean
-  /** Umbral de la alerta: avisa cuando 1 USD₮ valga menos de esto en MXN. */
   fxAlertThreshold?: number
-  /** Piggie aparta solo a Rindiendo cada quincena. */
-  autoDepositRindiendo?: boolean
-  /** Taxie separa solo los impuestos de cada pago. */
+  /** Depósitos automáticos: encenderlos es tu aprobación para esa regla, dentro de los topes del servidor. */
   autoDepositImpuestos?: boolean
-}
-
-/** Cotización USD₮ → moneda local (simulada con la tasa del demo). */
-export interface FxQuote {
-  rate: number
-  currency: string
+  autoDepositRindiendo?: boolean
+  /** Número para avisos por WhatsApp (+ y dígitos). */
+  whatsappPhone?: string
 }
 
 /** Una misión del referido: la completa tu amigo para que Belo te pague el referido. */
@@ -204,7 +280,7 @@ export interface ReferralMission {
   done: boolean
 }
 
-/** Referidos de Belo (programa de misiones): tú ganas USDT 3 por amigo, tu amigo recibe USDT 5. */
+/** GET /referral: programa de referidos de Belo (simulado). Tú ganas USDT 3 por amigo, tu amigo USDT 5. */
 export interface Referral {
   code: string
   referrerReward: number
@@ -214,19 +290,110 @@ export interface Referral {
   missions: ReferralMission[]
 }
 
-/** Reto de hoy: un hábito chico al día que suma XP a tu racha. */
-export interface DailyChallenge {
-  id: string
-  title: string
-  xp: number
-  done: boolean
+/** Live transcription session: a single-use token (expires in `expiresIn` s) for Buildsol's WebSocket. */
+export interface VoiceSession {
+  token: string
+  url: string
+  expiresIn: number
+  maxSeconds: number
+  /** Audio goes as PCM16 little-endian, mono, at this rate. */
+  sampleRate: number
 }
 
-/** Misión con XP: un logro chico que te acerca al premio de la quincena. */
-export interface Mission {
+/** Belo Bot's answer to one spoken (or typed) turn. Voice never approves: proposals show as cards. */
+export interface VoiceTurn {
+  replyText: string
+  proposals: Proposal[]
+  intent: string
+}
+
+/** POST /rules/parse: "Así entendí tu regla". No guarda nada hasta que la persona confirma. */
+export interface ParsedRule {
+  understood: string | null
+  update: RuleUpdate | null
+  notes: string[]
+  source: 'llm' | 'palabras-clave'
+}
+
+/** GET /rules/:petType/simulate: la regla actual sobre el último mes. */
+export interface RuleSimulation {
+  petType: 'taxie' | 'piggie' | 'spike'
+  payments: number
+  amount: number
+  yearlyEarnings: number | null
+  text: string
+}
+
+/** GET /today: "Hoy puedes gastar $X". */
+export interface Today {
+  canSpendToday: number
+  daysToNextIncome: number
+  free: number
+  pendingBills: { id: string; name: string; amount: number; dueInDays: number }[]
+}
+
+export interface ConvertRoute {
+  label: string
+  steps: string[]
+  received: number
+  feeUsd: number
+}
+
+/** GET /wallet/convert/quote: dos rutas comparadas y la elegida. */
+export interface ConvertQuote {
+  amount: number
+  to: string
+  chosen: ConvertRoute
+  other: ConvertRoute
+  saved: number
+}
+
+/** Un permiso dado o quitado a un pet. */
+export interface PermissionChange {
+  id: string
+  petType: PetType
+  tool: string
+  action: 'granted' | 'revoked'
+  at: string
+}
+
+/** GET /streak: quincenas seguidas separando impuestos o ahorrando. */
+export interface Streak {
+  current: number
+  best: number
+  nextDeadline: string
+  daysLeft: number
+  doneThisQuincena: boolean
+  xp: number
+}
+
+/** GET /achievements: una insignia por un hábito sano (nunca por montos). */
+export interface Achievement {
   id: string
   title: string
-  xp: number
-  done: boolean
-  pet: WorkerPetType
+  description: string
+  unlocked: boolean
+  unlockedAt: string | null
+  progress: { current: number; target: number } | null
+}
+
+/** GET /report/monthly: totales calculados por código y el debate de los pets sobre ellos. */
+export interface MonthlyReport {
+  period: string
+  totals: {
+    in: number
+    out: number
+    taxesSaved: number
+    yieldMoved: number
+    yieldEarnedEstimate: number
+    subscriptionsSaved: number
+  }
+  debate: { petType: 'taxie' | 'piggie' | 'spike'; line: string }[]
+  highlights: string[]
+  source: 'llm' | 'plantilla'
+}
+
+/** GET /report/weekly: the 7-day report plus 3 recommendations (weekly coach). */
+export interface WeeklyReport extends MonthlyReport {
+  recommendations: Recommendation[]
 }

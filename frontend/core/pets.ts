@@ -1,5 +1,5 @@
 import { agentIcon, agents, colors } from '@/design-system/tokens'
-import type { ActorType } from '@/core/types'
+import type { ActorType, BoxId } from '@/core/types'
 
 /** Local 3D icons in /public/pets (Microsoft Fluent Emoji, MIT). Swap for our own illustrations there. */
 export const PET_IMAGES: Record<ActorType | 'money' | 'pulpi', string> = {
@@ -28,7 +28,7 @@ export const PET_COLORS: Record<ActorType, string> = {
   spike: agents.spike.color,
   taxie: agents.taxie.color,
   auditor: agents.auditor.color,
-  pulpi: '#0EA5E9',
+  pulpi: agents.pulpi.color,
   belo: colors.brand,
   user: agents.user.color,
 }
@@ -40,4 +40,12 @@ export const PET_GRADIENTS: Record<'piggie' | 'spike' | 'taxie' | 'pulpi' | 'bel
   pulpi: ['#38BDF8', '#0369A1'],
   belo: agents.belo.gradient,
   auditor: agents.auditor.gradient,
+}
+
+/** Bar color of each box (home summary and Cajitas). */
+export const BOX_COLORS: Record<BoxId, string> = {
+  disponible: 'var(--primary)',
+  impuestos: PET_COLORS.taxie,
+  rendimiento: PET_COLORS.piggie,
+  emergencias: 'var(--warning)',
 }

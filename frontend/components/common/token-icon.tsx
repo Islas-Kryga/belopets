@@ -1,20 +1,20 @@
 import { cn } from '@/lib/utils'
 
-export function TetherIcon({ className }: { className?: string }) {
+export function UsdcIcon({ className }: { className?: string }) {
   return (
     <span
       aria-hidden
       className={cn(
-        'inline-flex size-5 shrink-0 items-center justify-center rounded-full bg-tether text-[11px] font-bold leading-none text-white',
+        'inline-flex size-5 shrink-0 items-center justify-center rounded-full bg-usdc text-[11px] font-bold leading-none text-white',
         className,
       )}
     >
-      ₮
+      $
     </span>
   )
 }
 
-export function UsdtChip({ className }: { className?: string }) {
+export function UsdcChip({ className }: { className?: string }) {
   return (
     <span
       className={cn(
@@ -22,8 +22,8 @@ export function UsdtChip({ className }: { className?: string }) {
         className,
       )}
     >
-      <TetherIcon />
-      USD₮
+      <UsdcIcon />
+      USDC
     </span>
   )
 }

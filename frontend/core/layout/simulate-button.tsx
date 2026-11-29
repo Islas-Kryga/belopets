@@ -20,12 +20,12 @@ export function SimulateButton({ className }: { className?: string }) {
         run(async () => {
           await api.simulateIncome()
           router.push('/')
-          toast.success('Llegó un pago de $500 USD₮ de un cliente.')
+          toast.success('Llegó un pago de $500 USDC de Estudio Nube.')
         })
       }
     >
       <Play className="fill-current" aria-hidden />
-      Simular pago entrante
+      Simular pago<span className="hidden md:inline"> entrante</span>
     </Button>
   )
 }

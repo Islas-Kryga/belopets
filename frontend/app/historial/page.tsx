@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { PageHeader } from '@/components/common'
+import { DecisionsList } from '@/features/history/decisions-list'
 import { HistoryList } from '@/features/history/history-list'
 import { HistoryTable } from '@/features/history/history-table'
 import { cn } from '@/lib/utils'
@@ -45,6 +46,7 @@ export default function HistoryPage() {
       <div className="md:hidden">
         <HistoryList filter={filter} />
       </div>
+      <DecisionsList />
     </div>
   )
 }

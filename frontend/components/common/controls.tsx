@@ -1,6 +1,6 @@
 'use client'
 
-import { Check, Minus, Plus } from 'lucide-react'
+import { Check, type LucideIcon, Minus, Plus } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
 const focus = 'outline-none focus-visible:ring-3 focus-visible:ring-ring/60'
@@ -48,7 +48,7 @@ export function ChoiceCards<T extends string>({
   onChange,
   label,
 }: {
-  options: readonly { id: T; emoji: string; title: string; text: string }[]
+  options: readonly { id: T; icon: LucideIcon; title: string; text: string }[]
   value: T
   onChange: (v: T) => void
   label: string
@@ -68,9 +68,7 @@ export function ChoiceCards<T extends string>({
             value === o.id ? 'border-primary bg-primary/10' : 'border-border bg-tile hover:bg-tile/70',
           )}
         >
-          <span className="text-2xl" aria-hidden>
-            {o.emoji}
-          </span>
+          <o.icon className="size-6 text-primary" aria-hidden />
           <span className="font-semibold">{o.title}</span>
           <span className="text-xs text-muted-foreground">{o.text}</span>
         </button>

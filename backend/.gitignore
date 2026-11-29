@@ -19,3 +19,6 @@ Thumbs.db
 .vscode/
 .idea/
 agent-console.html
+.vercel
+.env*
+!.env.example
