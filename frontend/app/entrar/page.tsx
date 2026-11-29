@@ -22,6 +22,7 @@ export default function EntrarPage() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [busy, setBusy] = useState(false)
+  const [resending, setResending] = useState(false)
 
   if (!AUTH_ENABLED || !supabase) {
     return (
@@ -33,8 +34,22 @@ export default function EntrarPage() {
   }
 
   const auth = supabase.auth
+
+  /** La contraseña nueva necesita: 8+, mayúscula, minúscula, número y especial. */
+  const REQUISITOS = [
+    { texto: '8 caracteres o más', ok: (c: string) => c.length >= 8 },
+    { texto: 'Una mayúscula', ok: (c: string) => /[A-Z]/.test(c) },
+    { texto: 'Una minúscula', ok: (c: string) => /[a-z]/.test(c) },
+    { texto: 'Un número', ok: (c: string) => /[0-9]/.test(c) },
+    { texto: 'Un carácter especial', ok: (c: string) => /[^A-Za-z0-9]/.test(c) },
+  ]
+
   const submit = async (e: React.FormEvent) => {
     e.preventDefault()
+    if (mode === 'crear' && !REQUISITOS.every((r) => r.ok(password))) {
+      toast.error('Tu contraseña necesita 8 caracteres o más, una mayúscula, una minúscula, un número y un carácter especial.')
+      return
+    }
     setBusy(true)
     try {
       const { data, error } =
@@ -54,6 +69,24 @@ export default function EntrarPage() {
       toast.error(err instanceof Error ? traducir(err.message) : 'No pudimos entrar. Intenta de nuevo.')
     } finally {
       setBusy(false)
+    }
+  }
+
+  /** Reenvía el correo de confirmación (para cuando no llega). */
+  const reenviar = async () => {
+    if (!email) {
+      toast.error('Escribe tu correo arriba para reenviarlo.')
+      return
+    }
+    setResending(true)
+    try {
+      const { error } = await auth.resend({ type: 'signup', email, options: { emailRedirectTo: `${window.location.origin}/entrar` } })
+      if (error) throw error
+      toast.success('Te reenviamos el correo. Revisa tu bandeja (y spam).')
+    } catch (err) {
+      toast.error(err instanceof Error ? traducir(err.message) : 'No pudimos reenviarlo. Intenta de nuevo.')
+    } finally {
+      setResending(false)
     }
   }
 
@@ -85,6 +118,15 @@ export default function EntrarPage() {
             value={password}
             onChange={(e) => setPassword(e.target.value)}
           />
+          {mode === 'crear' ? (
+            <ul className="mt-1 space-y-1 text-xs">
+              {REQUISITOS.map((r) => (
+                <li key={r.texto} className={r.ok(password) ? 'text-green-600' : 'text-muted-foreground'}>
+                  {r.ok(password) ? '✓' : '·'} {r.texto}
+                </li>
+              ))}
+            </ul>
+          ) : null}
         </div>
         <Button type="submit" disabled={busy} className="mt-2">
           {busy ? 'Un momento…' : mode === 'crear' ? 'Crear cuenta' : 'Entrar'}
@@ -97,6 +139,16 @@ export default function EntrarPage() {
       >
         {mode === 'crear' ? '¿Ya tienes cuenta? Entra' : '¿Nuevo aquí? Crea tu cuenta'}
       </button>
+      {mode === 'entrar' ? (
+        <button
+          type="button"
+          className="mt-2 text-sm font-medium text-primary"
+          onClick={reenviar}
+          disabled={resending}
+        >
+          {resending ? 'Reenviando…' : '¿No te llegó el correo? Reenviar confirmación'}
+        </button>
+      ) : null}
     </Card>
   )
 }
