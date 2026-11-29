@@ -21,6 +21,7 @@ import { InMemoryUsersRepository, usersRepository } from "../users/index.js";
  * función puede congelarse apenas responde). Solo usa la clave publicable:
  * el token del usuario es el que da permiso, nunca una clave de servicio.
  *
+ * Con Supabase activo, todo pedido sin sesión recibe 401 (salvo /health y /docs).
  * Sin `SUPABASE_URL` todo sigue como antes (demo en memoria con `x-user-id`).
  * ponytail: la fila entera como JSON, última escritura gana entre instancias;
  * tablas por entidad si llega a haber usuarios concurrentes de verdad.
@@ -30,6 +31,8 @@ const ANON_KEY = getEnvOptional("SUPABASE_ANON_KEY", "");
 export const cloudEnabled = URL_BASE !== "" && ANON_KEY !== "";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+/** Lo único que responde sin sesión: estado del servicio y documentación. */
+const PUBLIC_PATH = /^\/(health|docs)(\/|$)/;
 
 interface Snapshot {
     readonly state: BelopetsState;
@@ -49,11 +52,20 @@ const headers = (token: string): Record<string, string> => ({
     "Content-Type": "application/json",
 });
 
+// ponytail: un token ya validado vale 60 s en esta instancia (un viaje menos a Supabase por pedido);
+// cerrar sesión tarda hasta 60 s en cortar aquí. Sin caché si eso llega a importar.
+const verified = new Map<string, { user: AuthUser; until: number }>();
+
 async function authUser(token: string): Promise<AuthUser | null> {
+    const hit = verified.get(token);
+    if (hit && hit.until > Date.now()) return hit.user;
     const res = await fetch(`${URL_BASE}/auth/v1/user`, { headers: headers(token) });
     if (res.status === 401 || res.status === 403) return null;
     if (!res.ok) throw new Error(`Supabase Auth respondió ${res.status}`);
-    return (await res.json()) as AuthUser;
+    const user = (await res.json()) as AuthUser;
+    if (verified.size > 500) verified.clear();
+    verified.set(token, { user, until: Date.now() + 60_000 });
+    return user;
 }
 
 async function loadSnapshot(token: string, id: string): Promise<Snapshot | null> {
@@ -142,12 +154,11 @@ export const cloudSession: RequestHandler = (req, res, next): void => {
 
     const token = /^Bearer (.+)$/.exec(req.header("authorization") ?? "")?.[1];
     if (!token) {
-        // Sin sesión solo se puede usar la demo; nunca la cuenta de otra persona.
-        if (UUID.test(req.header("x-user-id") ?? "")) {
-            ApiResponse.error(res, "Entra con tu cuenta para ver estos datos.", 401, { errorCode: "SESSION_REQUIRED" });
-            return;
-        }
-        return next();
+        // Con cuentas activas, todo pide sesión: la demo en memoria se partía entre
+        // instancias de Vercel (propuestas que "no existen" al aprobar).
+        if (PUBLIC_PATH.test(req.path)) return next();
+        ApiResponse.error(res, "Entra con tu cuenta para continuar.", 401, { errorCode: "SESSION_REQUIRED" });
+        return;
     }
 
     void (async () => {
