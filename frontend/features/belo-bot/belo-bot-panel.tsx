@@ -26,17 +26,43 @@ import { cn } from '@/lib/utils'
 import { IconTile } from '@/components/common'
 import { CallScreen } from '@/features/belo-bot/call/call-screen'
 
-const PanelContext = createContext<{ open: boolean; setOpen: (open: boolean) => void } | null>(null)
+const PanelContext = createContext<{
+  open: boolean
+  setOpen: (open: boolean) => void
+  /** Abre la llamada con Pupi desde cualquier pantalla. */
+  startCall: () => void
+} | null>(null)
 
 export function BeloBotPanelProvider({ children }: { children: React.ReactNode }) {
   const [open, setOpen] = useState(false)
-  const value = useMemo(() => ({ open, setOpen }), [open])
+  const [calling, setCalling] = useState(false)
+  const value = useMemo(
+    () => ({
+      open,
+      setOpen,
+      startCall: () => {
+        setOpen(false)
+        setCalling(true)
+      },
+    }),
+    [open],
+  )
   return (
     <PanelContext.Provider value={value}>
       {children}
       <BeloBotPanel open={open} onOpenChange={setOpen} />
+      <CallHost open={calling} onOpenChange={setCalling} />
     </PanelContext.Provider>
   )
+}
+
+/** La llamada vive aquí (no dentro del panel) para abrirse desde el Chat, el panel o la barra. */
+function CallHost({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
+  const route = useRouter_()
+  // Sin backend: las mismas respuestas, pero Pupi no abre siempre igual.
+  const spins = useRef(0)
+  const opener = () => ['', 'Claro. ', 'Va, te cuento. ', 'Mira: '][spins.current++ % 4]
+  return <CallScreen open={open} onOpenChange={onOpenChange} fallback={(t) => opener() + route(t).text} />
 }
 
 export function useBeloBotPanel() {
@@ -188,13 +214,10 @@ function BeloBotPanel({ open, onOpenChange }: { open: boolean; onOpenChange: (op
   const message = useBeloBotMessage()
   const router = useRouter()
   const route = useRouter_()
-  // Demo without backend: the same facts, but Pupi doesn't open every answer the same way.
-  const spins = useRef(0)
-  const opener = () => ['', 'Claro. ', 'Va, te cuento. ', 'Mira: '][spins.current++ % 4]
   const { data: customPets = [] } = useCustomPets()
   const [chat, setChat] = useState<ChatMsg[]>([])
   const [draft, setDraft] = useState('')
-  const [calling, setCalling] = useState(false)
+  const { startCall } = useBeloBotPanel()
 
   const ask = (text: string) => {
     if (!text.trim()) return
@@ -232,12 +255,11 @@ function BeloBotPanel({ open, onOpenChange }: { open: boolean; onOpenChange: (op
               Belo Bot · Orquestando {4 + customPets.length} pets
             </SheetDescription>
           </div>
-          <Button size="lg" className="rounded-xl" onClick={() => setCalling(true)}>
+          <Button size="lg" className="rounded-xl" onClick={startCall}>
             <Phone aria-hidden />
             Llamar a Pupi
           </Button>
         </SheetHeader>
-        <CallScreen open={calling} onOpenChange={setCalling} fallback={(t) => opener() + route(t).text} />
 
         <div className="flex flex-col gap-5 px-5 pb-6">
           <p className="rounded-2xl rounded-tl-sm bg-violet p-4 text-base leading-relaxed font-medium text-white">

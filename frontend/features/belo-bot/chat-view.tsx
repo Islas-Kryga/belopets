@@ -1,9 +1,9 @@
 'use client'
 
-import { Calculator, ClipboardList, MessageCircle, PiggyBank, SendHorizontal, ShieldCheck } from 'lucide-react'
+import { Calculator, ClipboardList, MessageCircle, Phone, PiggyBank, SendHorizontal, ShieldCheck } from 'lucide-react'
 import { motion, useReducedMotion } from 'framer-motion'
 import { useEffect, useRef, useState } from 'react'
-import { useBeloBotMessage } from './belo-bot-panel'
+import { useBeloBotMessage, useBeloBotPanel } from './belo-bot-panel'
 import { PendingProposals } from '@/features/approvals/pending-proposals'
 import {
   useBoxes,
@@ -116,6 +116,7 @@ function useChatRoute() {
 /** Full-page chat with Belo Bot (Pupi): message list, quick actions and input. */
 export function ChatView() {
   const message = useBeloBotMessage()
+  const { startCall } = useBeloBotPanel()
   const route = useChatRoute()
   const { data: customPets = [] } = useCustomPets()
   const [chat, setChat] = useState<ChatMsg[]>([])
@@ -156,6 +157,23 @@ export function ChatView() {
           <p>{message}</p>
         </div>
       </div>
+
+      {/* Modo llamada: hablas, Pupi responde con voz (IA). La voz nunca aprueba: tú tocas Aprobar. */}
+      <button
+        type="button"
+        onClick={startCall}
+        className="flex items-center gap-3 rounded-2xl border border-violet/40 bg-violet/10 p-4 text-left outline-none hover:bg-violet/20 focus-visible:ring-3 focus-visible:ring-ring/60"
+      >
+        <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-violet text-white">
+          <Phone className="size-5" aria-hidden />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block font-semibold">Llamar a Pupi</span>
+          <span className="block text-sm text-muted-foreground">
+            Pregúntale de tu plata en voz alta. Voz generada por IA; para mover dinero, tocas Aprobar.
+          </span>
+        </span>
+      </button>
 
       {/* La propuesta, aquí mismo, compacta: título, montos y Aprobar/Rechazar. */}
       <PendingProposals compact />
