@@ -67,7 +67,7 @@ export function PetHeroCard({
           {on ? 'Activo' : 'Pausado'}
         </Chip>
       </div>
-      <p className="mt-0.5 truncate text-sm font-medium text-white/90">{job}</p>
+      <p className="mt-0.5 text-sm font-medium text-white/90 text-pretty">{job}</p>
       <p className="mt-3 flex items-baseline gap-1.5">
         <AnimatedAmount
           value={keyValue}
@@ -80,7 +80,7 @@ export function PetHeroCard({
         <Flame className="size-3.5" aria-hidden />
         Nivel {petLevel} · Racha de {streak} {streak === 1 ? 'quincena' : 'quincenas'} · {name} {mood}
       </p>
-      <Chip tone="glassDark" className="mt-auto font-medium">
+      <Chip tone="glassDark" className="mt-auto max-w-full font-medium whitespace-normal text-left leading-snug">
         {limit > 0 ? `Tope: ${formatUSDShort(limit)} por movimiento` : 'Solo lectura · no mueve dinero'}
       </Chip>
     </HeroCard>
