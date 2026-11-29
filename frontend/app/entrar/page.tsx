@@ -158,6 +158,7 @@ function traducir(message: string): string {
   if (/invalid login/i.test(message)) return 'Correo o contraseña incorrectos.'
   if (/already registered/i.test(message)) return 'Ese correo ya tiene cuenta. Entra con él.'
   if (/not confirmed/i.test(message)) return 'Confirma tu correo primero: revisa tu bandeja.'
+  if (/rate limit|too many/i.test(message)) return 'Se mandaron muchos correos en poco tiempo. Espera unos minutos e intenta de nuevo.'
   if (/password/i.test(message)) return 'La contraseña debe tener al menos 8 caracteres.'
   return 'No pudimos entrar. Intenta de nuevo.'
 }
