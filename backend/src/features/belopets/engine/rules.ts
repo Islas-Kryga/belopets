@@ -32,11 +32,12 @@ export const findDuplicate = (
     subscriptions.find((s) => s.chargesThisMonth > 1 && !s.duplicateFrozen && !s.cancelled && !busy.has(s.id));
 
 /** Mueve plata (pasa por topes y saldo) o solo cambia algo de una suscripción. */
-export const movesMoney = (effect: ProposalEffect): boolean => effect.kind === "move" || effect.kind === "pay-bill";
+export const movesMoney = (effect: ProposalEffect): boolean =>
+    effect.kind === "move" || effect.kind === "pay-bill" || effect.kind === "convert";
 
 /** Plata que sale del saldo libre si se aprueba. */
 export const outOfFree = (effect: ProposalEffect): number =>
-    (effect.kind === "move" || effect.kind === "pay-bill") && effect.from === "disponible" ? effect.amount : 0;
+    "from" in effect && effect.from === "disponible" ? effect.amount : 0;
 
 /** Suscripción o pago fijo al que apunta (para no proponer dos veces lo mismo). */
 export const targetOf = (effect: ProposalEffect): string | null => {
@@ -46,6 +47,8 @@ export const targetOf = (effect: ProposalEffect): string | null => {
             return effect.subscriptionId;
         case "pay-bill":
             return effect.billId;
+        case "convert":
+            return "fx-local";
         case "move":
             return null;
     }

@@ -35,6 +35,13 @@ export class BelopetsRoutes extends BaseRoutes<BelopetsController> {
         this.router.get("/streak", requireUser, c.getStreak);
         this.router.get("/achievements", requireUser, c.listAchievements);
         this.router.get("/report/monthly", requireUser, c.getMonthlyReport);
+        this.router.get("/report/weekly", requireUser, c.getWeeklyReport);
+        this.router.get("/fx", requireUser, c.getFx);
+        this.router.get("/memory", requireUser, c.listMemory);
+        this.router.delete("/memory/:id", requireUser, c.forgetMemory);
+        this.router.get("/recommendations", requireUser, c.listRecommendations);
+        this.router.get("/notifications", requireUser, c.listNotifications);
+        this.router.post("/notifications/:id/read", requireUser, c.markNotificationRead);
 
         this.router.get("/proposals", requireUser, c.listProposals);
         this.router.post("/proposals/:id/approve", requireUser, c.approveProposal);

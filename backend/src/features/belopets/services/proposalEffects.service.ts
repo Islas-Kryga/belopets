@@ -1,6 +1,7 @@
 import { beloMcp } from "../../beloMcp/index.js";
 import type { McpApproval, McpLedgerEntry, McpOperation, McpReceipt } from "../../beloMcp/index.js";
 import { KIND_BY_BOX, PET_LEDGER } from "../engine/catalog.js";
+import { round2 } from "../engine/money.js";
 import { InsufficientBalanceError } from "../errors/index.js";
 import type { BelopetsState, Proposal } from "../types/index.js";
 
@@ -63,6 +64,16 @@ export async function executeProposal(userId: string, state: BelopetsState, prop
             );
             state.subscriptions = state.subscriptions.map((s) => (s.id === effect.subscriptionId ? { ...s, cancelled: true } : s));
             break;
+        case "convert":
+            receipt = await beloMcp.convertCurrency(
+                userId,
+                { fromKind: KIND_BY_BOX[effect.from], amount: effect.amount, to: effect.to },
+                approval,
+                { ...ledger, type: "expense" },
+            );
+            // Se acredita lo cotizado al proponer (mejor ruta), que es lo que la persona vio y aprobó.
+            if (receipt) state.localBalance = round2(state.localBalance + effect.amountLocal);
+            break;
     }
 
     if (!receipt) throw new InsufficientBalanceError();
@@ -101,6 +112,11 @@ export async function revertProposal(userId: string, state: BelopetsState, propo
             break;
         case "cancel-subscription":
             state.subscriptions = state.subscriptions.map((s) => (s.id === effect.subscriptionId ? { ...s, cancelled: false } : s));
+            break;
+        case "convert":
+            if (state.localBalance < effect.amountLocal) throw new InsufficientBalanceError("Esos pesos ya se usaron; no se puede deshacer.");
+            await back({ kind: "deposit", toKind: KIND_BY_BOX[effect.from], amount: effect.amount });
+            state.localBalance = round2(state.localBalance - effect.amountLocal);
             break;
     }
 }

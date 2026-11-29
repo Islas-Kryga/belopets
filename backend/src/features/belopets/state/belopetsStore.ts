@@ -55,6 +55,15 @@ const initialState = (userId: string, now = new Date()): BelopetsState => {
         displayName: null,
         permissionLog: [],
         pausedAt: null,
+        // Datos simulados: en pesos no le alcanza para luz y celular de esta semana.
+        localBalance: 400,
+        localBills: [
+            { id: "bl-luz", name: "Luz y agua", amount: 620, previousAmount: 580, dueInDays: 5, paid: false },
+            { id: "bl-celular", name: "Plan de celular", amount: 280, previousAmount: 280, dueInDays: 6, paid: false },
+        ],
+        memory: [],
+        forgottenMemory: [],
+        notificationsRead: [],
     };
 
     // Guion: Valeria acaba de recibir $500 de Estudio Nube y sus pets ya propusieron.

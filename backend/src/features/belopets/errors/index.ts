@@ -3,6 +3,7 @@ export { CapExceededError } from "./CapExceededError.js";
 export { CustomPetNotFoundError } from "./CustomPetNotFoundError.js";
 export { DailyCapExceededError } from "./DailyCapExceededError.js";
 export { fromAuditIssue } from "./fromAuditIssue.js";
+export { MemoryNotFoundError } from "./MemoryNotFoundError.js";
 export { InsufficientBalanceError } from "./InsufficientBalanceError.js";
 export { InvalidAmountError } from "./InvalidAmountError.js";
 export { PausedError } from "./PausedError.js";

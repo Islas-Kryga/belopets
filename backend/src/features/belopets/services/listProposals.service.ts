@@ -1,6 +1,7 @@
 import { auditContextOf, withAudit } from "../engine/auditor.js";
 import { getBelopetsState } from "../state/belopetsStore.js";
 import type { Proposal } from "../types/index.js";
+import { ensureFxBudgetProposal } from "./ensureFxBudget.service.js";
 import { balancesOf, loadBoxAccounts } from "./loadBoxAccounts.service.js";
 
 /**
@@ -9,7 +10,9 @@ import { balancesOf, loadBoxAccounts } from "./loadBoxAccounts.service.js";
  */
 export const listProposalsService = async (userId: string, since?: string | undefined): Promise<Proposal[]> => {
     const state = getBelopetsState(userId);
-    const ctx = auditContextOf(state, balancesOf(await loadBoxAccounts(userId)));
+    const balances = balancesOf(await loadBoxAccounts(userId));
+    await ensureFxBudgetProposal(state, balances.disponible);
+    const ctx = auditContextOf(state, balances);
     const from = since ? Date.parse(since) : Number.NEGATIVE_INFINITY;
 
     return state.proposals

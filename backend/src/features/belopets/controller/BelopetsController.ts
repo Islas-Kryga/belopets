@@ -17,6 +17,7 @@ import {
     walletAmountSchema,
     walletSendSchema,
     workerPetParamsSchema,
+    itemIdParamsSchema,
 } from "../dto/belopets.request.dto.js";
 import type {
     AchievementResponseDTO,
@@ -41,6 +42,11 @@ import type {
     SkippedDecisionResponseDTO,
     StatusResponseDTO,
     SubscriptionResponseDTO,
+    FxResponseDTO,
+    MemoryFactResponseDTO,
+    NotificationResponseDTO,
+    RecommendationResponseDTO,
+    WeeklyReportResponseDTO,
 } from "../dto/index.js";
 import { PET_TOOLS, goalsOf } from "../engine/catalog.js";
 import { getBelopetsState } from "../state/belopetsStore.js";
@@ -50,8 +56,12 @@ import type { ProposalResult } from "../services/approveProposal.service.js";
 import { createCustomPetService } from "../services/createCustomPet.service.js";
 import { deleteCustomPetService } from "../services/deleteCustomPet.service.js";
 import { getRulesService } from "../services/getRules.service.js";
-import { getMonthlyReportService } from "../services/getMonthlyReport.service.js";
+import { getMonthlyReportService, getWeeklyReportService } from "../services/getMonthlyReport.service.js";
 import { getStreakService } from "../services/getStreak.service.js";
+import { getFxService } from "../services/getFx.service.js";
+import { forgetMemoryService, listMemoryService } from "../services/memory.service.js";
+import { listRecommendationsService } from "../services/listRecommendations.service.js";
+import { listNotificationsService, markNotificationReadService } from "../services/notifications.service.js";
 import { listAchievementsService } from "../services/listAchievements.service.js";
 import { getTodayService } from "../services/getToday.service.js";
 import { listPermissionLogService } from "../services/listPermissionLog.service.js";
@@ -245,6 +255,36 @@ export class BelopetsController {
 
     public getMonthlyReport = async (req: Request, res: Response): Promise<void> => {
         ApiResponse.ok<MonthlyReportResponseDTO>(res, await getMonthlyReportService(getAuthenticatedUserId(req)), "Tu mes con tus pets");
+    };
+
+    public getWeeklyReport = async (req: Request, res: Response): Promise<void> => {
+        ApiResponse.ok<WeeklyReportResponseDTO>(res, await getWeeklyReportService(getAuthenticatedUserId(req)), "Tu semana con tus pets");
+    };
+
+    public getFx = async (_req: Request, res: Response): Promise<void> => {
+        ApiResponse.ok<FxResponseDTO>(res, await getFxService(), "Tasa de hoy (simulada)");
+    };
+
+    public listMemory = async (req: Request, res: Response): Promise<void> => {
+        ApiResponse.ok<MemoryFactResponseDTO[]>(res, await listMemoryService(getAuthenticatedUserId(req)), "Lo que Pupi sabe de ti");
+    };
+
+    public forgetMemory = async (req: Request, res: Response): Promise<void> => {
+        const { id } = itemIdParamsSchema.parse(req.params);
+        ApiResponse.ok<MemoryFactResponseDTO[]>(res, await forgetMemoryService(getAuthenticatedUserId(req), id), "Listo, Pupi lo olvidó");
+    };
+
+    public listRecommendations = async (req: Request, res: Response): Promise<void> => {
+        ApiResponse.ok<RecommendationResponseDTO[]>(res, await listRecommendationsService(getAuthenticatedUserId(req)), "Recomendaciones");
+    };
+
+    public listNotifications = async (req: Request, res: Response): Promise<void> => {
+        ApiResponse.ok<NotificationResponseDTO[]>(res, await listNotificationsService(getAuthenticatedUserId(req)), "Avisos");
+    };
+
+    public markNotificationRead = async (req: Request, res: Response): Promise<void> => {
+        const { id } = itemIdParamsSchema.parse(req.params);
+        ApiResponse.ok<NotificationResponseDTO[]>(res, await markNotificationReadService(getAuthenticatedUserId(req), id), "Aviso leído");
     };
 
     public parseRule = async (req: Request, res: Response): Promise<void> => {

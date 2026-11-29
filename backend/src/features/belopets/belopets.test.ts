@@ -51,11 +51,12 @@ describe("servicios (seed: Valeria acaba de recibir $500 de Estudio Nube)", asyn
     const boot = await listProposalsService(user);
     const id = (t: PetType) => boot.find((p) => p.petType === t)!.id;
 
-    it("al arrancar ya están las 3 propuestas del guion, sin bloqueos", async () => {
+    it("al arrancar ya están las 4 propuestas del guion (con la conversión a pesos), sin bloqueos", async () => {
         assert.deepEqual(boot.map((p) => [p.petType, p.rule, p.amount, p.auditorBlocked]), [
             ["taxie", "TAX_SPLIT", 75, null],
             ["piggie", "IDLE_SWEEP", 100, null],
             ["spike", "DUPLICATE_SUB", 9.99, null],
+            ["spike", "FX_BUDGET", 27.39, null],
         ]);
         assert.deepEqual(await boxes(), { disponible: 500, impuestos: 108, rendimiento: 150, emergencias: 300 });
     });
@@ -105,9 +106,9 @@ describe("servicios (seed: Valeria acaba de recibir $500 de Estudio Nube)", asyn
         const list = await listProposalsService(user);
         assert.equal(pendingOf(list, "taxie").length, 1);
         assert.equal(pendingOf(list, "piggie").length, 2);
-        assert.equal(pendingOf(list, "spike").length, 1);
-        // 925 libres - 100 de Piggie pendiente - 75 de Taxie = 750 antes de la 2.ª de Piggie.
-        assert.equal(pendingOf(list, "piggie")[1]?.before.value, 750);
+        assert.equal(pendingOf(list, "spike").filter((p) => p.rule !== "FX_BUDGET").length, 1);
+        // 925 libres - 100 de Piggie - 75 de Taxie - 27.39 de la conversión de Spike = 722.61 antes de la 2.ª de Piggie.
+        assert.equal(pendingOf(list, "piggie")[1]?.before.value, 722.61);
     });
 
     it("rechazar no mueve nada; rechazar otra vez falla", async () => {

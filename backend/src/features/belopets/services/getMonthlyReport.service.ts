@@ -1,5 +1,5 @@
 import { geminiJson } from "../../../core/llm/geminiJson.js";
-import type { MonthlyReportResponseDTO } from "../dto/index.js";
+import type { MonthlyReportResponseDTO, WeeklyReportResponseDTO } from "../dto/index.js";
 import { YIELD_RATE } from "../engine/catalog.js";
 import { formatUSD as f, round2 } from "../engine/money.js";
 import { BelopetsMapper } from "../mappers/belopets.mapper.js";
@@ -7,6 +7,7 @@ import { getBelopetsState } from "../state/belopetsStore.js";
 import type { RuleId } from "../types/index.js";
 import { balancesOf, loadBoxAccounts } from "./loadBoxAccounts.service.js";
 import { listMovementsService } from "./listMovements.service.js";
+import { listRecommendationsService } from "./listRecommendations.service.js";
 
 type Line = MonthlyReportResponseDTO["debate"][number];
 type Totals = MonthlyReportResponseDTO["totals"];
@@ -15,9 +16,10 @@ const MONTHS = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", 
 const PETS = new Set(["taxie", "piggie", "spike"]);
 const monthOf = (d: Date) => d.toLocaleDateString("en-CA", { timeZone: "America/Bogota" }).slice(0, 7);
 
-const SYSTEM =
-    "Escribes el debate mensual de una app de finanzas. Taxie (impuestos), Piggie (ahorro) y Spike (suscripciones) " +
-    "conversan sobre el mes de la persona, en español neutro, cálido y breve. Máximo 6 líneas de menos de 160 caracteres. " +
+type Unit = "mes" | "semana";
+const system = (unit: Unit) =>
+    `Escribes el debate ${unit === "mes" ? "mensual" : "semanal"} de una app de finanzas. Taxie (impuestos), Piggie (ahorro) y Spike (suscripciones) ` +
+    `conversan sobre ${unit === "mes" ? "el mes" : "la semana"} de la persona,` + " en español neutro, cálido y breve. Máximo 6 líneas de menos de 160 caracteres. " +
     "Usa SOLO las cifras dadas, escritas exactamente igual. No inventes cifras, no prometas ganancias ni des asesoría. " +
     "Impuestos y rendimiento son estimaciones. Nadie mueve dinero sin la aprobación de la persona.";
 
@@ -37,18 +39,22 @@ const SCHEMA = {
 };
 
 /** Plantillas: el debate cuando no hay LLM o lo que respondió no pasa la validación. */
-function templateDebate(t: Totals, percent: number): Line[] {
+const THIS: Record<Unit, string> = { mes: "este mes", semana: "esta semana" };
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
+function templateDebate(t: Totals, percent: number, unit: Unit = "mes"): Line[] {
+    const here = THIS[unit];
     return [
         {
             petType: "taxie",
             line: t.taxesSaved > 0
-                ? `Este mes separé ${f(t.taxesSaved)} para impuestos. Es una estimación, pero ya no te agarran desprevenida.`
-                : `Este mes no separé nada para impuestos. En tu próximo pago te propongo el ${percent}%.`,
+                ? `${cap(here)} separé ${f(t.taxesSaved)} para impuestos. Es una estimación, pero ya no te agarran desprevenida.`
+                : `${cap(here)} no separé nada para impuestos. En tu próximo pago te propongo el ${percent}%.`,
         },
         {
             petType: "piggie",
             line: t.yieldMoved > 0
-                ? `Yo puse ${f(t.yieldMoved)} a rendir. Con lo que ya rinde son ≈ ${f(t.yieldEarnedEstimate)} este mes, estimado.`
+                ? `Yo puse ${f(t.yieldMoved)} a rendir. Con lo que ya rinde son ≈ ${f(t.yieldEarnedEstimate)} ${here}, estimado.`
                 : "Tu plata quieta todavía no rinde. Cuando llegue tu pago te propongo moverla.",
         },
         {
@@ -77,11 +83,14 @@ export function validDebate(raw: unknown, allowed: ReadonlySet<string>): Line[] 
     return out;
 }
 
-/** Reporte del mes (hora de Bogotá): totales por código, debate por LLM con respaldo en plantillas. */
-export const getMonthlyReportService = async (userId: string, now = new Date()): Promise<MonthlyReportResponseDTO> => {
+/** Reporte de un periodo: totales por código, debate por LLM con respaldo en plantillas. */
+async function buildReport(
+    userId: string,
+    unit: Unit,
+    period: string,
+    inMonth: (iso: string) => boolean,
+): Promise<MonthlyReportResponseDTO> {
     const state = getBelopetsState(userId);
-    const month = monthOf(now);
-    const inMonth = (iso: string) => monthOf(new Date(iso)) === month;
     const sum = (xs: number[]) => round2(xs.reduce((a, b) => a + b, 0));
 
     const movements = (await listMovementsService(userId))
@@ -96,7 +105,7 @@ export const getMonthlyReportService = async (userId: string, now = new Date()):
         out: sum(movements.filter((m) => m.direction === "out").map((m) => m.amount)),
         taxesSaved: byRule("TAX_SPLIT"),
         yieldMoved: byRule("IDLE_SWEEP"),
-        yieldEarnedEstimate: round2((rendimiento * YIELD_RATE) / 12),
+        yieldEarnedEstimate: round2(unit === "mes" ? (rendimiento * YIELD_RATE) / 12 : (rendimiento * YIELD_RATE * 7) / 365),
         subscriptionsSaved: byRule("DUPLICATE_SUB", "UNUSED_SUB"),
     };
 
@@ -116,15 +125,39 @@ export const getMonthlyReportService = async (userId: string, now = new Date()):
         "4.5%",
     ]);
     const facts = Object.fromEntries(Object.entries(figures).map(([k, v]) => [k, typeof v === "number" ? f(v) : v]));
-    const llm = await geminiJson<{ lines: unknown }>({ system: SYSTEM, user: JSON.stringify(facts), schema: SCHEMA, timeoutMs: 6_000 });
+    const llm = await geminiJson<{ lines: unknown }>({ system: system(unit), user: JSON.stringify(facts), schema: SCHEMA, timeoutMs: 6_000 });
     const fromLlm = validDebate(llm, allowed);
 
-    const [y, m] = month.split("-").map(Number) as [number, number];
     return {
-        period: `${MONTHS[m - 1]} ${y}`,
+        period,
         totals,
-        debate: fromLlm ?? templateDebate(totals, percent),
+        debate: fromLlm ?? templateDebate(totals, percent, unit),
         highlights,
         source: fromLlm ? "llm" : "plantilla",
     };
+}
+
+/** Reporte del mes en hora de Bogotá. */
+export const getMonthlyReportService = async (userId: string, now = new Date()): Promise<MonthlyReportResponseDTO> => {
+    const month = monthOf(now);
+    const [y, m] = month.split("-").map(Number) as [number, number];
+    return buildReport(userId, "mes", `${MONTHS[m - 1]} ${y}`, (iso) => monthOf(new Date(iso)) === month);
+};
+
+const dayMonth = (d: Date) => {
+    const [, m, day] = d.toLocaleDateString("en-CA", { timeZone: "America/Bogota" }).split("-").map(Number) as [number, number, number];
+    return { day, month: MONTHS[m - 1] ?? "" };
+};
+
+/** Coach semanal: el mismo reporte sobre los últimos 7 días, con 3 recomendaciones. */
+export const getWeeklyReportService = async (userId: string, now = new Date()): Promise<WeeklyReportResponseDTO> => {
+    const from = now.getTime() - 7 * 86_400_000;
+    const a = dayMonth(new Date(from + 86_400_000));
+    const b = dayMonth(now);
+    const period = a.month === b.month ? `semana del ${a.day} al ${b.day} de ${b.month}` : `semana del ${a.day} de ${a.month} al ${b.day} de ${b.month}`;
+    const report = await buildReport(userId, "semana", period, (iso) => {
+        const t = Date.parse(iso);
+        return t > from && t <= now.getTime();
+    });
+    return { ...report, recommendations: await listRecommendationsService(userId) };
 };

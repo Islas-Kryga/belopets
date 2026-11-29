@@ -1,5 +1,6 @@
 import type { AuditContext, AuditIssue, BelopetsState, BoxId, Proposal, ProposalEffect, SpentToday, ToolId } from "../types/index.js";
 import { GLOBAL_CAPS, PET_CATALOG, PET_TOOLS } from "./catalog.js";
+import { localShortfall } from "./fxBudget.js";
 import { formatUSD as f, round2 } from "./money.js";
 import { movesMoney, targetOf } from "./rules.js";
 
@@ -14,6 +15,8 @@ export const toolFor = (effect: ProposalEffect): ToolId => {
             return "congelar_cobro";
         case "cancel-subscription":
             return "cancelar_suscripcion";
+        case "convert":
+            return "convertir_moneda";
     }
 };
 
@@ -33,6 +36,8 @@ export const auditContextOf = (
     bills: state.bills,
     proposals: state.proposals,
     spentToday: state.spentToday,
+    localBalance: state.localBalance,
+    localBills: state.localBills,
     balances,
     now,
 });
@@ -53,6 +58,8 @@ const alreadyResolved = (effect: ProposalEffect, ctx: AuditContext): string | nu
             const bill = ctx.bills.find((b) => b.id === effect.billId);
             return !bill || bill.paid ? "Ese pago ya se hizo." : null;
         }
+        case "convert":
+            return localShortfall(ctx.localBalance, ctx.localBills) <= 0 ? "Tus pesos ya alcanzan para tus pagos fijos." : null;
         case "move":
             return null;
     }
@@ -105,7 +112,7 @@ export function audit(proposal: Proposal, ctx: AuditContext): AuditIssue | null 
         return issue("DAILY_CAP_EXCEEDED", `Con esto tus pets pasarían el tope de ${f(GLOBAL_CAPS.perDay)} por día entre todos.`);
     }
 
-    const from = proposal.effect.kind === "move" || proposal.effect.kind === "pay-bill" ? proposal.effect.from : "disponible";
+    const from = "from" in proposal.effect ? proposal.effect.from : "disponible";
     if (ctx.balances[from] < amount) return issue("INSUFFICIENT_BALANCE", "No hay saldo libre suficiente.");
     return null;
 }

@@ -6,6 +6,7 @@ export const VOICE_INTENTS = [
     "impuestos",
     "suscripciones",
     "reglas",
+    "memoria",
     "aprobar",
     "otro",
 ] as const;

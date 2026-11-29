@@ -11,6 +11,11 @@ export const proposalIdParamsSchema = z.object({
     id: z.string().trim().min(1).max(64),
 });
 
+/** Params de `DELETE /memory/:id` y `POST /notifications/:id/read`. */
+export const itemIdParamsSchema = z.object({
+    id: z.string().trim().min(1).max(120),
+});
+
 /** Query de `GET /proposals`: `since` (ISO) trae solo lo que cambió después. */
 export const listProposalsQuerySchema = z.object({
     since: z.iso.datetime({ offset: true }).optional(),

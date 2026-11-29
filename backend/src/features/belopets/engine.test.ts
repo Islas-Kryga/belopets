@@ -61,6 +61,8 @@ const actx = (over: Partial<AuditContext> = {}): AuditContext => ({
     pets: pets(),
     subscriptions: [musica, video],
     bills: [],
+    localBalance: 0,
+    localBills: [],
     proposals: [],
     spentToday: { date: dayOf(NOW), total: 0, byPet: {} },
     balances: { disponible: 500, impuestos: 108, rendimiento: 150, emergencias: 300 },

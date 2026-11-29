@@ -1,4 +1,5 @@
 /** Tipos de `belopets`. Un archivo por tipo, con este barril como punto de import. */
+export type { MemoryFact } from "./MemoryFact.js";
 export type { AuditContext } from "./AuditContext.js";
 export type { AuditCode, AuditIssue } from "./AuditIssue.js";
 export type { BelopetsState } from "./BelopetsState.js";

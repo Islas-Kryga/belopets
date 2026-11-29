@@ -19,6 +19,9 @@ export const GLOBAL_CAPS = { perMove: 500, perDay: 1000 } as const;
 export const BILL_DUE_SOON_DAYS = 2;
 /** Días sin usar una suscripción para proponer cancelarla. */
 export const UNUSED_SUB_DAYS = 60;
+/** Pagos fijos en moneda local que Spike mira para convertir a tiempo. */
+export const LOCAL_DUE_DAYS = 7;
+export const LOCAL_CURRENCY = "MXN";
 
 /** Cuánto de `maxToYield` mueve Piggie según su modo. */
 export const MODE_FACTOR: Record<PetMode, number> = { cauteloso: 0.5, equilibrado: 1, intenso: 1.5 };
@@ -60,6 +63,7 @@ export const RULE_PRIORITY: Record<RuleId, number> = {
     IDLE_SWEEP: 4,
     DUPLICATE_SUB: 5,
     UNUSED_SUB: 6,
+    FX_BUDGET: 7,
 };
 
 /** Tipo de movimiento y nombre con el que cada pet firma en `transactions.agent`. */
@@ -168,7 +172,7 @@ export const PET_DEFAULTS: Record<PetType, Pick<PetConfig, "maxPerMove" | "daily
     spike: {
         maxPerMove: 400,
         dailyCap: 400,
-        tools: ["leer_movimientos", "detectar_suscripciones", "congelar_cobro", "cancelar_suscripcion", "pagar_servicio"],
+        tools: ["leer_movimientos", "detectar_suscripciones", "congelar_cobro", "cancelar_suscripcion", "pagar_servicio", "convertir_moneda"],
     },
     auditor: { maxPerMove: 0, dailyCap: 0, tools: ["leer_saldo", "leer_movimientos"] },
     pulpi: { maxPerMove: 0, dailyCap: 0, tools: ["leer_movimientos"] },

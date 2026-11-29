@@ -2,5 +2,5 @@
 export interface Snapshot {
     readonly label: string;
     readonly value: number;
-    readonly unit: "usd" | "cobros";
+    readonly unit: "usd" | "cobros" | "mxn";
 }

@@ -5,6 +5,7 @@ import { getRulesService } from "../../belopets/services/getRules.service.js";
 import { getStatusService } from "../../belopets/services/getStatus.service.js";
 import { listProposalsService } from "../../belopets/services/listProposals.service.js";
 import { listSubscriptionsService } from "../../belopets/services/listSubscriptions.service.js";
+import { listMemoryService } from "../../belopets/services/memory.service.js";
 import { balancesOf, loadBoxAccounts } from "../../belopets/services/loadBoxAccounts.service.js";
 import { simulateIncomeService } from "../../belopets/services/simulateIncome.service.js";
 import type { Proposal } from "../../belopets/types/index.js";
@@ -126,7 +127,17 @@ export const voiceTurnService = async (
             );
         }
 
-        case "otro":
-            return reply("Puedo decirte tu saldo, revisar un pago que te llegó o contarte qué hacen Piggie, Taxie y Spike. ¿Qué necesitas?");
+        case "memoria": {
+            const facts = (await listMemoryService(userId)).slice(0, 3).map((m) => lowerFirst(m.fact).replace(/\.$/, ""));
+            if (facts.length === 0) return reply("Todavía no recuerdo nada de ti. Lo que aprenda lo vas a ver en Lo que Pupi sabe de ti.");
+            return reply(`Esto sé de ti: ${facts.join("; ")}. Puedes borrar cualquier dato en Lo que Pupi sabe de ti.`);
+        }
+
+        case "otro": {
+            // Memoria solo para personalizar el tono; nunca decide montos ni mueve dinero.
+            const known = (await listMemoryService(userId)).find((m) => m.id === "mem-modo" || m.id === "mem-clientes");
+            const personal = known ? ` Por lo que sé de ti, ${lowerFirst(known.fact)}` : "";
+            return reply(`Puedo decirte tu saldo, revisar un pago que te llegó o contarte qué hacen Piggie, Taxie y Spike.${personal} ¿Qué necesitas?`);
+        }
     }
 };

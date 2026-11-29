@@ -1,5 +1,6 @@
 import type { Bill } from "./Bill.js";
 import type { CustomPet } from "./CustomPet.js";
+import type { MemoryFact } from "./MemoryFact.js";
 import type { PermissionChange } from "./PermissionChange.js";
 import type { PetConfig } from "./PetConfig.js";
 import type { PetType } from "./PetType.js";
@@ -30,4 +31,13 @@ export interface BelopetsState {
     permissionLog: readonly PermissionChange[];
     /** Primera vez que la persona usó Pausar todos (insignia "Pausaste a tiempo"). */
     pausedAt: string | null;
+    /** Saldo simulado en moneda local (MXN), aparte de las cajitas en USD. */
+    localBalance: number;
+    /** Pagos fijos que se pagan en moneda local; `amount` en MXN. */
+    localBills: readonly Bill[];
+    /** Tabla `user_memory` (en memoria con PERSISTENCE=memory). */
+    memory: readonly MemoryFact[];
+    /** Claves de datos que la persona borró: no se vuelven a deducir. */
+    forgottenMemory: readonly string[];
+    notificationsRead: readonly string[];
 }
