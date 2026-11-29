@@ -30,7 +30,7 @@ describe("Etapa 5b · bloque 3", () => {
 
     it("cumplir el reto del día suma 10 XP una sola vez", async () => {
         const before = await getMissionsService(user, now);
-        const habit = { "Decide una propuesta": "decidir", "Revisa un aviso": "avisos", "Lee tu coach de la semana": "coach", "Revisa lo que Pupi sabe de ti": "memoria" }[before.daily.title] as "decidir";
+        const habit = { "Decide una propuesta": "decidir", "Revisa un aviso": "avisos", "Lee tu coach de la semana": "coach", "Revisa lo que Pulpi sabe de ti": "memoria" }[before.daily.title] as "decidir";
         recordHabit(user, habit, now);
         recordHabit(user, habit, now);
         const after = await getMissionsService(user, now);

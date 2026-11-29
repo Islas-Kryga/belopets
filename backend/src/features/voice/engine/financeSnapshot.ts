@@ -37,7 +37,7 @@ export function describeProposals(pending: readonly Proposal[]): string {
 const days = (n: number): string => (n === 0 ? "hoy" : n === 1 ? "mañana" : `en ${n} días`);
 
 /**
- * Todo lo que Pupi puede contar, ya calculado y formateado por código. El LLM
+ * Todo lo que Pulpi puede contar, ya calculado y formateado por código. El LLM
  * solo elige qué decir de aquí; no calcula ni inventa cifras.
  */
 export async function buildFinanceSnapshot(

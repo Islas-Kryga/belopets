@@ -12,7 +12,7 @@ const FILTERS = [
   { id: 'piggie', label: 'Piggie' },
   { id: 'spike', label: 'Spike' },
   { id: 'taxie', label: 'Taxie' },
-  { id: 'pulpi', label: 'Pupi' },
+  { id: 'pulpi', label: 'Pulpi' },
   { id: 'belo', label: 'Belo Bot' },
   { id: 'user', label: 'Tú' },
 ] as const

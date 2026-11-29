@@ -1,4 +1,4 @@
-/** Algo que Pupi sabe de la persona, sacado de cómo usa la app. Se puede borrar. */
+/** Algo que Pulpi sabe de la persona, sacado de cómo usa la app. Se puede borrar. */
 export interface MemoryFact {
     readonly id: string;
     readonly userId: string;

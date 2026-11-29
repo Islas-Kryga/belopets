@@ -21,7 +21,7 @@ const DAILY: readonly (Omit<MissionDTO, "id" | "xp" | "done"> & { readonly habit
     { habit: "decidir", title: "Decide una propuesta", description: "Aprueba o rechaza algo que te propusieron tus pets. Las dos cuentan.", cta: { label: "Ver propuestas", href: "/chat#por-aprobar" } },
     { habit: "avisos", title: "Revisa un aviso", description: "Toca la campana de arriba y abre uno de tus avisos.", cta: { label: "Ir a la cartera", href: "/" } },
     { habit: "coach", title: "Lee tu coach de la semana", description: "En Mi mes, abre la pestaña Coach de la semana.", cta: { label: "Abrir reporte", href: "/reporte" } },
-    { habit: "memoria", title: "Revisa lo que Pupi sabe de ti", description: "Mira qué aprendió de ti y borra lo que no quieras.", cta: { label: "Ver memoria", href: "/memoria" } },
+    { habit: "memoria", title: "Revisa lo que Pulpi sabe de ti", description: "Mira qué aprendió de ti y borra lo que no quieras.", cta: { label: "Ver memoria", href: "/memoria" } },
 ];
 
 /** Índice del día en Bogotá (días desde 1970): misma rotación para todos ese día. */
@@ -49,7 +49,7 @@ export const getMissionsService = async (userId: string, now = new Date()): Prom
         mission("primera-decision", "Decide tu primera propuesta", "Aprobar o rechazar: lo importante es que decidas tú.", 20, state.proposals.some((p) => p.status !== "pending"), "Ver propuestas", "/chat#por-aprobar"),
         mission("tope-taxie", "Ponle un tope a Taxie", "Escribe una regla con tus palabras, como \"nunca más de $200 al mes\".", 30, (state.rules.taxie.maxPerMonth ?? 0) > 0, "Crear regla", "/configuracion#regla"),
         mission("pausa", "Prueba Pausar todos", "Está arriba a la derecha. Tus pets dejan de proponer hasta que lo quites.", 20, state.pausedAt !== null, "Ir a la cartera", "/"),
-        mission("memoria", "Revisa lo que Pupi sabe de ti", "Tú decides qué recuerda.", 15, state.habits.memoria !== undefined, "Ver memoria", "/memoria"),
+        mission("memoria", "Revisa lo que Pulpi sabe de ti", "Tú decides qué recuerda.", 15, state.habits.memoria !== undefined, "Ver memoria", "/memoria"),
         mission("fondo", "Completa tu fondo de emergencias", "Piggie lo llena antes de mover plata a rendimiento.", 40, emergencias >= goalsOf(state.rules).emergencias, "Ver cajitas", "/cajitas"),
     ];
 

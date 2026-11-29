@@ -29,7 +29,7 @@ const QUICK: { label: string; pet?: WorkerPetType; icon: React.ReactNode }[] = [
   { label: 'Calcular impuestos', pet: 'taxie', icon: <Calculator className="size-4" aria-hidden /> },
   { label: 'Auditar suscripciones', pet: 'spike', icon: <ShieldCheck className="size-4" aria-hidden /> },
   { label: 'Resumen de reglas', icon: <ClipboardList className="size-4" aria-hidden /> },
-  { label: 'Preguntar a Pupi', icon: <MessageCircle className="size-4" aria-hidden /> },
+  { label: 'Preguntar a Pulpi', icon: <MessageCircle className="size-4" aria-hidden /> },
 ]
 
 /**
@@ -78,7 +78,7 @@ function useChatRoute() {
       return {
         from: 'bot',
         text: memory.length
-          ? `Esto sé de ti: ${memory.slice(0, 3).map((m) => m.fact).join(' ')} Puedes borrar cualquier dato en Lo que Pupi sabe de ti.`
+          ? `Esto sé de ti: ${memory.slice(0, 3).map((m) => m.fact).join(' ')} Puedes borrar cualquier dato en Lo que Pulpi sabe de ti.`
           : 'Todavía no recuerdo nada de ti.',
       }
     if (/ahorr|rend|piggie|guardar/.test(t))
@@ -115,7 +115,7 @@ function useChatRoute() {
   }
 }
 
-/** Full-page chat with Belo Bot (Pupi): message list, quick actions and input. */
+/** Full-page chat with Belo Bot (Pulpi): message list, quick actions and input. */
 export function ChatView() {
   const message = useBeloBotMessage()
   const { startCall } = useBeloBotPanel()
@@ -136,7 +136,7 @@ export function ChatView() {
     setDraft('')
   }
 
-  /** Free text: the backend's Pupi (real numbers, understands follow-ups; never approves). Mock or error: local router. */
+  /** Free text: the backend's Pulpi (real numbers, understands follow-ups; never approves). Mock or error: local router. */
   const askFree = async (text: string) => {
     if (!text.trim()) return
     if (USE_MOCK) return ask(text)
@@ -155,7 +155,7 @@ export function ChatView() {
   return (
     <div className="flex flex-col gap-5">
       <div className="flex items-start gap-3">
-        {/* Pupi respira: brillo suave + flotación, como los pets en sus tarjetas. */}
+        {/* Pulpi respira: brillo suave + flotación, como los pets en sus tarjetas. */}
         <motion.span className="relative shrink-0" aria-hidden>
           <motion.span
             className="absolute inset-0 rounded-2xl bg-violet/50 blur-xl"
@@ -171,12 +171,12 @@ export function ChatView() {
           </motion.span>
         </motion.span>
         <div className="rounded-2xl rounded-tl-sm bg-violet p-4 text-base leading-relaxed font-medium text-white">
-          <p className="mb-0.5 text-xs font-semibold text-white/70">Belo Bot · Pupi</p>
+          <p className="mb-0.5 text-xs font-semibold text-white/70">Belo Bot · Pulpi</p>
           <p>{message}</p>
         </div>
       </div>
 
-      {/* Modo llamada: hablas, Pupi responde con voz (IA). La voz nunca aprueba: tú tocas Aprobar. */}
+      {/* Modo llamada: hablas, Pulpi responde con voz (IA). La voz nunca aprueba: tú tocas Aprobar. */}
       <button
         type="button"
         onClick={startCall}
@@ -186,7 +186,7 @@ export function ChatView() {
           <Phone className="size-5" aria-hidden />
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block font-semibold">Llamar a Pupi</span>
+          <span className="block font-semibold">Llamar a Pulpi</span>
           <span className="block text-sm text-muted-foreground">
             Pregúntale de tu plata en voz alta. Voz generada por IA; para mover dinero, tocas Aprobar.
           </span>

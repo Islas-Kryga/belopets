@@ -166,7 +166,7 @@ components:
 
 ## Overview
 
-Belopets is a responsive web app and PWA that lives inside the Belo wallet idea: a general agent, Belo Bot (called **Pupi** in the chat), orchestrates pet-agents that each do one financial job. The UI must feel like a real fintech app, not a demo: dense real numbers, clear rules, and a confirmation step before anything moves money. The three locks are always visible: clear rules, human approval (nothing moves without the user's yes), and simple explanations.
+Belopets is a responsive web app and PWA that lives inside the Belo wallet idea: a general agent, Belo Bot (called **Pulpi** in the chat), orchestrates pet-agents that each do one financial job. The UI must feel like a real fintech app, not a demo: dense real numbers, clear rules, and a confirmation step before anything moves money. The three locks are always visible: clear rules, human approval (nothing moves without the user's yes), and simple explanations.
 
 The app has six screens: Cartera (`/`), Mis pets (`/pets`), Cajitas (`/cajitas`), Chat (`/chat`), Historial (`/historial`) and Configuración (`/configuracion`). The design system lives in `frontend/design-system/` (`tokens.css` is the source of truth, `tokens.ts` mirrors it for JS) and in `frontend/components/common/`. This file is the canonical human- and machine-readable description of that system. When in doubt, the code in `tokens.css` wins.
 
@@ -174,11 +174,11 @@ The app has six screens: Cartera (`/`), Mis pets (`/pets`), Cajitas (`/cajitas`)
 
 The palette is dark-first with a single mint accent. The light theme keeps the same structure with a Belo green primary.
 
-**Dark theme (default).** Background `#181818` (the Belo app background), cards `#232323`, tiles `#2A2A2A`, borders `#2E2E2E`. Text is white `#FFFFFF`, secondary text `#A0A0A0`, tertiary `#6E6E6E`. Primary is Belo mint `#75F5C1` (hover `#5EEBB0`, text on it `#0B0B0B`) and is used for the main CTA, links, active nav and positive amounts. Brand is Belo violet `#5D18D1` (dark `#4A12B0`) and is used only for Belo Bot / Pupi, hero cards and illustrations. Status colors: success is mint, danger `#FF3A44`, warning `#FFDA03`. Tether green is `#26A17B`.
+**Dark theme (default).** Background `#181818` (the Belo app background), cards `#232323`, tiles `#2A2A2A`, borders `#2E2E2E`. Text is white `#FFFFFF`, secondary text `#A0A0A0`, tertiary `#6E6E6E`. Primary is Belo mint `#75F5C1` (hover `#5EEBB0`, text on it `#0B0B0B`) and is used for the main CTA, links, active nav and positive amounts. Brand is Belo violet `#5D18D1` (dark `#4A12B0`) and is used only for Belo Bot / Pulpi, hero cards and illustrations. Status colors: success is mint, danger `#FF3A44`, warning `#FFDA03`. Tether green is `#26A17B`.
 
 **Light theme.** Background `#F2F5F3`, cards white `#FFFFFF`, tiles `#E9EFEB`, borders `#D9E0DC`. Text `#0B0B0B`, secondary `#5B6660`, tertiary `#9AA5A0`. Primary becomes Belo green `#0E7A55` (hover `#0B6B4A`, text on it white) and success follows it. Brand violet, danger and warning stay the same. The theme is switched with `next-themes` (Claro/Oscuro in Configuración); `.dark` wins when present.
 
-**One fixed color per pet — never change them.** Piggie (ahorro) pink `#F472B6` to `#BE185D`. Spike (presupuesto) teal `#14B8A6` (`#2DD4BF` to `#0F766E`). Taxie (impuestos) orange `#FB923C` (`#FDBA74` to `#EA580C`). Auditor (revisa todo) violet `#A78BFA`. Pupi (contabilidad, read-only) blue `#0EA5E9` (`#38BDF8` to `#0369A1`). Pet gradients always go from the light tone (top-left) to the dark tone (bottom-right).
+**One fixed color per pet — never change them.** Piggie (ahorro) pink `#F472B6` to `#BE185D`. Spike (presupuesto) teal `#14B8A6` (`#2DD4BF` to `#0F766E`). Taxie (impuestos) orange `#FB923C` (`#FDBA74` to `#EA580C`). Auditor (revisa todo) violet `#A78BFA`. Pulpi (contabilidad, read-only) blue `#0EA5E9` (`#38BDF8` to `#0369A1`). Pet gradients always go from the light tone (top-left) to the dark tone (bottom-right).
 
 **Rules.** Never use the raw palette variables (`--neutral-*`, `--mint-*`, `--violet-*`, `--pet-*`) directly in components; always use the semantic tokens (`--background`, `--card`, `--primary`, `--brand`, `--color-piggie`, …). One accent only: mint in dark mode, Belo green in light mode. Violet is the brand color for Belo Bot, not a second accent.
 

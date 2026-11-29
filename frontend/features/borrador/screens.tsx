@@ -139,10 +139,10 @@ const SCREENS = [
   { href: '/aprobar', name: 'Por aprobar', fixes: 'Tarjeta protagonista, el agente dice qué hace, Deshacer de 30 s y motivo al rechazar' },
   { href: '/aprobar/aprobado', name: 'Por aprobar · después de aprobar', fixes: 'Confirmación con Deshacer visible 30 s' },
   { href: '/pets', name: 'Pets', fixes: 'Cards que se entienden en 5 s, Permisos con registro, tarjeta virtual y "Así entendí tu regla"' },
-  { href: '/pupi', name: 'Pupi', fixes: 'Chat y llamada en una hoja, sin el "Esto te propongo:" vacío' },
+  { href: '/pupi', name: 'Pulpi', fixes: 'Chat y llamada en una hoja, sin el "Esto te propongo:" vacío' },
   { href: '/actividad', name: 'Actividad · Recibos', fixes: 'Recibo explicado, incluso lo que un pet decidió no hacer' },
   { href: '/actividad/mes', name: 'Actividad · Mi mes', fixes: 'Reporte con el debate como chat, mismas cifras que los recibos' },
-  { href: '/tu', name: 'Tú', fixes: 'Racha, misiones y logros sin montos; lo que Pupi sabe; los 3 candados' },
+  { href: '/tu', name: 'Tú', fixes: 'Racha, misiones y logros sin montos; lo que Pulpi sabe; los 3 candados' },
   { href: '/bienvenida', name: 'Bienvenida (3 pantallas)', fixes: 'Onboarding con los 3 candados' },
   { href: '/estados', name: 'Estados', fixes: 'Vacío, cargando y error con siguiente paso; la app en pausa' },
 ]
@@ -156,7 +156,7 @@ export function IndexScreen() {
       <Card padding="lg">
         <h2 className="text-sm font-bold">Navegación: 5 destinos</h2>
         <p className="mt-1 text-sm text-muted-foreground">
-          Inicio · Pets · Pupi (centro) · Actividad · Tú. Arriba siempre: saldo, avisos, Pausar todos y Datos simulados.
+          Inicio · Pets · Pulpi (centro) · Actividad · Tú. Arriba siempre: saldo, avisos, Pausar todos y Datos simulados.
         </p>
       </Card>
       <ul className="mt-5 flex flex-col gap-2">
@@ -669,7 +669,7 @@ export function PupiScreen() {
   const { paused } = usePaused()
   return (
     <>
-      <Title sub="Chat y llamada en el mismo lugar. Pupi responde con tus datos; nunca mueve plata.">Pupi</Title>
+      <Title sub="Chat y llamada en el mismo lugar. Pulpi responde con tus datos; nunca mueve plata.">Pulpi</Title>
       <div className="flex flex-col gap-3">
         <p className="max-w-[85%] rounded-2xl rounded-tl-sm bg-violet p-4 text-white">
           {paused
@@ -684,8 +684,8 @@ export function PupiScreen() {
       </div>
       <div className="mt-6 flex gap-2">
         <input
-          aria-label="Escribir a Pupi"
-          placeholder="Escríbele a Pupi…"
+          aria-label="Escribir a Pulpi"
+          placeholder="Escríbele a Pulpi…"
           className="h-12 flex-1 rounded-full border border-border bg-card px-4 text-base outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
         />
         <Button className="h-12 px-5"><Phone className="size-5" aria-hidden />Llamar</Button>
@@ -815,7 +815,7 @@ function MiMes() {
         </ol>
       </Section>
       <Link href={`${B}/pupi`} className={cn(buttonVariants({ variant: 'secondary' }), 'mt-5 h-12 w-full')}>
-        Hablar de esto con Pupi
+        Hablar de esto con Pulpi
       </Link>
     </>
   )
@@ -850,7 +850,7 @@ export function TuScreen() {
           {[
             ['Decide una propuesta', true],
             ['Revisa tu Mi mes', false],
-            ['Mira lo que Pupi sabe de ti', false],
+            ['Mira lo que Pulpi sabe de ti', false],
           ].map(([m, done]) => (
             <li key={String(m)} className="flex min-h-12 items-center gap-3 px-4">
               <span className={cn('grid size-6 place-items-center rounded-full border', done ? 'border-success bg-success text-black' : 'border-border')}>
@@ -871,7 +871,7 @@ export function TuScreen() {
         </ul>
       </Section>
 
-      <Section title="Lo que Pupi sabe de ti">
+      <Section title="Lo que Pulpi sabe de ti">
         <Card padding="none" as="ul" className="divide-y divide-border">
           {['Cobras como freelance, en dólares', 'Pagas la luz en pesos', 'Prefieres esperar si la tasa está mala'].map((m) => (
             <li key={m} className="flex min-h-12 items-center gap-3 px-4">
@@ -948,7 +948,7 @@ export function BienvenidaScreen({ step }: { step: 1 | 2 | 3 }) {
         {step === 2 && (
           <>
             <h1 className="text-3xl font-bold tracking-tight">Tres candados que nunca se abren</h1>
-            <p className="mt-2 mb-6 text-muted-foreground">Ni tú ni Pupi pueden apagarlos.</p>
+            <p className="mt-2 mb-6 text-muted-foreground">Ni tú ni Pulpi pueden apagarlos.</p>
             <LocksList />
           </>
         )}
@@ -1007,7 +1007,7 @@ const STATES = [
   {
     screen: 'Inicio',
     empty: ['Aún no tienes movimientos', 'Cuando recibas tu primer pago, tus pets te propondrán qué hacer.', 'Simular un pago'],
-    loading: 'Pupi está leyendo tu saldo en Belo…',
+    loading: 'Pulpi está leyendo tu saldo en Belo…',
     error: 'No pudimos leer tu saldo. Tu dinero está bien; es la conexión.',
   },
   {
@@ -1029,10 +1029,10 @@ const STATES = [
     error: 'No pudimos traer tu actividad. Intenta de nuevo en un momento.',
   },
   {
-    screen: 'Pupi',
-    empty: ['Todo decidido. ¿Te cuento cómo vas?', 'Pregúntale por tu saldo, tus suscripciones o tus pesos.', 'Preguntar a Pupi'],
-    loading: 'Pupi está revisando tus números…',
-    error: 'Pupi no pudo responder. Te dejo la respuesta corta con tus datos.',
+    screen: 'Pulpi',
+    empty: ['Todo decidido. ¿Te cuento cómo vas?', 'Pregúntale por tu saldo, tus suscripciones o tus pesos.', 'Preguntar a Pulpi'],
+    loading: 'Pulpi está revisando tus números…',
+    error: 'Pulpi no pudo responder. Te dejo la respuesta corta con tus datos.',
   },
 ]
 

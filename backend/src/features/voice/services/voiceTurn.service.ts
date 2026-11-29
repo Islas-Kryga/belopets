@@ -12,7 +12,7 @@ import { APPROVE_RE, keywordIntent } from "../engine/intent.js";
 import { askPupi } from "../engine/pupi.js";
 import type { IntentSource, VoiceIntent } from "../types/index.js";
 
-/** Lo que Pupi dice cuando hay algo que aprobar. La voz nunca aprueba. */
+/** Lo que Pulpi dice cuando hay algo que aprobar. La voz nunca aprueba. */
 export const LEFT_ON_SCREEN = "Te dejé la propuesta en pantalla. Revísala y toca Aprobar si estás de acuerdo.";
 
 export interface VoiceTurnResult {
@@ -21,14 +21,14 @@ export interface VoiceTurnResult {
     readonly proposals: readonly Proposal[];
     readonly intent: VoiceIntent | "confirmacion" | "silencio";
     readonly intentSource: IntentSource | null;
-    /** De dónde salió el texto: Pupi (LLM validado) o su plantilla. */
+    /** De dónde salió el texto: Pulpi (LLM validado) o su plantilla. */
     readonly replySource: "pupi" | "plantilla";
 }
 
 const lowerFirst = (s: string): string => s.charAt(0).toLowerCase() + s.slice(1);
 
 /**
- * Respaldo sin LLM: la misma información en varias formas, para que Pupi no
+ * Respaldo sin LLM: la misma información en varias formas, para que Pulpi no
  * suene igual cada vez. La primera forma es la de siempre (los tests la usan).
  */
 function templates(intent: VoiceIntent, snapshot: Awaited<ReturnType<typeof buildFinanceSnapshot>>): readonly string[] {
@@ -39,7 +39,7 @@ function templates(intent: VoiceIntent, snapshot: Awaited<ReturnType<typeof buil
     switch (intent) {
         case "saludo":
             return [
-                `¡Hola, ${name}! Soy Pupi. Pregúntame por tu saldo, tus próximos cobros o cómo vas este mes.`,
+                `¡Hola, ${name}! Soy Pulpi. Pregúntame por tu saldo, tus próximos cobros o cómo vas este mes.`,
                 `¡Qué gusto oírte, ${name}! ¿Revisamos tu plata? Puedo contarte tu saldo, tus suscripciones o tus pesos.`,
                 "Aquí estoy. ¿Quieres saber cuánto tienes libre o qué te toca pagar pronto?",
             ];
@@ -92,13 +92,13 @@ function templates(intent: VoiceIntent, snapshot: Awaited<ReturnType<typeof buil
 }
 
 /**
- * Un turno de la llamada con Pupi. Las cifras salen de los servicios de
+ * Un turno de la llamada con Pulpi. Las cifras salen de los servicios de
  * belopets (reglas fijas, Auditor, saldos); Gemini entiende la frase y la
- * cuenta con la voz de Pupi, y su texto solo vale si cada número ya estaba en
+ * cuenta con la voz de Pulpi, y su texto solo vale si cada número ya estaba en
  * los datos. Aprobar nunca pasa por la voz.
  *
  * `approvedProposalId`: la persona tocó Aprobar en pantalla durante la
- * llamada; Pupi confirma por voz con el saldo después. No aprueba nada.
+ * llamada; Pulpi confirma por voz con el saldo después. No aprueba nada.
  */
 export const voiceTurnService = async (
     userId: string,
@@ -179,8 +179,8 @@ export const voiceTurnService = async (
     if (intent === "memoria") {
         const known = (await listMemoryService(userId)).slice(0, 3).map((m) => lowerFirst(m.fact).replace(/\.$/, ""));
         const replyText = known.length
-            ? `Esto sé de ti: ${known.join("; ")}. Puedes borrar cualquier dato en Lo que Pupi sabe de ti.`
-            : "Todavía no recuerdo nada de ti. Lo que aprenda lo vas a ver en Lo que Pupi sabe de ti.";
+            ? `Esto sé de ti: ${known.join("; ")}. Puedes borrar cualquier dato en Lo que Pulpi sabe de ti.`
+            : "Todavía no recuerdo nada de ti. Lo que aprenda lo vas a ver en Lo que Pulpi sabe de ti.";
         return done(text, replyText, pending, intent, source);
     }
     return done(text, vary(convo, intent, templates(intent, snapshot)), pending, intent, source);

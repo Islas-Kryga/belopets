@@ -1,4 +1,4 @@
-/** Una vuelta de la llamada: lo que dijo la persona y lo que respondió Pupi. */
+/** Una vuelta de la llamada: lo que dijo la persona y lo que respondió Pulpi. */
 export interface Exchange {
     readonly persona: string;
     readonly pupi: string;

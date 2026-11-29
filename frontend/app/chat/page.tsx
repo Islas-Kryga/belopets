@@ -11,7 +11,7 @@ export default function ChatPage() {
     <div className="flex flex-col gap-8">
       <PageHeader
         title="Chat con Belo Bot"
-        subtitle="Pupi orquesta a tus pets. Pídele algo y te muestra qué propone antes de mover nada."
+        subtitle="Pulpi orquesta a tus pets. Pídele algo y te muestra qué propone antes de mover nada."
       />
       <ChatView />
       <ProactiveBudget />

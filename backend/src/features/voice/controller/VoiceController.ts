@@ -35,7 +35,7 @@ export class VoiceController {
         ApiResponse.ok<VoiceTurnResponseDTO>(
             res,
             { replyText: result.replyText, proposals: result.proposals.map(BelopetsMapper.toProposalDTO), intent: result.intent },
-            "Respuesta de Pupi",
+            "Respuesta de Pulpi",
         );
     };
 

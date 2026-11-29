@@ -61,7 +61,7 @@ flowchart LR
     APP --> CLOUD["cloudSession (Supabase, opcional)"]
     CLOUD --> ROUTER["ApiRouter"]
     ROUTER --> BP["BelopetsRoutes + requireUser"]
-    ROUTER --> VOICE["/voice (Pupi)"]
+    ROUTER --> VOICE["/voice (Pulpi)"]
     BP --> SVC["Servicios"]
     SVC --> ENGINE["Motor: rules.ts, auditor.ts, catalog.ts"]
     SVC --> STORE["belopetsStore (Map en memoria)"]
@@ -233,8 +233,8 @@ Descongelar un cobro o reactivar una suscripción solo cambia el estado local; u
 | Spike | Paga gastos fijos, congela duplicados, propone cancelar suscripciones sin uso y convierte a pesos lo que falta | `leer_movimientos`, `detectar_suscripciones`, `congelar_cobro`, `cancelar_suscripcion`, `pagar_servicio`, `convertir_moneda` | $400 | $400 |
 | Taxie | Separa el porcentaje de impuestos de cada pago | `leer_saldo`, `mover_alcancia` | $200 | $300 |
 | Auditor | Revisa cada propuesta y la explica en simple | `leer_saldo`, `leer_movimientos` | $0 | $0 |
-| Pupi | Organiza movimientos y hace resúmenes. Solo lee | `leer_movimientos` | $0 | $0 |
-| Belo Bot / Pupi | Conversa, enruta pedidos y responde por voz. Nunca aprueba | No es un pet configurable | No aplica | No aplica |
+| Pulpi | Organiza movimientos y hace resúmenes. Solo lee | `leer_movimientos` | $0 | $0 |
+| Belo Bot / Pulpi | Conversa, enruta pedidos y responde por voz. Nunca aprueba | No es un pet configurable | No aplica | No aplica |
 
 Además de su propio tope, todo pet queda bajo el global de $500 y $1,000.
 
@@ -263,19 +263,19 @@ Además de su propio tope, todo pet queda bajo el global de $500 y $1,000.
 - Está bloqueado (`locked: true`). `togglePet` y `updatePet` no lo dejan apagar ni cambiar.
 - No mueve dinero y no aprueba nada por la persona.
 
-### Pupi
+### Pulpi
 
 - Solo tiene `leer_movimientos` y topes en $0.
-- `buildPlan` no tiene reglas para Pupi: no genera propuestas.
+- `buildPlan` no tiene reglas para Pulpi: no genera propuestas.
 - En el frontend aparece en Mis pets y en el panel de Belo Bot como "Organizar tus movimientos y hacer resúmenes".
 
-### Belo Bot y Pupi
+### Belo Bot y Pulpi
 
 - **Chat de texto** (`frontend/features/belo-bot/chat-view.tsx`): enruta por palabras clave hacia el pet que corresponde. El comentario del código dice que un LLM podría reemplazar esa ruta más adelante; hoy no lo hace.
-- **Llamada de voz** con Pupi (`/api/voice/*`, `features/voice/`):
+- **Llamada de voz** con Pulpi (`/api/voice/*`, `features/voice/`):
   - `APPROVE_RE` detecta "apruébalo", "dale", "hazlo" antes del LLM y nunca mueve dinero.
   - `askPupi()` usa Gemini para entender y redactar. Solo puede usar las cifras de "datos".
-  - Un filtro (`CLAIMS_ACTION`) descarta respuestas donde Pupi diga "aprobé", "moví" o "pagué".
+  - Un filtro (`CLAIMS_ACTION`) descarta respuestas donde Pulpi diga "aprobé", "moví" o "pagué".
   - Si la persona toca Aprobar en pantalla durante la llamada, `voiceTurn` solo lo cuenta.
   - La voz usa Buildsol (`SOL_API_KEY`). Sin clave, la llamada sigue por texto.
 
@@ -475,7 +475,7 @@ Nunca copies valores de `.env` ni de `.env.local`. Las plantillas son `backend/.
 | `PORT` | Puerto local (5000) | No |
 | `AI_PROVIDER` | Proveedor del LLM del orquestador: `deepseek` o `gemini` | No |
 | `DEEPSEEK_API_KEY` | Clave de DeepSeek para el orquestador de `/api/agents` | Sí |
-| `GEMINI_API_KEY` | Clave de Gemini: explicaciones del Auditor, reglas en lenguaje natural, Pupi. Sin ella, todo usa plantillas y palabras clave | Sí |
+| `GEMINI_API_KEY` | Clave de Gemini: explicaciones del Auditor, reglas en lenguaje natural, Pulpi. Sin ella, todo usa plantillas y palabras clave | Sí |
 | `AI_MAIN_MODEL`, `AI_SUBAGENT_MODEL`, `AI_BASE_URL`, `AI_TEMPERATURE`, `AI_TIMEOUT_MS`, `AI_MAX_RETRIES` | Ajustes opcionales del LLM del orquestador | No |
 | `AGENTS_MAX_SUBAGENTS_PER_USER`, `AGENTS_MAX_TOOLS_PER_SUBAGENT` | Límites del orquestador | No |
 | `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_NAME` | Conexión a MySQL 8 | No |
@@ -589,7 +589,7 @@ El frontend no tiene pruebas automáticas; tiene `npm run typecheck`.
 
 ### LLM en producción
 
-- Poner `GEMINI_API_KEY` en el backend de Vercel si se quieren las explicaciones del Auditor reescritas, las reglas en lenguaje natural con LLM y las respuestas de Pupi con personalidad.
+- Poner `GEMINI_API_KEY` en el backend de Vercel si se quieren las explicaciones del Auditor reescritas, las reglas en lenguaje natural con LLM y las respuestas de Pulpi con personalidad.
 - Sin la clave, todo funciona con plantillas y palabras clave. Los montos no cambian: nunca dependen del LLM.
 
 ### Otros pendientes vistos en el código

@@ -4,8 +4,8 @@ import { VOICE_INTENTS } from "../types/index.js";
 import type { VoiceIntent } from "../types/index.js";
 import type { Exchange } from "./conversation.js";
 
-/** Quién es Pupi. El código calcula las cifras; Pupi solo entiende y las cuenta con su voz. */
-const PERSONA = `Eres Pupi, el asistente de finanzas personales de Belo. Hablas por teléfono con la persona: cálido, cercano y con buen humor, como una amiga que sabe de plata. Tuteas, en español latino neutro.
+/** Quién es Pulpi. El código calcula las cifras; Pulpi solo entiende y las cuenta con su voz. */
+const PERSONA = `Eres Pulpi, el asistente de finanzas personales de Belo. Hablas por teléfono con la persona: cálido, cercano y con buen humor, como una amiga que sabe de plata. Tuteas, en español latino neutro.
 Cómo hablas:
 - Máximo 3 oraciones cortas (menos de 60 palabras). Nada de listas, viñetas, emojis ni markdown: esto se lee en voz alta.
 - Responde primero lo que te preguntaron, con sus datos. Si preguntan "¿me alcanza?", contesta sí o no con el dato que lo dice.
@@ -28,7 +28,7 @@ const SCHEMA = {
 
 const NUMBER = /\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?/g;
 const numbersIn = (s: string): number[] => (s.match(NUMBER) ?? []).map((x) => Number(x.replace(/,/g, "")));
-/** Primera persona de mover plata: Pupi nunca lo hace, así que nunca lo dice. */
+/** Primera persona de mover plata: Pulpi nunca lo hace, así que nunca lo dice. */
 const CLAIMS_ACTION = /(?<![\wáéíóúñ])(aprobé|moví|transferí|congelé|convertí|pagué|separé|cancelé)(?![\wáéíóúñ])/i;
 
 /**
@@ -43,7 +43,7 @@ export function validReply(reply: unknown, allowed: ReadonlySet<number>): string
 }
 
 /**
- * Una sola llamada a Gemini: entiende la frase y responde como Pupi con los
+ * Una sola llamada a Gemini: entiende la frase y responde como Pulpi con los
  * datos ya calculados. `null` si no hay clave, tarda o no pasa la validación.
  */
 export async function askPupi(

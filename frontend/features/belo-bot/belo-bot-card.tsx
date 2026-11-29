@@ -10,10 +10,10 @@ export function BeloBotCard() {
   const { setOpen } = useBeloBotPanel()
 
   return (
-    <section aria-label="Mensaje de Pupi">
+    <section aria-label="Mensaje de Pulpi">
       <HeroCard gradient={PET_GRADIENTS.belo} image={PET_IMAGES.belo}>
         <div className="flex items-center gap-2">
-          <h2 className="text-[22px] leading-tight font-bold">Pupi</h2>
+          <h2 className="text-[22px] leading-tight font-bold">Pulpi</h2>
           <Chip tone="glass" size="sm">
             Belo Bot · Agente general
           </Chip>

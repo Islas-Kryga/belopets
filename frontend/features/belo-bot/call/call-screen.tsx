@@ -11,16 +11,16 @@ import { PendingProposals } from '@/features/approvals/pending-proposals'
 import { cn } from '@/lib/utils'
 import { type CallView, VoiceCall } from './voice-call'
 
-/** What the status line says and what tapping Pupi does, per state. */
+/** What the status line says and what tapping Pulpi does, per state. */
 const STATUS: Record<CallView['status'], { label: string; hint: string; tap: string; icon: React.ReactNode }> = {
-  conectando: { label: 'Conectando…', hint: '', tap: 'Pupi', icon: <Loader2 className="size-4 animate-spin" aria-hidden /> },
+  conectando: { label: 'Conectando…', hint: '', tap: 'Pulpi', icon: <Loader2 className="size-4 animate-spin" aria-hidden /> },
   escuchando: { label: 'Te escucho', hint: 'Habla cuando quieras', tap: 'Terminar de hablar', icon: <Mic className="size-4" aria-hidden /> },
-  pensando: { label: 'Pensando…', hint: 'Pupi está revisando tus números', tap: 'Pupi', icon: <Loader2 className="size-4 animate-spin" aria-hidden /> },
-  hablando: { label: 'Pupi está hablando', hint: 'Toca a Pupi para interrumpir', tap: 'Interrumpir a Pupi', icon: <Volume2 className="size-4" aria-hidden /> },
-  listo: { label: 'En pausa', hint: 'Toca a Pupi para hablar', tap: 'Hablar con Pupi', icon: <Mic className="size-4" aria-hidden /> },
+  pensando: { label: 'Pensando…', hint: 'Pulpi está revisando tus números', tap: 'Pulpi', icon: <Loader2 className="size-4 animate-spin" aria-hidden /> },
+  hablando: { label: 'Pulpi está hablando', hint: 'Toca a Pulpi para interrumpir', tap: 'Interrumpir a Pulpi', icon: <Volume2 className="size-4" aria-hidden /> },
+  listo: { label: 'En pausa', hint: 'Toca a Pulpi para hablar', tap: 'Hablar con Pulpi', icon: <Mic className="size-4" aria-hidden /> },
 }
 
-/** Call with Pupi. Voice never approves: proposals appear as the same on-screen cards. */
+/** Call with Pulpi. Voice never approves: proposals appear as the same on-screen cards. */
 export function CallScreen({
   open,
   onOpenChange,
@@ -50,7 +50,7 @@ export function CallScreen({
     }
   }, [open])
 
-  // Tapping Aprobar (pending → approved) during the call → Pupi confirms out loud.
+  // Tapping Aprobar (pending → approved) during the call → Pulpi confirms out loud.
   const { data: proposals = [] } = useProposals()
   const seen = useRef<Map<string, string> | null>(null)
   useEffect(() => {
@@ -78,7 +78,7 @@ export function CallScreen({
       >
         <SheetHeader className="flex-row items-center justify-between gap-3 p-5 pb-0">
           <div>
-            <SheetTitle className="text-lg font-bold">Llamada con Pupi</SheetTitle>
+            <SheetTitle className="text-lg font-bold">Llamada con Pulpi</SheetTitle>
             <SheetDescription className="flex items-center gap-1.5" aria-live="polite">
               {info.icon}
               {info.label}
@@ -90,7 +90,7 @@ export function CallScreen({
         </SheetHeader>
 
         <div className="flex flex-col gap-4 px-5 pt-6 pb-6">
-          {/* Pupi in the middle, like a call: the ring shows who has the turn. */}
+          {/* Pulpi in the middle, like a call: the ring shows who has the turn. */}
           <div className="flex flex-col items-center gap-3">
             <button
               type="button"
@@ -150,8 +150,8 @@ export function CallScreen({
               <input
                 value={draft}
                 onChange={(e) => setDraft(e.target.value)}
-                placeholder="Escríbele a Pupi…"
-                aria-label="Escribir a Pupi"
+                placeholder="Escríbele a Pulpi…"
+                aria-label="Escribir a Pulpi"
                 autoFocus={typing}
                 className="h-11 flex-1 rounded-xl border border-border bg-tile px-3 text-base outline-none focus-visible:ring-3 focus-visible:ring-ring/60"
               />
@@ -173,7 +173,7 @@ export function CallScreen({
                 {view.history.map((h, i) => (
                   <li key={i} className="flex flex-col gap-1">
                     {h.you && <p className="text-muted-foreground">Tú: {h.you}</p>}
-                    <p>Pupi: {h.pupi}</p>
+                    <p>Pulpi: {h.pupi}</p>
                   </li>
                 ))}
               </ol>

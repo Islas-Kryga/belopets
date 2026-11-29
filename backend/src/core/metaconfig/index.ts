@@ -83,7 +83,7 @@ export const METACONFIG = {
         intentModel: getEnvOptional("VOICE_INTENT_MODEL", "gemini-3.5-flash-lite"),
         /** Más que esto y la llamada se siente trabada: se usan palabras clave. */
         intentTimeoutMs: getEnvInt("VOICE_INTENT_TIMEOUT_MS", 3_000),
-        /** Pupi entiende y redacta en una sola llamada; más que esto y responde con su plantilla. */
+        /** Pulpi entiende y redacta en una sola llamada; más que esto y responde con su plantilla. */
         replyTimeoutMs: getEnvInt("VOICE_REPLY_TIMEOUT_MS", 5_000),
     },
     db: {

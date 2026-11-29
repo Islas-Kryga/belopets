@@ -32,7 +32,7 @@ async function derive(userId: string, state: BelopetsState): Promise<Derived[]> 
 }
 
 /**
- * `GET /memory`: refresca lo que Pupi sabe (sin lo que la persona borró) y lo
+ * `GET /memory`: refresca lo que Pulpi sabe (sin lo que la persona borró) y lo
  * devuelve. Sirve para personalizar respuestas; nunca para mover dinero.
  */
 export const listMemoryService = async (userId: string, now = new Date()): Promise<MemoryFact[]> => {

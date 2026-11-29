@@ -283,12 +283,12 @@ export class BelopetsController {
     public listMemory = async (req: Request, res: Response): Promise<void> => {
         // Belo Bot lee la memoria al cargar: solo la pantalla /memoria (?vista=1) cuenta como hábito.
         if (req.query.vista) recordHabit(getAuthenticatedUserId(req), "memoria");
-        ApiResponse.ok<MemoryFactResponseDTO[]>(res, await listMemoryService(getAuthenticatedUserId(req)), "Lo que Pupi sabe de ti");
+        ApiResponse.ok<MemoryFactResponseDTO[]>(res, await listMemoryService(getAuthenticatedUserId(req)), "Lo que Pulpi sabe de ti");
     };
 
     public forgetMemory = async (req: Request, res: Response): Promise<void> => {
         const { id } = itemIdParamsSchema.parse(req.params);
-        ApiResponse.ok<MemoryFactResponseDTO[]>(res, await forgetMemoryService(getAuthenticatedUserId(req), id), "Listo, Pupi lo olvidó");
+        ApiResponse.ok<MemoryFactResponseDTO[]>(res, await forgetMemoryService(getAuthenticatedUserId(req), id), "Listo, Pulpi lo olvidó");
     };
 
     public listRecommendations = async (req: Request, res: Response): Promise<void> => {

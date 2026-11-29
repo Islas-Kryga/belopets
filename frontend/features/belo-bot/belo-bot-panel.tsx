@@ -30,7 +30,7 @@ import { primeCallAudio } from '@/features/belo-bot/call/voice-call'
 const PanelContext = createContext<{
   open: boolean
   setOpen: (open: boolean) => void
-  /** Abre la llamada con Pupi desde cualquier pantalla. */
+  /** Abre la llamada con Pulpi desde cualquier pantalla. */
   startCall: () => void
 } | null>(null)
 
@@ -61,7 +61,7 @@ export function BeloBotPanelProvider({ children }: { children: React.ReactNode }
 /** La llamada vive aquí (no dentro del panel) para abrirse desde el Chat, el panel o la barra. */
 function CallHost({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
   const route = useRouter_()
-  // Sin backend: las mismas respuestas, pero Pupi no abre siempre igual.
+  // Sin backend: las mismas respuestas, pero Pulpi no abre siempre igual.
   const spins = useRef(0)
   const opener = () => ['', 'Claro. ', 'Va, te cuento. ', 'Mira: '][spins.current++ % 4]
   return <CallScreen open={open} onOpenChange={onOpenChange} fallback={(t) => opener() + route(t).text} />
@@ -146,7 +146,7 @@ function useRouter_() {
     if (custom) return askCustom(custom)
     if (!rules) return { from: 'bot', text: 'Dame un segundo, estoy leyendo tus reglas.' }
     if (/^\s*(hola|buen[oa]s|hey|qu[eé] tal|gracias)/.test(t))
-      return { from: 'bot', text: `¡Hola${settings ? `, ${settings.name}` : ''}! Soy Pupi. Pregúntame por tu saldo, tus suscripciones o lo que tienes por aprobar.` }
+      return { from: 'bot', text: `¡Hola${settings ? `, ${settings.name}` : ''}! Soy Pulpi. Pregúntame por tu saldo, tus suscripciones o lo que tienes por aprobar.` }
     if (/pendiente|por aprobar|propuesta/.test(t)) {
       const pending = proposals.filter((p) => p.status === 'pending' && !p.auditorBlocked)
       return {
@@ -162,7 +162,7 @@ function useRouter_() {
       return {
         from: 'bot',
         text: memory.length
-          ? `Esto sé de ti: ${memory.slice(0, 3).map((m) => m.fact).join(' ')} Puedes borrar cualquier dato en Lo que Pupi sabe de ti.`
+          ? `Esto sé de ti: ${memory.slice(0, 3).map((m) => m.fact).join(' ')} Puedes borrar cualquier dato en Lo que Pulpi sabe de ti.`
           : 'Todavía no recuerdo nada de ti.',
       }
     if (/ahorr|rend|piggie|guardar/.test(t))
@@ -251,7 +251,7 @@ function BeloBotPanel({ open, onOpenChange }: { open: boolean; onOpenChange: (op
         <SheetHeader className="flex-row items-center gap-3 p-5 pb-3">
           <IconTile icon="belo" size="lg" />
           <div className="flex-1">
-            <SheetTitle className="text-lg font-bold">Pupi</SheetTitle>
+            <SheetTitle className="text-lg font-bold">Pulpi</SheetTitle>
             <SheetDescription className="flex items-center gap-1.5">
               <span aria-hidden className="size-1.5 rounded-full bg-primary" />
               Belo Bot · Orquestando {4 + customPets.length} pets
@@ -259,7 +259,7 @@ function BeloBotPanel({ open, onOpenChange }: { open: boolean; onOpenChange: (op
           </div>
           <Button size="lg" className="rounded-xl" onClick={startCall}>
             <Phone aria-hidden />
-            Llamar a Pupi
+            Llamar a Pulpi
           </Button>
         </SheetHeader>
 
@@ -310,7 +310,7 @@ function BeloBotPanel({ open, onOpenChange }: { open: boolean; onOpenChange: (op
                     {m.custom ? <CustomAvatar pet={m.custom} /> : <IconTile icon={m.pet ?? 'belo'} size="sm" />}
                     <div className="rounded-2xl rounded-tl-sm bg-tile px-4 py-2.5 text-sm leading-relaxed">
                       <p className="mb-0.5 text-xs font-semibold text-muted-foreground">
-                        Pupi{m.custom ? ` · ${m.custom.name}` : m.pet ? ` · ${ACTOR_NAMES[m.pet]}` : ''}
+                        Pulpi{m.custom ? ` · ${m.custom.name}` : m.pet ? ` · ${ACTOR_NAMES[m.pet]}` : ''}
                       </p>
                       <p>{m.text}</p>
                     </div>
@@ -377,8 +377,8 @@ function BeloBotPanel({ open, onOpenChange }: { open: boolean; onOpenChange: (op
             <input
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
-              placeholder="Pídele algo a Pupi…"
-              aria-label="Mensaje para Pupi"
+              placeholder="Pídele algo a Pulpi…"
+              aria-label="Mensaje para Pulpi"
               className="h-12 flex-1 rounded-full border border-border bg-tile px-4 text-sm outline-none placeholder:text-tertiary focus-visible:ring-3 focus-visible:ring-ring/60"
             />
             <button

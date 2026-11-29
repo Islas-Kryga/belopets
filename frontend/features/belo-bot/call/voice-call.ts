@@ -10,7 +10,7 @@ export interface CallView {
   mode: CallMode
   /** What the person said (live subtitles: replaced, never appended). */
   caption: string
-  /** Pupi's last answer. */
+  /** Pulpi's last answer. */
   reply: string
   notice: string
   /** Earlier exchanges of this call, oldest first (the current one is caption + reply). */
@@ -87,7 +87,7 @@ function silentWav() {
 }
 
 /**
- * One call with Pupi. The voice only talks: it never approves. Live voice retries before
+ * One call with Pulpi. The voice only talks: it never approves. Live voice retries before
  * falling back to hold-to-talk; typing is always there but never replaces the call.
  * Only one turn is alive at a time: a newer turn silences and discards the older one.
  */
@@ -114,7 +114,7 @@ export class VoiceCall {
   private listenId = 0
   private liveFails = 0
   private idle = 0
-  /** Phone speakers leak Pupi's voice into the mic: there, interrupting is a tap, not your voice. */
+  /** Phone speakers leak Pulpi's voice into the mic: there, interrupting is a tap, not your voice. */
   private readonly bargeIn = typeof window !== 'undefined' && !window.matchMedia('(pointer: coarse)').matches
 
   constructor(
@@ -176,7 +176,7 @@ export class VoiceCall {
       .catch(() => {})
   }
 
-  /** Tap on Pupi: interrupt it, finish your turn, or start talking again. */
+  /** Tap on Pulpi: interrupt it, finish your turn, or start talking again. */
   tapPupi() {
     this.wake()
     const { status, mode } = this.view
@@ -241,14 +241,14 @@ export class VoiceCall {
     }
   }
 
-  /** A finished listen. Silence is not a question: Pupi doesn't answer it, it keeps listening. */
+  /** A finished listen. Silence is not a question: Pulpi doesn't answer it, it keeps listening. */
   private heardSomething(text: string) {
     if (text) {
       this.idle = 0
       return this.handle(text)
     }
     const spoke = this.heard
-    if (!spoke && ++this.idle >= MAX_IDLE_LISTENS) return this.set({ status: 'listo', caption: '', notice: 'Sigo aquí. Toca a Pupi cuando quieras hablar.' })
+    if (!spoke && ++this.idle >= MAX_IDLE_LISTENS) return this.set({ status: 'listo', caption: '', notice: 'Sigo aquí. Toca a Pulpi cuando quieras hablar.' })
     if (spoke) this.set({ notice: 'No alcancé a entenderte. ¿Me lo repites?' })
     this.listen()
   }
@@ -273,7 +273,7 @@ export class VoiceCall {
 
   private onFrame({ pcm, rms }: { pcm: ArrayBuffer; rms: number }) {
     if (this.view.status === 'hablando') {
-      // Barge-in (desktop only): the person talks over Pupi → cut its audio and listen.
+      // Barge-in (desktop only): the person talks over Pulpi → cut its audio and listen.
       if (!this.bargeIn) return
       this.loud = rms > BARGE_IN_RMS ? this.loud + 1 : 0
       if (this.loud >= 3) this.interrupt()
@@ -294,7 +294,7 @@ export class VoiceCall {
     return { history, reply: '' }
   }
 
-  /** What Pupi needs to follow the thread, even if the server forgot it. */
+  /** What Pulpi needs to follow the thread, even if the server forgot it. */
   private thread() {
     return this.view.history.filter((h) => h.pupi).map((h) => ({ persona: h.you, pupi: h.pupi }))
   }
@@ -315,7 +315,7 @@ export class VoiceCall {
     await this.speak(reply, turn)
   }
 
-  /** The person tapped Aprobar on screen: Pupi confirms out loud with the balance afterwards. */
+  /** The person tapped Aprobar on screen: Pulpi confirms out loud with the balance afterwards. */
   async confirmApproval(proposalId: string) {
     if (this.ended || USE_MOCK) return
     const turn = ++this.turn
@@ -347,7 +347,7 @@ export class VoiceCall {
     }
     if (this.speaking !== ctrl || turn !== this.turn) return
     this.speaking = undefined
-    // Let the speaker's tail die out so the mic doesn't hear Pupi's last word as yours.
+    // Let the speaker's tail die out so the mic doesn't hear Pulpi's last word as yours.
     await new Promise((r) => setTimeout(r, 350))
     if (turn === this.turn && !this.ended) this.listen()
   }

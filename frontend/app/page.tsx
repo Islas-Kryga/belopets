@@ -9,7 +9,7 @@ import { WalletActions } from '@/features/wallet/wallet-actions'
  * Cartera, simple: racha, tu dinero, acciones y un resumen de lo que espera tu sí.
  * Las tarjetas completas de aprobación viven solo en el Chat.
  * Lo demás vive donde toca: suscripciones y simulador en Mis pets,
- * lo de Pupi en Chat, el historial completo en Historial.
+ * lo de Pulpi en Chat, el historial completo en Historial.
  */
 export default function WalletPage() {
   return (

@@ -14,7 +14,7 @@ import type { WorkerPetType } from '@/core/types'
 import { cn } from '@/lib/utils'
 import { Chip, IconTile, SectionHeader } from '@/components/common'
 
-const STEPS = ['Cuéntale a Pupi', 'Tus pets se encargan', 'Revisa y aprueba'] as const
+const STEPS = ['Cuéntale a Pulpi', 'Tus pets se encargan', 'Revisa y aprueba'] as const
 
 const GOALS: { label: string; pet: WorkerPetType; hint: string; icon: typeof PiggyBank }[] = [
   { label: 'Quiero ahorrar cada mes', pet: 'piggie', hint: 'Piggie busca plata quieta y la pone a rendir', icon: PiggyBank },
@@ -38,7 +38,7 @@ function routeGoal(text: string): WorkerPetType {
 
 /**
  * Flujo guiado paso a paso: una sola cosa por pantalla.
- * Paso 1: el usuario le cuenta a Pupi qué quiere lograr.
+ * Paso 1: el usuario le cuenta a Pulpi qué quiere lograr.
  * Paso 2: los pets toman la tarea (solo se muestra, no se aprieta nada).
  * Paso 3: la propuesta del pet, para aprobar o rechazar.
  * Nada se mueve sin el sí del usuario.
@@ -101,7 +101,7 @@ export function FlujoGuiado() {
       {step === 1 && (
         <section aria-labelledby="flujo-paso-1" className="flex flex-col gap-5">
           <p className="rounded-2xl rounded-tl-sm bg-violet p-4 text-base leading-relaxed font-medium text-white">
-            Hola, soy Pupi. Cuéntame qué quieres lograr con tu dinero y yo le paso la tarea al pet indicado. Nada se mueve
+            Hola, soy Pulpi. Cuéntame qué quieres lograr con tu dinero y yo le paso la tarea al pet indicado. Nada se mueve
             sin tu sí.
           </p>
           <div className="flex flex-col gap-2">

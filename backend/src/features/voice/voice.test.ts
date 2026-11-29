@@ -44,7 +44,7 @@ describe("intención (sin LLM)", () => {
         assert.equal(keywordIntent("¿En qué se me va la plata?"), "gastos");
         assert.equal(keywordIntent("¿Cómo voy con mi racha?"), "progreso");
         assert.equal(keywordIntent("¿Qué tengo por aprobar?"), "pendientes");
-        assert.equal(keywordIntent("Hola Pupi"), "saludo");
+        assert.equal(keywordIntent("Hola Pulpi"), "saludo");
     });
 });
 
@@ -102,7 +102,7 @@ describe("turnos de Belo Bot (PERSISTENCE=memory, valeria)", () => {
     });
 });
 
-describe("Pupi: personalidad sin inventar cifras", () => {
+describe("Pulpi: personalidad sin inventar cifras", () => {
     it("el texto del LLM solo vale con números que ya estaban en los datos", () => {
         const allowed = new Set([272.22, 75, 15]);
         assert.equal(validReply("¡Hola! Tienes $272.22 libres y $75 para impuestos.", allowed), "¡Hola! Tienes $272.22 libres y $75 para impuestos.");
@@ -128,7 +128,7 @@ describe("Pupi: personalidad sin inventar cifras", () => {
         const racha = await voiceTurnService(user, { text: "¿Cómo voy con mi racha?", sessionId: "llamada-2" });
         assert.match(racha.replyText, /quincenas.*XP/);
         const hola = await voiceTurnService(user, { text: "Hola", sessionId: "llamada-2" });
-        assert.match(hola.replyText, /Pupi/);
+        assert.match(hola.replyText, /Pulpi/);
     });
 
     it("si el servidor olvidó la llamada, sigue el hilo que manda el teléfono (sin pisar el suyo)", async () => {

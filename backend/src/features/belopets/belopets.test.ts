@@ -154,7 +154,7 @@ describe("servicios (seed: Valeria acaba de recibir $500 de Estudio Nube)", asyn
         assert.deepEqual([settings.requireApproval, settings.maxPerMove, settings.maxPerDay], [true, 500, 1000]);
     });
 
-    it("Pupi solo lee: sin herramientas de dinero ni propuestas", async () => {
+    it("Pulpi solo lee: sin herramientas de dinero ni propuestas", async () => {
         const { pets } = await getBelopetsState(user);
         assert.deepEqual([pets.pulpi.maxPerMove, pets.pulpi.dailyCap, pets.pulpi.tools], [0, 0, ["leer_movimientos"]]);
         assert.ok((await listProposalsService(user)).every((p) => (p.petType as string) !== "pulpi"));

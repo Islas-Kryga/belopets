@@ -50,7 +50,7 @@ const MONTHS = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 
 const YIELD_RATE = 0.045
 const GLOBAL_CAPS = { perMove: 500, perDay: 1000 }
 const PROPOSAL_TTL_MS = 24 * 60 * 60 * 1000
-/** Pupi is read-only: it never proposes, so it has no rule or money tool. */
+/** Pulpi is read-only: it never proposes, so it has no rule or money tool. */
 type ProposingPet = Exclude<WorkerPetType, 'pulpi'>
 const RULE_OF: Record<ProposingPet, Proposal['rule']> = { taxie: 'TAX_SPLIT', piggie: 'IDLE_SWEEP', spike: 'DUPLICATE_SUB' }
 const TOOL_OF: Record<ProposingPet, string> = { taxie: 'mover_alcancia', piggie: 'mover_rendimiento', spike: 'congelar_cobro' }
@@ -130,7 +130,7 @@ const initialPets = (): Pet[] => [
   },
   {
     type: 'pulpi',
-    name: 'Pupi',
+    name: 'Pulpi',
     job: 'Contabilidad',
     description: 'Organiza tus movimientos y te hace resúmenes contables.',
     can: ['Organizar tus movimientos', 'Resúmenes contables'],
@@ -340,7 +340,7 @@ const DAILY: (Pick<Mission, 'title' | 'description' | 'cta'> & { habit: Habit })
   { habit: 'decidir', title: 'Decide una propuesta', description: 'Aprueba o rechaza algo que te propusieron tus pets. Las dos cuentan.', cta: { label: 'Ver propuestas', href: '/chat#por-aprobar' } },
   { habit: 'avisos', title: 'Revisa un aviso', description: 'Toca la campana de arriba y abre uno de tus avisos.', cta: { label: 'Ir a la cartera', href: '/' } },
   { habit: 'coach', title: 'Lee tu coach de la semana', description: 'En Mi mes, abre la pestaña Coach de la semana.', cta: { label: 'Abrir reporte', href: '/reporte' } },
-  { habit: 'memoria', title: 'Revisa lo que Pupi sabe de ti', description: 'Mira qué aprendió de ti y borra lo que no quieras.', cta: { label: 'Ver memoria', href: '/memoria' } },
+  { habit: 'memoria', title: 'Revisa lo que Pulpi sabe de ti', description: 'Mira qué aprendió de ti y borra lo que no quieras.', cta: { label: 'Ver memoria', href: '/memoria' } },
 ]
 const DEMO_USERS: [string, number][] = [['Camila R.', 420], ['Mateo G.', 310], ['Lucía P.', 240], ['Andrés T.', 170], ['Sofía M.', 90]]
 
@@ -350,7 +350,7 @@ const createDB = (): MockDB => ({
   rules: initialRules(),
   boxes: initialBoxes(),
   subscriptions: initialSubscriptions(),
-  // Pupi nunca propone (solo lectura): su estado existe solo para el tipo.
+  // Pulpi nunca propone (solo lectura): su estado existe solo para el tipo.
   proposals: { taxie: pending(), piggie: pending(), spike: pending(), pulpi: pending(), 'spike-precio': pending(), 'spike-pesos': pending() },
   localBalance: LOCAL_START,
   movements: [
@@ -601,7 +601,7 @@ function validAmount(amount: unknown, max?: number) {
 
 function buildProposal(type: WorkerPetType): Proposal | null {
   const state = db.proposals[type]
-  if (type === 'pulpi') return null // Pupi es solo lectura: nunca propone.
+  if (type === 'pulpi') return null // Pulpi es solo lectura: nunca propone.
   const free = box('disponible').amount
   const base = {
     id: `p-${type}`,
@@ -976,7 +976,7 @@ const routes: { method: string; pattern: string; handler: Handler }[] = [
     method: 'DELETE',
     pattern: '/memory/:id',
     handler: ({ id }) => {
-      if (!mockMemory().some((m) => m.id === id)) throw new MockApiError('Pupi ya no recuerda eso.')
+      if (!mockMemory().some((m) => m.id === id)) throw new MockApiError('Pulpi ya no recuerda eso.')
       forgottenMemory.push(id)
       return mockMemory()
     },
@@ -1240,7 +1240,7 @@ function mockFx(): Fx {
   return { pair: 'USD/MXN', current, average7d, diffPercent, better: diffPercent > 1, history, source: 'simulado' }
 }
 
-/** What Pupi knows, derived from use like the backend; what the person deletes does not come back. */
+/** What Pulpi knows, derived from use like the backend; what the person deletes does not come back. */
 function mockMemory(): MemoryFact[] {
   const payers = [...new Set(db.movements.filter((m) => m.direction === 'in' && m.title.startsWith('Pago de ')).map((m) => m.title.replace(/^Pago de /, '')))]
   const subs = db.subscriptions.filter((s) => !s.cancelled).sort((a, b) => b.amount - a.amount)
@@ -1315,7 +1315,7 @@ function mockMissions(): Missions {
     mission('primera-decision', 'Decide tu primera propuesta', 'Aprobar o rechazar: lo importante es que decidas tú.', 20, decided, 'Ver propuestas', '/chat#por-aprobar'),
     mission('tope-taxie', 'Ponle un tope a Taxie', 'Escribe una regla con tus palabras, como "nunca más de $200 al mes".', 30, (db.rules.taxie.maxPerMonth ?? 0) > 0, 'Crear regla', '/configuracion#regla'),
     mission('pausa', 'Prueba Pausar todos', 'Está arriba a la derecha. Tus pets dejan de proponer hasta que lo quites.', 20, pausedAt !== null, 'Ir a la cartera', '/'),
-    mission('memoria', 'Revisa lo que Pupi sabe de ti', 'Tú decides qué recuerda.', 15, habits.memoria !== undefined, 'Ver memoria', '/memoria'),
+    mission('memoria', 'Revisa lo que Pulpi sabe de ti', 'Tú decides qué recuerda.', 15, habits.memoria !== undefined, 'Ver memoria', '/memoria'),
     mission('fondo', 'Completa tu fondo de emergencias', 'Piggie lo llena antes de mover plata a rendimiento.', 40, box('emergencias').amount >= db.rules.piggie.emergencyGoal, 'Ver cajitas', '/cajitas'),
   ]
   const streak = mockStreak().xp

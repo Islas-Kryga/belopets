@@ -19,9 +19,9 @@ export const B = '/borrador'
 const NAV = [
   { href: `${B}/inicio`, label: 'Inicio', icon: House, sub: ['Cajitas'] },
   { href: `${B}/pets`, label: 'Pets', icon: PawPrint, sub: ['Reglas', 'Permisos', 'Tarjeta virtual'] },
-  { href: `${B}/pupi`, label: 'Pupi', icon: MessageCircle, sub: [] },
+  { href: `${B}/pupi`, label: 'Pulpi', icon: MessageCircle, sub: [] },
   { href: `${B}/actividad`, label: 'Actividad', icon: ReceiptText, sub: ['Recibos', 'Mi mes'] },
-  { href: `${B}/tu`, label: 'Tú', icon: UserRound, sub: ['Racha y misiones', 'Lo que Pupi sabe', 'Configuración'] },
+  { href: `${B}/tu`, label: 'Tú', icon: UserRound, sub: ['Racha y misiones', 'Lo que Pulpi sabe', 'Configuración'] },
 ]
 
 /**
@@ -64,7 +64,7 @@ export function BorradorShell({ children }: { children: React.ReactNode }) {
                   >
                     <n.icon className="size-5" aria-hidden />
                     {n.label}
-                    {n.label === 'Pupi' && <Chip size="sm" tone="pending" className="ml-auto">{PROPOSALS.length}</Chip>}
+                    {n.label === 'Pulpi' && <Chip size="sm" tone="pending" className="ml-auto">{PROPOSALS.length}</Chip>}
                   </Link>
                   {n.sub.map((s) => (
                     <p key={s} className="py-1 pl-11 text-xs text-muted-foreground">{s}</p>
@@ -140,7 +140,7 @@ export function BorradorShell({ children }: { children: React.ReactNode }) {
             <nav aria-label="Principal" className="fixed inset-x-0 bottom-0 z-10 border-t border-border bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
               <ul className="grid grid-cols-5">
                 {NAV.map((n) => {
-                  const center = n.label === 'Pupi'
+                  const center = n.label === 'Pulpi'
                   return (
                     <li key={n.href}>
                       <Link
