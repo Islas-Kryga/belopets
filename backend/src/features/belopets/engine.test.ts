@@ -161,6 +161,14 @@ describe("motor de reglas fijas", () => {
         assert.equal(byRule(second, "IDLE_SWEEP").before.value, 750);
     });
 
+    it("lo que rechazaste no vuelve a proponerse en 24 h", () => {
+        const freeze = byRule(plan().proposals, "DUPLICATE_SUB");
+        const rejected = { ...freeze, status: "rejected" as const };
+        assert.equal(plan({ pending: [rejected] }).proposals.some((p) => p.rule === "DUPLICATE_SUB"), false);
+        const later = new Date(NOW.getTime() + 25 * 3600_000);
+        assert.equal(plan({ pending: [rejected], now: later }).proposals.some((p) => p.rule === "DUPLICATE_SUB"), true);
+    });
+
     it("suscripción sin uso 60+ días: Spike propone cancelarla si la regla está activa", () => {
         assert.equal(plan().proposals.some((p) => p.rule === "UNUSED_SUB"), false);
         const { proposals } = plan({ rules: { ...RULES, spike: { ...RULES.spike, unused: true } } });

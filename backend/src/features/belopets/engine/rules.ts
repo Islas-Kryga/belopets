@@ -71,7 +71,11 @@ export function buildPlan(ctx: ProposalContext): Plan {
     const now = ctx.now.toISOString();
     const expiresAt = new Date(ctx.now.getTime() + PROPOSAL_TTL_MS).toISOString();
     const pending = ctx.pending.filter((p) => p.status === "pending");
-    const busy = new Set(pending.map((p) => targetOf(p.effect)).filter((t): t is string => t !== null));
+    // Pendiente, o rechazado hace menos de 24 h: no se vuelve a proponer lo mismo.
+    const quiet = ctx.pending.filter(
+        (p) => p.status === "pending" || (p.status === "rejected" && ctx.now.getTime() - Date.parse(p.updatedAt) < PROPOSAL_TTL_MS),
+    );
+    const busy = new Set(quiet.map((p) => targetOf(p.effect)).filter((t): t is string => t !== null));
     const proposals: Proposal[] = [];
     const skipped: SkippedDecision[] = [];
     let free = round2(balances.disponible - pending.reduce((sum, p) => sum + outOfFree(p.effect), 0));
