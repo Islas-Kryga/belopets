@@ -10,7 +10,7 @@ import type {
 import { BOX_GOALS, PET_CATALOG } from "../engine/catalog.js";
 import type { BoxId, CustomPet, PetConfig, PetType, Proposal } from "../types/index.js";
 
-const ACTORS: readonly string[] = ["piggie", "spike", "taxie", "auditor", "belo"];
+const ACTORS: readonly string[] = ["piggie", "spike", "taxie", "auditor", "pulpi", "belo"];
 
 const BOXES: Record<BoxId, Omit<BoxResponseDTO, "amount">> = {
     disponible: { id: "disponible", name: "Libre", group: "disponible", petType: null },

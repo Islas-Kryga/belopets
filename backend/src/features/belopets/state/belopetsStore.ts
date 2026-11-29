@@ -31,7 +31,7 @@ const seedBalances = (userId: string): Record<BoxId, number> => {
 
 const initialState = (userId: string, now = new Date()): BelopetsState => {
     const state: BelopetsState = {
-        pets: { piggie: pet("piggie"), spike: pet("spike"), taxie: pet("taxie"), auditor: pet("auditor") },
+        pets: { piggie: pet("piggie"), spike: pet("spike"), taxie: pet("taxie"), pulpi: pet("pulpi"), auditor: pet("auditor") },
         rules: {
             taxie: { percent: 15 },
             piggie: { minFree: 300, maxToYield: 100, mode: "equilibrado" },

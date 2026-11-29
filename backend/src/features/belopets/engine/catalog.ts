@@ -28,6 +28,8 @@ export const BOX_GOALS: Readonly<Record<GoalBoxId, number>> = { impuestos: 150, 
 
 /** Pago simulado del guion de la demo. */
 export const DEMO_INCOME = { amount: 500, from: "Estudio Nube" } as const;
+// ponytail: racha fija de la demo (igual que el mock); calcularla de los pagos recibidos cuando haya historial real.
+export const DEMO_STREAK = { streakQuincenas: 3, streakDaysLeft: 4, streakXp: 150 } as const;
 
 /** Las cajitas del frontend son cuentas existentes (sin tocar el schema). */
 export const KIND_BY_BOX: Record<BoxId, AccountKind> = {
@@ -104,6 +106,14 @@ export const PET_CATALOG: Record<PetType, PetInfo> = {
         cannot: ["No mueve dinero", "No aprueba nada por ti"],
         locked: true,
     },
+    pulpi: {
+        name: "Pulpi",
+        job: "Contabilidad",
+        description: "Organiza tus movimientos y te hace resúmenes contables. Solo lee: nunca mueve dinero.",
+        can: ["Organiza tus movimientos", "Te hace resúmenes contables"],
+        cannot: ["No mueve dinero", "No propone movimientos"],
+        locked: false,
+    },
 };
 
 /** Ids del catálogo de herramientas (tupla para validar con Zod). */
@@ -147,4 +157,5 @@ export const PET_DEFAULTS: Record<PetType, Pick<PetConfig, "maxPerMove" | "daily
         tools: ["leer_movimientos", "detectar_suscripciones", "congelar_cobro", "cancelar_suscripcion", "pagar_servicio"],
     },
     auditor: { maxPerMove: 0, dailyCap: 0, tools: ["leer_saldo", "leer_movimientos"] },
+    pulpi: { maxPerMove: 0, dailyCap: 0, tools: ["leer_movimientos"] },
 };

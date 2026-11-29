@@ -3,7 +3,7 @@ import { TOOL_IDS } from "../engine/catalog.js";
 
 /** Params de `POST /pets/:tipo/toggle`. */
 export const petTypeParamsSchema = z.object({
-    tipo: z.enum(["piggie", "spike", "taxie", "auditor"]),
+    tipo: z.enum(["piggie", "spike", "taxie", "auditor", "pulpi"]),
 });
 
 /** Params de `POST /proposals/:id/(approve|reject|undo)`. */

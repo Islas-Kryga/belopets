@@ -1,1 +1,1 @@
-export type PetType = "piggie" | "spike" | "taxie" | "auditor";
+export type PetType = "piggie" | "spike" | "taxie" | "auditor" | "pulpi";

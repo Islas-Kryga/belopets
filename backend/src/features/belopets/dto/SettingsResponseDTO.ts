@@ -7,4 +7,8 @@ export interface SettingsResponseDTO {
     /** Topes del servidor para todos los pets juntos. */
     readonly maxPerMove: number;
     readonly maxPerDay: number;
+    /** Racha quincenal (gamificación sana). Datos simulados de la demo. */
+    readonly streakQuincenas: number;
+    readonly streakDaysLeft: number;
+    readonly streakXp: number;
 }
