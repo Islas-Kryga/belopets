@@ -6,6 +6,7 @@ import type {
   CustomPet,
   NewCustomPet,
   BoxId,
+  MonthlyDebate,
   Movement,
   Pet,
   ProactiveConversion,
@@ -753,4 +754,33 @@ export function mockSnapshot() {
     '/decisions': [],
     '/settings': db.settings,
   })
+}
+
+/** The monthly pets debate (mock): the pets discuss November's stats and deliver the report. */
+export const MONTHLY_DEBATE: MonthlyDebate = {
+  month: 'Noviembre 2026',
+  lines: [
+    {
+      pet: 'piggie',
+      text: 'Este mes ahorraste $120. Tu plata quieta ya está rindiendo al 4.50%.',
+    },
+    {
+      pet: 'spike',
+      text: 'Gastaste $40 más en suscripciones que el mes pasado. Encontré un duplicado y lo congelé para que lo revises.',
+    },
+    {
+      pet: 'taxie',
+      text: 'Aparté el 15% de tus ingresos para impuestos. No te va a agarrar desprevenido.',
+    },
+    {
+      pet: 'auditor',
+      text: 'Revisé todo. Nada se movió sin tu aprobación.',
+    },
+  ],
+  report: {
+    spentLess: 400,
+    subscriptionsMore: 40,
+    incomeDown: true,
+    saved: 120,
+  },
 }
