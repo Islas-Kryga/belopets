@@ -5,6 +5,8 @@ export type PetMode = 'cauteloso' | 'equilibrado' | 'intenso'
 export type BoxId = 'disponible' | 'impuestos' | 'rendimiento' | 'emergencias'
 /** Fixed engine rules, by priority: fixed bills → taxes → emergencies → savings → subscriptions. */
 export type RuleId = 'BILL_PAY' | 'TAX_SPLIT' | 'EMERGENCY_FIRST' | 'IDLE_SWEEP' | 'DUPLICATE_SUB' | 'UNUSED_SUB'
+/** Mock only for now (Spike caza subidas de precio); the backend engine does not propose it yet. */
+| 'PRICE_HIKE'
 
 export interface Pet {
   type: PetType
@@ -21,6 +23,10 @@ export interface Pet {
   mode: PetMode
   enabled: boolean
   locked: boolean
+  /** Nivel del pet: sube cuando cumples tus reglas varias quincenas seguidas. */
+  level?: number
+  /** Quincenas seguidas cumpliendo las reglas. */
+  streakWeeks?: number
 }
 
 /** A tool a pet can use. Tools that move money always need the user's approval. */
@@ -162,6 +168,8 @@ export interface Subscription {
   id: string
   name: string
   amount: number
+  /** Precio mensual anterior, cuando subió de precio. */
+  previousAmount?: number
   chargesThisMonth: number
   daysSinceLastUse: number
   duplicateFrozen: boolean

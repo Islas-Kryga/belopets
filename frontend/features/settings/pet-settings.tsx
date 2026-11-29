@@ -10,6 +10,7 @@ import { formatUSDShort } from '@/core/format'
 import type { PetMode, RuleUpdate, SpikeRules, TaxieRules, WorkerPetType } from '@/core/types'
 import { cn } from '@/lib/utils'
 import { Card, CheckRow, ChoiceCards, ChoiceChips, Field, IconTile, ProtectionList, Stepper } from '@/components/common'
+import { NaturalRule } from '@/features/settings/natural-rule'
 
 const MODES: readonly { id: PetMode; emoji: string; title: string; text: string }[] = [
   { id: 'cauteloso', emoji: '🐢', title: 'Cauteloso', text: 'Mueve poco y deja más libre.' },
@@ -199,23 +200,15 @@ export function PetSettings() {
             </span>
             <Switch checked={settings?.requireApproval ?? true} disabled aria-label="Pedir mi aprobación siempre" />
           </label>
-          <div className="mt-4">
-            <Field label="Tope por día">
-              <Stepper
-                label="Tope por día"
-                value={settings?.maxPerDay ?? 1000}
-                step={100}
-                min={100}
-                max={5000}
-                format={formatUSDShort}
-                onChange={(maxPerDay) =>
-                  run(async () => {
-                    await api.updateSettings({ maxPerDay })
-                    toast.success(`Tope por día actualizado. Tus pets no moverán más de ${formatUSDShort(maxPerDay)} al día.`)
-                  })
-                }
-              />
-            </Field>
+          <div className="mt-4 flex items-center justify-between gap-4 rounded-xl bg-muted/40 p-4">
+            <div>
+              <p className="font-medium">Tope por día</p>
+              <p className="text-sm text-muted-foreground">
+                Entre todos tus pets, nunca más de {formatUSDShort(settings?.maxPerDay ?? 1000)} al día ni{' '}
+                {formatUSDShort(settings?.maxPerMove ?? 500)} por movimiento. Lo cuida el servidor.
+              </p>
+            </div>
+            <span className="text-lg font-bold tabular-nums">{formatUSDShort(settings?.maxPerDay ?? 1000)}</span>
           </div>
         </Card>
         <Card as="section">
@@ -259,6 +252,7 @@ export function PetSettings() {
           <h2 className="mb-4 font-semibold">Cómo te protegemos</h2>
           <ProtectionList />
         </Card>
+        <NaturalRule />
       </aside>
     </div>
   )

@@ -2,6 +2,7 @@
 
 import { Calculator } from 'lucide-react'
 import { motion, useReducedMotion } from 'framer-motion'
+import { Flame } from 'lucide-react'
 import { formatUSDShort } from '@/core/format'
 import { PET_GRADIENTS, PET_IMAGES } from '@/core/pets'
 import type { WorkerPetType } from '@/core/types'
@@ -21,6 +22,8 @@ export function PetHeroCard({
   paused,
   limit,
   pendingCount = 0,
+  level,
+  streakWeeks,
 }: {
   type: WorkerPetType
   name: string
@@ -32,9 +35,14 @@ export function PetHeroCard({
   paused: boolean
   limit: number
   pendingCount?: number
+  level?: number
+  streakWeeks?: number
 }) {
   const reduceMotion = useReducedMotion()
   const on = active && !paused
+  const petLevel = level ?? 1
+  const streak = streakWeeks ?? 0
+  const mood = streak >= 3 ? 'está en su mejor momento' : streak >= 1 ? 'está contento' : 'está empezando'
 
   return (
     <HeroCard
@@ -69,6 +77,10 @@ export function PetHeroCard({
           className="text-3xl leading-none"
         />
         <span className="text-sm font-semibold text-white/90">{keyLabel}</span>
+      </p>
+      <p className="mt-2 flex items-center gap-1.5 text-xs font-medium text-white/85">
+        <Flame className="size-3.5" aria-hidden />
+        Nivel {petLevel} · Racha de {streak} {streak === 1 ? 'quincena' : 'quincenas'} · {name} {mood}
       </p>
       <Chip tone="glassDark" className="mt-auto font-medium">
         {limit > 0 ? `Tope: ${formatUSDShort(limit)} por movimiento` : 'Solo lectura · no mueve dinero'}

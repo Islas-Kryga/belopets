@@ -3,15 +3,9 @@
 import { TrendingUp } from 'lucide-react'
 import { useBoxes } from '@/core/hooks/use-belopets'
 import { formatUSDShort } from '@/core/format'
-import { ACTOR_NAMES, PET_COLORS } from '@/core/pets'
+import { ACTOR_NAMES, BOX_COLORS } from '@/core/pets'
 import type { Box, BoxId } from '@/core/types'
 import { AnimatedAmount, Card, IconTile, Overline } from '@/components/common'
-
-const BAR_COLOR: Record<BoxId, string> = {
-  disponible: 'var(--primary)',
-  impuestos: PET_COLORS.taxie,
-  rendimiento: PET_COLORS.piggie,
-}
 
 function BoxCard({ box, total }: { box: Box; total: number }) {
   const pct = total > 0 ? Math.round((box.amount / total) * 100) : 0
@@ -35,7 +29,7 @@ function BoxCard({ box, total }: { box: Box; total: number }) {
         <p className="text-xs text-muted-foreground">{box.note}</p>
       ) : null}
       <div className="h-2 overflow-hidden rounded-full bg-tile" role="img" aria-label={`${box.name}: ${pct}% de tu dinero`}>
-        <div className="h-full transition-[width] duration-700" style={{ width: `${pct}%`, backgroundColor: BAR_COLOR[box.id] }} />
+        <div className="h-full transition-[width] duration-700" style={{ width: `${pct}%`, backgroundColor: BOX_COLORS[box.id] }} />
       </div>
       <p className="text-xs text-muted-foreground">
         {pct}% de tu dinero · {box.group === 'disponible' ? 'Disponible' : 'Reservado'}

@@ -4,16 +4,9 @@ import { ChevronRight, TrendingUp } from 'lucide-react'
 import Link from 'next/link'
 import { useBoxes } from '@/core/hooks/use-belopets'
 import { formatUSD, formatUSDShort } from '@/core/format'
-import { ACTOR_NAMES, PET_COLORS } from '@/core/pets'
+import { ACTOR_NAMES, BOX_COLORS } from '@/core/pets'
 import type { Box } from '@/core/types'
 import { AnimatedAmount, Card, IconTile, Overline } from '@/components/common'
-
-const BAR_COLOR: Record<Box['id'], string> = {
-  disponible: 'var(--primary)',
-  impuestos: PET_COLORS.taxie,
-  rendimiento: PET_COLORS.piggie,
-  emergencias: 'var(--warning)',
-}
 
 function Row({ box }: { box: Box }) {
   return (
@@ -72,11 +65,26 @@ export function MoneySummary() {
             <div
               key={b.id}
               className="h-full transition-[width] duration-700"
-              style={{ width: `${(b.amount / total) * 100}%`, backgroundColor: BAR_COLOR[b.id] }}
+              style={{ width: `${(b.amount / total) * 100}%`, backgroundColor: BOX_COLORS[b.id] }}
             />
           ))}
         </div>
       </div>
+      {(() => {
+        const yielding = boxes.find((b) => b.id === 'rendimiento')?.amount ?? 0
+        const yearly = Math.round(yielding * 0.045)
+        return (
+          <Card className="mt-2">
+            <p className="text-sm font-semibold">¿Qué habría pasado?</p>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Si esos {formatUSDShort(yielding)} se quedaban quietos en tu cuenta: $0 al año.
+            </p>
+            <p className="mt-1 text-sm">
+              Con Piggie al 4.50% (MEXt): ≈ {formatUSDShort(yearly)} al año.
+            </p>
+          </Card>
+        )
+      })()}
     </section>
   )
 }
