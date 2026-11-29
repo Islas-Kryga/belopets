@@ -8,6 +8,7 @@ import type {
   BoxId,
   Movement,
   Pet,
+  ProactiveConversion,
   Proposal,
   RuleSet,
   RuleUpdate,
@@ -289,6 +290,22 @@ class MockApiError extends Error {}
 
 /** Simulated rate and fee for "Convertir" (same as the backend's simulated Belo MCP). */
 export const USDC_TO_LOCAL = { currency: 'MXN', rate: 18.2, fee: 0.012 } as const
+
+/**
+ * Propuesta proactiva de Pupi: esta semana toca arriendo, suscripciones y
+ * mercado. Convierte solo lo necesario para la semana, con tu aprobación.
+ * No pasa por /proposals: el mock solo guarda una propuesta por pet.
+ */
+export const PROACTIVE_CONVERSION: ProactiveConversion = {
+  id: 'p-proactive-conversion',
+  petType: 'belo',
+  kind: 'conversion',
+  amount: 100,
+  currency: USDT_TO_LOCAL.currency,
+  rate: USDT_TO_LOCAL.rate,
+  reason: 'Esta semana pagas el arriendo, tus suscripciones y el mercado.',
+  fxHint: 'Es buen momento para convertir de dólares a pesos.',
+}
 
 function validAmount(amount: unknown, max?: number) {
   const n = round(Number(amount))
