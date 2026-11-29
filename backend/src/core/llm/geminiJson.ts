@@ -10,6 +10,8 @@ export async function geminiJson<T>(input: {
     readonly user: string;
     readonly schema: Record<string, unknown>;
     readonly timeoutMs?: number | undefined;
+    /** 0 para clasificar; más alto para que un texto no salga siempre igual. */
+    readonly temperature?: number | undefined;
 }): Promise<T | null> {
     const { geminiApiKey, intentModel, intentTimeoutMs } = METACONFIG.voice;
     if (!geminiApiKey) return null;
@@ -24,7 +26,7 @@ export async function geminiJson<T>(input: {
                 body: JSON.stringify({
                     systemInstruction: { parts: [{ text: input.system }] },
                     contents: [{ role: "user", parts: [{ text: input.user }] }],
-                    generationConfig: { temperature: 0, responseMimeType: "application/json", responseSchema: input.schema },
+                    generationConfig: { temperature: input.temperature ?? 0, responseMimeType: "application/json", responseSchema: input.schema },
                 }),
             },
         );

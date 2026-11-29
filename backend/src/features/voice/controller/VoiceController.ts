@@ -30,12 +30,12 @@ export class VoiceController {
     };
 
     public turn = async (req: Request, res: Response): Promise<void> => {
-        const { text, approvedProposalId } = voiceTurnSchema.parse(req.body);
-        const result = await voiceTurnService(getAuthenticatedUserId(req), { text, approvedProposalId });
+        const { text, approvedProposalId, sessionId } = voiceTurnSchema.parse(req.body);
+        const result = await voiceTurnService(getAuthenticatedUserId(req), { text, approvedProposalId, sessionId });
         ApiResponse.ok<VoiceTurnResponseDTO>(
             res,
             { replyText: result.replyText, proposals: result.proposals.map(BelopetsMapper.toProposalDTO), intent: result.intent },
-            "Respuesta de Belo Bot",
+            "Respuesta de Pupi",
         );
     };
 

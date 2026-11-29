@@ -7,7 +7,8 @@ process.env.PERSISTENCE = "memory";
 process.env.GEMINI_API_KEY = "";
 process.env.SOL_API_KEY = "";
 
-const { keywordIntent, classifyIntent } = await import("./engine/intent.js");
+const { keywordIntent } = await import("./engine/intent.js");
+const { validReply } = await import("./engine/pupi.js");
 const { toSpokenText } = await import("./services/speakText.service.js");
 const { voiceTurnService, LEFT_ON_SCREEN } = await import("./services/voiceTurn.service.js");
 const { createVoiceSessionService } = await import("./services/createVoiceSession.service.js");
@@ -25,13 +26,25 @@ describe("intención (sin LLM)", () => {
         assert.equal(keywordIntent("¿Cuánto tengo libre?"), "saldo");
         assert.equal(keywordIntent("Me acaba de llegar un pago, ¿qué me recomiendas?"), "pago_recibido");
         assert.equal(keywordIntent("¿cuánto llevo para impuestos?"), "impuestos");
-        assert.equal(keywordIntent("hola"), "otro");
+        assert.equal(keywordIntent("hola"), "saludo");
+        assert.equal(keywordIntent("cuéntame un chiste"), "otro");
     });
 
     it("'apruébalo' lo detecta la regla fija, antes de cualquier LLM", async () => {
         for (const frase of ["sí, apruébalo", "dale, hazlo", "Aprobar todo", "muévelo ya"]) {
-            assert.deepEqual(await classifyIntent(frase), { intent: "aprobar", source: "guard" });
+            assert.equal(keywordIntent(frase), "aprobar");
+            const r = await voiceTurnService("otra-persona", { text: frase });
+            assert.deepEqual([r.intent, r.intentSource], ["aprobar", "guard"]);
         }
+    });
+
+    it("las preguntas nuevas de finanzas tienen su tema", () => {
+        assert.equal(keywordIntent("¿Qué me van a cobrar esta semana?"), "proximos_cobros");
+        assert.equal(keywordIntent("¿A cuánto está el dólar hoy?"), "pesos");
+        assert.equal(keywordIntent("¿En qué se me va la plata?"), "gastos");
+        assert.equal(keywordIntent("¿Cómo voy con mi racha?"), "progreso");
+        assert.equal(keywordIntent("¿Qué tengo por aprobar?"), "pendientes");
+        assert.equal(keywordIntent("Hola Pupi"), "saludo");
     });
 });
 
@@ -86,5 +99,35 @@ describe("turnos de Belo Bot (PERSISTENCE=memory, valeria)", () => {
         assert.match((await voiceTurnService(user, { text: "apruébalo" })).replyText, /en pausa/);
         assert.match((await voiceTurnService(user, { text: "me llegó un pago" })).replyText, /en pausa/);
         await setPauseAllService(user, false);
+    });
+});
+
+describe("Pupi: personalidad sin inventar cifras", () => {
+    it("el texto del LLM solo vale con números que ya estaban en los datos", () => {
+        const allowed = new Set([272.22, 75, 15]);
+        assert.equal(validReply("¡Hola! Tienes $272.22 libres y $75 para impuestos.", allowed), "¡Hola! Tienes $272.22 libres y $75 para impuestos.");
+        assert.equal(validReply("Tienes $300 libres.", allowed), null, "cifra inventada");
+        assert.equal(validReply("Listo, ya moví $75 a impuestos.", allowed), null, "dice que movió plata");
+        assert.equal(validReply("- Saldo: $75", allowed), null, "listas no se leen bien en voz");
+        assert.equal(validReply(42, allowed), null);
+    });
+
+    it("sin LLM, preguntar lo mismo dos veces no suena igual", async () => {
+        const a = await voiceTurnService(user, { text: "¿Cuánto tengo libre?", sessionId: "llamada-1" });
+        const b = await voiceTurnService(user, { text: "¿Y cuánto tengo libre ahora?", sessionId: "llamada-1" });
+        assert.equal(a.intent, "saldo");
+        assert.notEqual(a.replyText, b.replyText);
+        assert.equal(a.replySource, "plantilla");
+    });
+
+    it("responde preguntas de finanzas más allá de los pets, con datos reales", async () => {
+        const cobros = await voiceTurnService(user, { text: "¿Qué me van a cobrar pronto?", sessionId: "llamada-2" });
+        assert.match(cobros.replyText, /Luz y agua/);
+        const pesos = await voiceTurnService(user, { text: "¿A cuánto está el dólar?", sessionId: "llamada-2" });
+        assert.match(pesos.replyText, /MXN.*Tasas simuladas/);
+        const racha = await voiceTurnService(user, { text: "¿Cómo voy con mi racha?", sessionId: "llamada-2" });
+        assert.match(racha.replyText, /quincenas.*XP/);
+        const hola = await voiceTurnService(user, { text: "Hola", sessionId: "llamada-2" });
+        assert.match(hola.replyText, /Pupi/);
     });
 });
