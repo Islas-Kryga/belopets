@@ -39,9 +39,9 @@ const initialState = (userId: string, now = new Date()): BelopetsState => {
         },
         // Datos simulados: Música+ cobrada dos veces es el caso del guion.
         subscriptions: [
-            { id: "s-musica", name: "Música+", amount: 9.99, chargesThisMonth: 2, daysSinceLastUse: 1, duplicateFrozen: false, cancelled: false },
-            { id: "s-video", name: "Cine en casa", amount: 7.5, chargesThisMonth: 1, daysSinceLastUse: 74, duplicateFrozen: false, cancelled: false },
-            { id: "s-nube", name: "Nube de fotos", amount: 2.99, chargesThisMonth: 1, daysSinceLastUse: 3, duplicateFrozen: false, cancelled: false },
+            { id: "s-musica", name: "Música+", amount: 9.99, chargesThisMonth: 2, daysSinceLastUse: 1, duplicateFrozen: false, cancelled: false, nextChargeInDays: 12 },
+            { id: "s-video", name: "Cine en casa", amount: 7.5, previousAmount: 5.99, chargesThisMonth: 1, daysSinceLastUse: 74, duplicateFrozen: false, cancelled: false, nextChargeInDays: 3 },
+            { id: "s-nube", name: "Nube de fotos", amount: 2.99, chargesThisMonth: 1, daysSinceLastUse: 3, duplicateFrozen: false, cancelled: false, nextChargeInDays: 7 },
         ],
         bills: [
             { id: "b-arriendo", name: "Arriendo de diciembre", amount: 250, previousAmount: 250, dueInDays: 9, paid: false },
