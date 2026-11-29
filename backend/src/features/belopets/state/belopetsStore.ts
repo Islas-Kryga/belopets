@@ -53,7 +53,7 @@ const initialState = (userId: string, now = new Date()): BelopetsState => {
         paused: false,
         customPets: [],
         displayName: null,
-        prefs: { whatsappReports: true, fxAlertEnabled: true, fxAlertThreshold: 17.5 },
+        prefs: { whatsappReports: true, fxAlertEnabled: true, fxAlertThreshold: 17.5, autoDepositImpuestos: false, autoDepositRindiendo: false },
         permissionLog: [],
         pausedAt: null,
         // Datos simulados: en pesos no le alcanza para luz y celular de esta semana.
@@ -97,6 +97,12 @@ export function getBelopetsState(userId: string): BelopetsState {
         states.set(userId, state);
     }
     return state;
+}
+
+/** Nube (Supabase): pone el estado guardado de un usuario, o `null` para empezar de cero. */
+export function setBelopetsState(userId: string, state: BelopetsState | null): void {
+    if (state) states.set(userId, state);
+    else states.delete(userId);
 }
 
 export function findProposal(state: BelopetsState, id: string): Proposal {

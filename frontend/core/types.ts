@@ -266,6 +266,11 @@ export interface Settings {
   /** Avisar cuando 1 USD baje de `fxAlertThreshold` en moneda local. Solo avisa: nunca convierte. */
   fxAlertEnabled?: boolean
   fxAlertThreshold?: number
+  /** Depósitos automáticos: encenderlos es tu aprobación para esa regla, dentro de los topes del servidor. */
+  autoDepositImpuestos?: boolean
+  autoDepositRindiendo?: boolean
+  /** Número para avisos por WhatsApp (+ y dígitos). */
+  whatsappPhone?: string
 }
 
 /** Una misión del referido: la completa tu amigo para que Belo te pague el referido. */

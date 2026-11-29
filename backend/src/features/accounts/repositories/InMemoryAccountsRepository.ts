@@ -55,4 +55,15 @@ export class InMemoryAccountsRepository implements AccountsRepository {
         for (const n of next) if (n) this.rows[n.index] = n.row;
         return true;
     }
+
+    /** Nube (Supabase): filas de un usuario, para guardarlas. */
+    public exportUser(userId: string): Account[] {
+        return this.rows.filter((row) => row.userId === userId);
+    }
+
+    /** Nube (Supabase): reemplaza las filas de un usuario por las guardadas. */
+    public importUser(userId: string, rows: readonly Account[]): void {
+        for (let i = this.rows.length - 1; i >= 0; i--) if (this.rows[i]?.userId === userId) this.rows.splice(i, 1);
+        this.rows.push(...rows.map((row) => ({ ...row, userId, createdAt: new Date(row.createdAt) })));
+    }
 }

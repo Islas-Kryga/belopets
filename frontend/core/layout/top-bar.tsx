@@ -4,11 +4,45 @@ import { NotificationBell } from '@/core/layout/notification-bell'
 import { PauseAllButton } from '@/core/layout/pause-all-button'
 import { InstallAppButton } from '@/core/layout/service-worker-register'
 import { SimulateButton } from '@/core/layout/simulate-button'
+import Link from 'next/link'
+import { useSWRConfig } from 'swr'
+import { AUTH_ENABLED, supabase, useSession } from '@/core/auth'
 import { useSettings } from '@/core/hooks/use-belopets'
 import { Chip, Wordmark } from '@/components/common'
+import { Button, buttonVariants } from '@/components/ui/button'
+
+const SMALL = 'h-8 px-3 text-xs md:h-9 md:px-4 md:text-sm'
+
+/** Entrar con tu cuenta (dinero virtual) o salir y volver a la demo. */
+function AccountButton() {
+  const { session, ready } = useSession()
+  const { mutate } = useSWRConfig()
+  if (!AUTH_ENABLED || !ready) return null
+  if (!session) {
+    return (
+      <Link href="/entrar" className={buttonVariants({ variant: 'outline', className: SMALL })}>
+        Crear cuenta
+      </Link>
+    )
+  }
+  return (
+    <Button
+      type="button"
+      variant="ghost"
+      className={SMALL}
+      onClick={async () => {
+        await supabase?.auth.signOut()
+        await mutate(() => true, undefined, { revalidate: true })
+      }}
+    >
+      Salir
+    </Button>
+  )
+}
 
 export function TopBar() {
   const { data: settings } = useSettings()
+  const { session } = useSession()
 
   return (
     <header className="border-b border-border">
@@ -24,8 +58,9 @@ export function TopBar() {
         </div>
         <div className="flex items-center gap-2 md:gap-3">
           <Chip className="font-medium text-muted-foreground" icon={<span aria-hidden className="size-1.5 rounded-full bg-warning" />}>
-            Datos simulados
+            {session ? 'Dinero virtual' : 'Datos simulados'}
           </Chip>
+          <AccountButton />
           <NotificationBell />
           <SimulateButton className="h-8 px-3 text-xs md:h-9 md:px-4 md:text-sm" />
           <PauseAllButton className="ml-auto h-8 px-3 text-xs md:ml-0 md:h-9 md:px-4 md:text-sm" />

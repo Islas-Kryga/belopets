@@ -28,7 +28,17 @@ export interface BelopetsState {
     /** Nombre elegido en Configuración; `null` = el del usuario. */
     displayName: string | null;
     /** Avisos de la persona. Solo avisan: nunca mueven dinero. */
-    prefs: { whatsappReports: boolean; fxAlertEnabled: boolean; fxAlertThreshold: number };
+    prefs: {
+        whatsappReports: boolean;
+        fxAlertEnabled: boolean;
+        fxAlertThreshold: number;
+        /** Taxie separa los impuestos de cada pago sin esperar tu sí (lo encendiste tú). */
+        autoDepositImpuestos?: boolean;
+        /** Piggie aparta para rendimiento de cada pago sin esperar tu sí (lo encendiste tú). */
+        autoDepositRindiendo?: boolean;
+        /** Tu número para los avisos por WhatsApp (+ y dígitos). Vacío = no se manda nada. */
+        whatsappPhone?: string;
+    };
     /** Permisos otorgados o revocados (más reciente primero). */
     permissionLog: readonly PermissionChange[];
     /** Primera vez que la persona usó Pausar todos (insignia "Pausaste a tiempo"). */

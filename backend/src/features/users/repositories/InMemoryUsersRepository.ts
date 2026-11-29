@@ -32,4 +32,12 @@ export class InMemoryUsersRepository implements UsersRepository {
         this.rows.push(row);
         return row;
     }
+
+    /** Nube (Supabase): da de alta (o refresca) a quien entró con su cuenta. */
+    public upsert(user: CreateUserInput): void {
+        const index = this.rows.findIndex((row) => row.id === user.id);
+        const row: User = { ...user, isActive: true, createdAt: this.rows[index]?.createdAt ?? new Date() };
+        if (index >= 0) this.rows[index] = row;
+        else this.rows.push(row);
+    }
 }

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { WHATSAPP_PHONE } from "../../whatsapp/whatsapp.js";
 import { TOOL_IDS } from "../engine/catalog.js";
 
 /** Params de `POST /pets/:tipo/toggle`. */
@@ -84,6 +85,11 @@ export const updateSettingsSchema = z.object({
     fxAlertEnabled: z.boolean().optional(),
     /** Avisa cuando 1 USD vale menos de esto en MXN (simulado). */
     fxAlertThreshold: z.number().min(15).max(20).optional(),
+    /** Depósitos automáticos: encenderlos es tu aprobación para esa regla, dentro de los topes. */
+    autoDepositImpuestos: z.boolean().optional(),
+    autoDepositRindiendo: z.boolean().optional(),
+    /** Número para avisos por WhatsApp; "" lo borra. */
+    whatsappPhone: z.union([z.string().trim().regex(WHATSAPP_PHONE,"Escribe tu número con + y código de país, solo dígitos."), z.literal("")]).optional(),
 });
 
 /** Params de `/custom-pets/:id`. */

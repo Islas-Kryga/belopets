@@ -12,6 +12,9 @@ export const updateSettingsService = async (
         readonly whatsappReports?: boolean | undefined;
         readonly fxAlertEnabled?: boolean | undefined;
         readonly fxAlertThreshold?: number | undefined;
+        readonly autoDepositImpuestos?: boolean | undefined;
+        readonly autoDepositRindiendo?: boolean | undefined;
+        readonly whatsappPhone?: string | undefined;
     },
 ): Promise<SettingsResponseDTO> => {
     if (changes.requireApproval === false) {
@@ -24,5 +27,8 @@ export const updateSettingsService = async (
     if (whatsappReports !== undefined) state.prefs.whatsappReports = whatsappReports;
     if (fxAlertEnabled !== undefined) state.prefs.fxAlertEnabled = fxAlertEnabled;
     if (fxAlertThreshold !== undefined) state.prefs.fxAlertThreshold = fxAlertThreshold;
+    if (changes.autoDepositImpuestos !== undefined) state.prefs.autoDepositImpuestos = changes.autoDepositImpuestos;
+    if (changes.autoDepositRindiendo !== undefined) state.prefs.autoDepositRindiendo = changes.autoDepositRindiendo;
+    if (changes.whatsappPhone !== undefined) state.prefs.whatsappPhone = changes.whatsappPhone;
     return getSettingsService(userId);
 };

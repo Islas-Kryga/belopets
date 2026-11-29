@@ -2,6 +2,7 @@ import { Router } from "express";
 import { AccountsRoutes } from "../../features/accounts/routes/AccountsRoutes.js";
 import { AgentsRoutes } from "../../features/agents/routes/AgentsRoutes.js";
 import { BelopetsRoutes } from "../../features/belopets/routes/BelopetsRoutes.js";
+import { cloudSession } from "../../features/cloud/cloudSession.js";
 import { TransactionsRoutes } from "../../features/transactions/routes/TransactionsRoutes.js";
 import { UsersRoutes } from "../../features/users/routes/UsersRoutes.js";
 import { VoiceRoutes } from "../../features/voice/routes/VoiceRoutes.js";
@@ -26,6 +27,8 @@ export class ApiRouter {
     const transactionsRoutes = new TransactionsRoutes();
     const docsRoutes = new DocsRoutes();
 
+    // Cuentas con Supabase: valida la sesión y carga los datos del usuario.
+    this.router.use(cloudSession);
     this.router.use("/health", healthRoutes.router);
     this.router.use("/welcome", welcomeRoute.router);
     this.router.use("/agents", agentsRoutes.router);

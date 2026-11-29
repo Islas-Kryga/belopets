@@ -1,5 +1,7 @@
 'use client'
 
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
 import { Switch } from '@/components/ui/switch'
 import { toast } from 'sonner'
 import { api, useAction, useFx, useSettings } from '@/core/hooks/use-belopets'
@@ -39,6 +41,33 @@ export function AlertsSettings() {
             }
           />
         </label>
+        <form
+          key={settings?.whatsappPhone ?? ''}
+          className="mt-3 flex flex-col gap-2"
+          onSubmit={(e) => {
+            e.preventDefault()
+            const phone = String(new FormData(e.currentTarget).get('phone') ?? '').replace(/[\s-]/g, '')
+            run(async () => {
+              try {
+                await api.updateSettings({ whatsappPhone: phone })
+                toast.success(phone ? 'Listo: los avisos llegarán a ese número.' : 'Quitamos tu número.')
+              } catch (err) {
+                toast.error(err instanceof Error ? err.message : 'No se guardó el número.')
+              }
+            })
+          }}
+        >
+          <label htmlFor="wa-phone" className="text-sm font-medium">
+            Tu número de WhatsApp
+          </label>
+          <div className="flex gap-2">
+            <Input id="wa-phone" name="phone" type="tel" inputMode="tel" placeholder="+57 300 123 4567" defaultValue={settings?.whatsappPhone ?? ''} />
+            <Button type="submit" variant="outline" className="shrink-0">
+              Guardar
+            </Button>
+          </div>
+          <p className="text-xs text-muted-foreground">Solo te avisa cuando llega un pago. Para aprobar, siempre en la app.</p>
+        </form>
       </Card>
       <Card as="section">
         <h2 className="font-semibold">Alerta de tipo de cambio</h2>

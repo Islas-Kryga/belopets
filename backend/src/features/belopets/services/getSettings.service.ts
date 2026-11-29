@@ -11,7 +11,8 @@ export const getSettingsService = async (userId: string): Promise<SettingsRespon
     const name = displayName ?? (await usersRepository.findById(userId))?.displayName ?? userId;
     return {
         name,
-        belotag: `$${userId}`,
+        // Cuentas de Supabase tienen id UUID: el $belotag sale del nombre.
+        belotag: `$${/^[0-9a-f-]{36}$/i.test(userId) ? name.toLowerCase().replace(/[^a-z0-9]/g, "") || "tu" : userId}`,
         requireApproval: true,
         maxPerMove: GLOBAL_CAPS.perMove,
         maxPerDay: GLOBAL_CAPS.perDay,
@@ -19,5 +20,8 @@ export const getSettingsService = async (userId: string): Promise<SettingsRespon
         streakDaysLeft: streak.daysLeft,
         streakXp: streak.xp,
         ...prefs,
+        autoDepositImpuestos: prefs.autoDepositImpuestos ?? false,
+        autoDepositRindiendo: prefs.autoDepositRindiendo ?? false,
+        whatsappPhone: prefs.whatsappPhone ?? "",
     };
 };

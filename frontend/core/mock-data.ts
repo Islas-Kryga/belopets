@@ -367,7 +367,7 @@ const createDB = (): MockDB => ({
     ...pastMovements(),
   ],
   status: { paused: false },
-  settings: { name: 'Valeria', belotag: '$valeria', requireApproval: true, maxPerMove: GLOBAL_CAPS.perMove, maxPerDay: GLOBAL_CAPS.perDay, streakQuincenas: 3, streakDaysLeft: 4, streakXp: 150, whatsappReports: true, fxAlertEnabled: true, fxAlertThreshold: 17.5 },
+  settings: { name: 'Valeria', belotag: '$valeria', requireApproval: true, maxPerMove: GLOBAL_CAPS.perMove, maxPerDay: GLOBAL_CAPS.perDay, streakQuincenas: 3, streakDaysLeft: 4, streakXp: 150, whatsappReports: true, fxAlertEnabled: true, fxAlertThreshold: 17.5, autoDepositImpuestos: false, autoDepositRindiendo: false },
   createdAt: new Date().toISOString(),
   referral: initialReferral(),
 })
@@ -1097,6 +1097,9 @@ const routes: { method: string; pattern: string; handler: Handler }[] = [
       if (body?.name !== undefined) db.settings = { ...db.settings, name: body.name }
       if (typeof body?.whatsappReports === 'boolean') db.settings = { ...db.settings, whatsappReports: body.whatsappReports }
       if (typeof body?.fxAlertEnabled === 'boolean') db.settings = { ...db.settings, fxAlertEnabled: body.fxAlertEnabled }
+      for (const k of ['autoDepositImpuestos', 'autoDepositRindiendo'] as const)
+        if (typeof body?.[k] === 'boolean') db.settings = { ...db.settings, [k]: body[k] }
+      if (typeof body?.whatsappPhone === 'string' && /^(\+\d{8,15})?$/.test(body.whatsappPhone)) db.settings = { ...db.settings, whatsappPhone: body.whatsappPhone }
       if (typeof body?.fxAlertThreshold === 'number' && body.fxAlertThreshold >= 15 && body.fxAlertThreshold <= 20)
         db.settings = { ...db.settings, fxAlertThreshold: body.fxAlertThreshold }
       return db.settings

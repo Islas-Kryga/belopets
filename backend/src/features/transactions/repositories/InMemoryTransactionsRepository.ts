@@ -55,4 +55,15 @@ export class InMemoryTransactionsRepository implements TransactionsRepository {
         const row = this.rows[index];
         if (row) this.rows[index] = { ...row, status, note };
     }
+
+    /** Nube (Supabase): filas de un usuario, para guardarlas. */
+    public exportUser(userId: string): Transaction[] {
+        return this.rows.filter((row) => row.userId === userId);
+    }
+
+    /** Nube (Supabase): reemplaza las filas de un usuario por las guardadas. */
+    public importUser(userId: string, rows: readonly Transaction[]): void {
+        for (let i = this.rows.length - 1; i >= 0; i--) if (this.rows[i]?.userId === userId) this.rows.splice(i, 1);
+        this.rows.push(...rows.map((row) => ({ ...row, userId, occurredAt: new Date(row.occurredAt) })));
+    }
 }

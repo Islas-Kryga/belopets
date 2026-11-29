@@ -2,13 +2,61 @@
 
 import { ShieldCheck, TrendingUp } from 'lucide-react'
 import { toast } from 'sonner'
-import { api, useAction, useBoxes } from '@/core/hooks/use-belopets'
+import { api, useAction, useBoxes, useRules, useSettings } from '@/core/hooks/use-belopets'
 import { formatUSDShort } from '@/core/format'
 import { ACTOR_NAMES, BOX_COLORS } from '@/core/pets'
 import type { Box, BoxId } from '@/core/types'
 import { AnimatedAmount, Card, ChoiceChips, IconTile, Overline } from '@/components/common'
+import { Switch } from '@/components/ui/switch'
 
 const EMERGENCY_GOALS = [300, 500, 1000, 1500] as const
+
+/**
+ * Depósito automático de una cajita. Encenderlo es tu sí para esa regla: el
+ * servidor la aplica al llegar cada pago, con los mismos topes y 30 s para deshacer.
+ */
+function AutoDeposit({ box }: { box: Box }) {
+  const { data: settings } = useSettings()
+  const { data: rules } = useRules()
+  const run = useAction()
+  const auto =
+    box.id === 'impuestos'
+      ? {
+          key: 'autoDepositImpuestos' as const,
+          label: 'Sepáralo solo de cada pago',
+          sub: `Taxie separa ${rules?.taxie.percent ?? 15}% de cada pago sin esperar tu sí`,
+          on: 'Automático: Taxie separará tus impuestos al llegar cada pago.',
+          off: 'Apagado: Taxie te pedirá tu sí cada vez.',
+        }
+      : box.id === 'rendimiento'
+        ? {
+            key: 'autoDepositRindiendo' as const,
+            label: 'Apártalo solo de cada pago',
+            sub: `Piggie aparta hasta ${formatUSDShort(rules?.piggie.maxToYield ?? 100)} de cada pago sin esperar tu sí`,
+            on: 'Automático: Piggie pondrá a rendir al llegar cada pago.',
+            off: 'Apagado: Piggie te pedirá tu sí cada vez.',
+          }
+        : null
+  if (!auto) return null
+  const toggle = (v: boolean) =>
+    run(async () => {
+      try {
+        await api.updateSettings({ [auto.key]: v })
+        toast.success(v ? auto.on : auto.off)
+      } catch (e) {
+        toast.error(e instanceof Error ? e.message : 'No se guardó el cambio.')
+      }
+    })
+  return (
+    <label className="flex items-center justify-between gap-3 border-t border-border pt-3">
+      <span>
+        <span className="block text-sm font-medium">{auto.label}</span>
+        <span className="block text-xs text-muted-foreground">{auto.sub}. Topes y deshacer, igual.</span>
+      </span>
+      <Switch checked={settings?.[auto.key] ?? false} onCheckedChange={toggle} aria-label={auto.label} />
+    </label>
+  )
+}
 
 /** Fondo de emergencias: meta elegida por la persona y la regla EMERGENCY_FIRST a la vista. */
 function EmergencyGoal({ box }: { box: Box }) {
@@ -73,7 +121,7 @@ function BoxCard({ box, total }: { box: Box; total: number }) {
       <p className="text-xs text-muted-foreground">
         {pct}% de tu dinero · {box.group === 'disponible' ? 'Disponible' : 'Reservado'}
       </p>
-      {box.id === 'emergencias' ? <EmergencyGoal box={box} /> : null}
+      {box.id === 'emergencias' ? <EmergencyGoal box={box} /> : <AutoDeposit box={box} />}
     </Card>
   )
 }

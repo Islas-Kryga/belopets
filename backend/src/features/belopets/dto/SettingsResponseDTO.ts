@@ -14,4 +14,7 @@ export interface SettingsResponseDTO {
     readonly whatsappReports: boolean;
     readonly fxAlertEnabled: boolean;
     readonly fxAlertThreshold: number;
+    readonly autoDepositImpuestos: boolean;
+    readonly autoDepositRindiendo: boolean;
+    readonly whatsappPhone: string;
 }

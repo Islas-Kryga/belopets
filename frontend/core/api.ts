@@ -1,5 +1,12 @@
+import { accessToken } from '@/core/auth'
 import { API_URL, USE_MOCK, USER_ID } from '@/core/config'
 import { mockRequest } from '@/core/mock-data'
+
+/** Con cuenta: el token manda (el backend ignora x-user-id). Sin cuenta: la demo. */
+async function identity(): Promise<Record<string, string>> {
+  const token = await accessToken()
+  return token ? { Authorization: `Bearer ${token}` } : { 'x-user-id': USER_ID }
+}
 import type {
   Achievement,
   MonthlyReport,
@@ -46,7 +53,7 @@ export async function request<T>(method: string, path: string, body?: unknown): 
   const res = await fetch(`${API_URL}${path}`, {
     method,
     headers: {
-      'x-user-id': USER_ID,
+      ...(await identity()),
       ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
     },
     body: body !== undefined ? JSON.stringify(body) : undefined,
@@ -75,7 +82,7 @@ function unwrap<T>(json: unknown): T {
  */
 async function rawRequest(path: string, init: RequestInit): Promise<Response> {
   if (USE_MOCK) throw new Error('La voz necesita el backend. Sigamos por texto.')
-  const res = await fetch(`${API_URL}${path}`, { ...init, headers: { 'x-user-id': USER_ID, ...init.headers } })
+  const res = await fetch(`${API_URL}${path}`, { ...init, headers: { ...(await identity()), ...init.headers } })
   if (!res.ok) {
     let message = 'La voz no está disponible ahora. Sigamos por texto.'
     try {
@@ -134,7 +141,7 @@ export const api = {
   getSubscriptions: () => request<Subscription[]>('GET', '/subscriptions'),
 
   getSettings: () => request<Settings>('GET', '/settings'),
-  updateSettings: (data: Partial<Pick<Settings, 'name' | 'requireApproval' | 'whatsappReports' | 'fxAlertEnabled' | 'fxAlertThreshold'>>) => request<Settings>('PATCH', '/settings', data),
+  updateSettings: (data: Partial<Pick<Settings, 'name' | 'requireApproval' | 'whatsappReports' | 'fxAlertEnabled' | 'fxAlertThreshold' | 'autoDepositImpuestos' | 'autoDepositRindiendo' | 'whatsappPhone'>>) => request<Settings>('PATCH', '/settings', data),
 
   getReferral: () => request<Referral>('GET', '/referral'),
 
