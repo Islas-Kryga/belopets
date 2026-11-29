@@ -73,7 +73,7 @@ export function CallScreen({
         <SheetHeader className="flex-row items-center gap-3 p-5 pb-3">
           <IconTile icon="belo" size="lg" />
           <div className="flex-1">
-            <SheetTitle className="text-lg font-bold">Llamada con Belo Bot</SheetTitle>
+            <SheetTitle className="text-lg font-bold">Llamada con Pupi</SheetTitle>
             <SheetDescription className="flex items-center gap-1.5" aria-live="polite">
               {status.icon}
               {status.label}
@@ -85,19 +85,36 @@ export function CallScreen({
         </SheetHeader>
 
         <div className="flex flex-col gap-4 px-5 pb-6">
-          {view?.reply && (
-            <p className="rounded-2xl rounded-tl-sm bg-violet p-4 text-base leading-relaxed font-medium text-white">{view.reply}</p>
-          )}
+          {view?.history.length ? (
+            <ol aria-label="Lo que hablamos" className="flex flex-col gap-2 opacity-70">
+              {view.history.map((h, i) => (
+                <li key={i} className="flex flex-col gap-2">
+                  {h.you && <p className="max-w-[85%] self-end rounded-2xl rounded-tr-sm bg-tile px-3 py-2 text-sm">{h.you}</p>}
+                  <p className="max-w-[85%] rounded-2xl rounded-tl-sm bg-violet/80 px-3 py-2 text-sm text-white">{h.pupi}</p>
+                </li>
+              ))}
+            </ol>
+          ) : null}
           {view?.caption && (
             <p
               className={cn(
-                'self-end rounded-2xl rounded-tr-sm bg-tile px-4 py-3 text-base',
+                'max-w-[85%] self-end rounded-2xl rounded-tr-sm bg-tile px-4 py-3 text-base',
                 view.status === 'escuchando' && 'text-muted-foreground italic',
               )}
             >
               {view.caption}
             </p>
           )}
+          {view?.reply ? (
+            <p aria-live="polite" className="rounded-2xl rounded-tl-sm bg-violet p-4 text-base leading-relaxed font-medium text-white">
+              {view.reply}
+            </p>
+          ) : view?.status === 'pensando' ? (
+            <p className="flex items-center gap-2 text-sm text-muted-foreground">
+              <Loader2 className="size-4 animate-spin" aria-hidden />
+              Pupi está revisando tus números…
+            </p>
+          ) : null}
           {view?.notice && (
             <p role="status" className="rounded-xl border border-border px-3 py-2 text-sm text-muted-foreground">
               {view.notice}
@@ -121,8 +138,8 @@ export function CallScreen({
             <input
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
-              placeholder="O escríbele a Belo Bot…"
-              aria-label="Escribir a Belo Bot"
+              placeholder="O escríbele a Pupi…"
+              aria-label="Escribir a Pupi"
               className="h-11 flex-1 rounded-xl border border-border bg-tile px-3 text-base outline-none focus-visible:ring-3 focus-visible:ring-ring/60"
             />
             <Button type="submit" size="icon" className="size-11 rounded-xl" aria-label="Enviar">

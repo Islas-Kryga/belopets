@@ -2,7 +2,7 @@
 
 import { Check, ChevronRight, ListChecks, Phone, SendHorizontal } from 'lucide-react'
 import { useRouter } from 'next/navigation'
-import { createContext, useContext, useMemo, useState } from 'react'
+import { createContext, useContext, useMemo, useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import {
@@ -13,6 +13,7 @@ import {
   useProposals,
   useRules,
   useMemory,
+  useSettings,
   useStatus,
   useSubscriptions,
   useTools,
@@ -85,6 +86,8 @@ function useRouter_() {
   const { data: movements = [] } = useMovements()
   const { data: status } = useStatus()
   const { data: memory = [] } = useMemory()
+  const { data: proposals = [] } = useProposals()
+  const { data: settings } = useSettings()
   const box = (id: string) => boxes.find((b) => b.id === id)?.amount ?? 0
 
   /** A custom Belopet answers only with what its tools let it read or propose. */
@@ -114,6 +117,19 @@ function useRouter_() {
     const custom = customPets.find((p) => t.includes(p.name.toLowerCase()))
     if (custom) return askCustom(custom)
     if (!rules) return { from: 'bot', text: 'Dame un segundo, estoy leyendo tus reglas.' }
+    if (/^\s*(hola|buen[oa]s|hey|qu[eé] tal|gracias)/.test(t))
+      return { from: 'bot', text: `¡Hola${settings ? `, ${settings.name}` : ''}! Soy Pupi. Pregúntame por tu saldo, tus suscripciones o lo que tienes por aprobar.` }
+    if (/pendiente|por aprobar|propuesta/.test(t)) {
+      const pending = proposals.filter((p) => p.status === 'pending' && !p.auditorBlocked)
+      return {
+        from: 'bot',
+        text: pending.length
+          ? `Tienes ${pending.length} por aprobar: ${pending.map((p) => `${ACTOR_NAMES[p.petType]} quiere ${p.title.charAt(0).toLowerCase()}${p.title.slice(1)}`).join('; ')}. Nada se mueve hasta que tú toques Aprobar.`
+          : 'No tienes nada por aprobar. Te aviso cuando tus pets propongan algo.',
+      }
+    }
+    if (/cu[aá]nto tengo|saldo|libre|disponible/.test(t))
+      return { from: 'bot', text: `Tienes ${formatUSDShort(box('disponible'))} libres, ${formatUSDShort(box('impuestos'))} para impuestos y ${formatUSDShort(box('rendimiento'))} rindiendo.` }
     if (/qu[eé] sabes de m[ií]|me conoces|qu[eé] recuerdas/.test(t))
       return {
         from: 'bot',
@@ -172,6 +188,9 @@ function BeloBotPanel({ open, onOpenChange }: { open: boolean; onOpenChange: (op
   const message = useBeloBotMessage()
   const router = useRouter()
   const route = useRouter_()
+  // Demo without backend: the same facts, but Pupi doesn't open every answer the same way.
+  const spins = useRef(0)
+  const opener = () => ['', 'Claro. ', 'Va, te cuento. ', 'Mira: '][spins.current++ % 4]
   const { data: customPets = [] } = useCustomPets()
   const [chat, setChat] = useState<ChatMsg[]>([])
   const [draft, setDraft] = useState('')
@@ -218,7 +237,7 @@ function BeloBotPanel({ open, onOpenChange }: { open: boolean; onOpenChange: (op
             Llamar a Pupi
           </Button>
         </SheetHeader>
-        <CallScreen open={calling} onOpenChange={setCalling} fallback={(t) => route(t).text} />
+        <CallScreen open={calling} onOpenChange={setCalling} fallback={(t) => opener() + route(t).text} />
 
         <div className="flex flex-col gap-5 px-5 pb-6">
           <p className="rounded-2xl rounded-tl-sm bg-violet p-4 text-base leading-relaxed font-medium text-white">

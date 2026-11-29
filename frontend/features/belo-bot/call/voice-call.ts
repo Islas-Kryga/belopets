@@ -10,9 +10,11 @@ export interface CallView {
   mode: CallMode
   /** What the person said (live subtitles: replaced, never appended). */
   caption: string
-  /** Belo Bot's last answer. */
+  /** Pupi's last answer. */
   reply: string
   notice: string
+  /** Earlier exchanges of this call, oldest first (the current one is caption + reply). */
+  history: { you: string; pupi: string }[]
 }
 
 /** PCM16 LE mono 16 kHz in 100 ms frames (1600 samples = 3200 bytes) + the frame's volume for the VAD. */
@@ -46,7 +48,9 @@ const SILENCE_FRAMES = 8 // 8 × 100 ms = end of turn
  * point the call keeps going (live → hold to talk → text), so the demo never breaks on voice.
  */
 export class VoiceCall {
-  private view: CallView = { status: 'conectando', mode: 'live', caption: '', reply: '', notice: '' }
+  private view: CallView = { status: 'conectando', mode: 'live', caption: '', reply: '', notice: '', history: [] }
+  /** What the person said in the exchange now on screen. */
+  private said = ''
   private readonly sessionId = crypto.randomUUID()
   private stream?: MediaStream
   private ctx?: AudioContext
@@ -171,8 +175,15 @@ export class VoiceCall {
     }
   }
 
+  /** The exchange on screen goes up to the history (last 3) before a new one starts. */
+  private turnPage(you: string) {
+    const history = this.view.reply ? [...this.view.history, { you: this.said, pupi: this.view.reply }].slice(-3) : this.view.history
+    this.said = you
+    return { history, reply: '' }
+  }
+
   private async handle(text: string) {
-    this.set({ status: 'pensando', caption: text })
+    this.set({ status: 'pensando', caption: text, ...this.turnPage(text) })
     let reply: string
     try {
       reply = (await api.voiceTurn({ text, sessionId: this.sessionId })).replyText
@@ -188,7 +199,7 @@ export class VoiceCall {
     if (this.ended || USE_MOCK) return
     this.cutSpeech()
     this.closeWs()
-    this.set({ status: 'pensando' })
+    this.set({ status: 'pensando', caption: 'Toqué Aprobar', ...this.turnPage('Toqué Aprobar') })
     try {
       const { replyText } = await api.voiceTurn({ text: '', approvedProposalId: proposalId, sessionId: this.sessionId })
       this.set({ reply: replyText })
