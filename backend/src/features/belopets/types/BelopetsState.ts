@@ -27,6 +27,8 @@ export interface BelopetsState {
     customPets: readonly CustomPet[];
     /** Nombre elegido en Configuración; `null` = el del usuario. */
     displayName: string | null;
+    /** Avisos de la persona. Solo avisan: nunca mueven dinero. */
+    prefs: { whatsappReports: boolean; fxAlertEnabled: boolean; fxAlertThreshold: number };
     /** Permisos otorgados o revocados (más reciente primero). */
     permissionLog: readonly PermissionChange[];
     /** Primera vez que la persona usó Pausar todos (insignia "Pausaste a tiempo"). */

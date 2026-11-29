@@ -1,10 +1,10 @@
 'use client'
 
-import { Calculator, ChevronRight, ClipboardList, MessageCircle, PiggyBank, SendHorizontal, ShieldCheck } from 'lucide-react'
-import { useRouter } from 'next/navigation'
+import { Calculator, ClipboardList, MessageCircle, PiggyBank, SendHorizontal, ShieldCheck } from 'lucide-react'
+import { motion, useReducedMotion } from 'framer-motion'
 import { useEffect, useRef, useState } from 'react'
-import { Button } from '@/components/ui/button'
 import { useBeloBotMessage } from './belo-bot-panel'
+import { PendingProposals } from '@/features/approvals/pending-proposals'
 import {
   useBoxes,
   useCustomPets,
@@ -116,12 +116,12 @@ function useChatRoute() {
 /** Full-page chat with Belo Bot (Pupi): message list, quick actions and input. */
 export function ChatView() {
   const message = useBeloBotMessage()
-  const router = useRouter()
   const route = useChatRoute()
   const { data: customPets = [] } = useCustomPets()
   const [chat, setChat] = useState<ChatMsg[]>([])
   const [draft, setDraft] = useState('')
   const endRef = useRef<HTMLDivElement>(null)
+  const reduceMotion = useReducedMotion()
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' })
@@ -136,13 +136,29 @@ export function ChatView() {
   return (
     <div className="flex flex-col gap-5">
       <div className="flex items-start gap-3">
-        <IconTile icon="belo" size="lg" />
+        {/* Pupi respira: brillo suave + flotación, como los pets en sus tarjetas. */}
+        <motion.span className="relative shrink-0" aria-hidden>
+          <motion.span
+            className="absolute inset-0 rounded-2xl bg-violet/50 blur-xl"
+            animate={reduceMotion ? undefined : { opacity: [0.3, 0.6, 0.3] }}
+            transition={{ duration: 3.4, repeat: Infinity, ease: 'easeInOut' }}
+          />
+          <motion.span
+            className="relative block"
+            animate={reduceMotion ? undefined : { y: [0, -4, 0], scale: [1, 1.05, 1] }}
+            transition={{ duration: 3.4, repeat: Infinity, ease: 'easeInOut' }}
+          >
+            <IconTile icon="belo" size="lg" />
+          </motion.span>
+        </motion.span>
         <div className="rounded-2xl rounded-tl-sm bg-violet p-4 text-base leading-relaxed font-medium text-white">
           <p className="mb-0.5 text-xs font-semibold text-white/70">Belo Bot · Pupi</p>
           <p>{message}</p>
         </div>
       </div>
 
+      {/* La propuesta, aquí mismo, compacta: título, montos y Aprobar/Rechazar. */}
+      <PendingProposals compact />
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
         {QUICK.map((q) => (
           <button
@@ -230,14 +246,6 @@ export function ChatView() {
           <SendHorizontal className="size-5" />
         </button>
       </form>
-
-      <Button
-        className="h-14 w-full text-base font-semibold"
-        onClick={() => router.push('/#por-aprobar')}
-      >
-        Ver lo que espera tu sí
-        <ChevronRight aria-hidden />
-      </Button>
     </div>
   )
 }

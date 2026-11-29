@@ -6,7 +6,7 @@ import { getBelopetsState } from "../state/belopetsStore.js";
 
 /** Nombre visible, $belotag y los candados del servidor (siempre pedir aprobación, topes globales). */
 export const getSettingsService = async (userId: string): Promise<SettingsResponseDTO> => {
-    const { displayName } = getBelopetsState(userId);
+    const { displayName, prefs } = getBelopetsState(userId);
     const streak = await getStreakService(userId);
     const name = displayName ?? (await usersRepository.findById(userId))?.displayName ?? userId;
     return {
@@ -18,5 +18,6 @@ export const getSettingsService = async (userId: string): Promise<SettingsRespon
         streakQuincenas: streak.current,
         streakDaysLeft: streak.daysLeft,
         streakXp: streak.xp,
+        ...prefs,
     };
 };

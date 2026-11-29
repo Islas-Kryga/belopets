@@ -82,6 +82,8 @@ import { updateCustomPetService } from "../services/updateCustomPet.service.js";
 import { updatePetService } from "../services/updatePet.service.js";
 import { updateRulesService } from "../services/updateRules.service.js";
 import { updateSettingsService } from "../services/updateSettings.service.js";
+import { getReferralService } from "../services/referral.service.js";
+import type { ReferralResponseDTO } from "../services/referral.service.js";
 import { walletConvertService } from "../services/walletConvert.service.js";
 import { walletDepositService } from "../services/walletDeposit.service.js";
 import { walletSendService } from "../services/walletSend.service.js";
@@ -239,6 +241,10 @@ export class BelopetsController {
         const changes = updateSettingsSchema.parse(req.body);
         const settings = await updateSettingsService(getAuthenticatedUserId(req), changes);
         ApiResponse.ok<SettingsResponseDTO>(res, settings, "Configuración guardada");
+    };
+
+    public getReferral = (req: Request, res: Response): void => {
+        ApiResponse.ok<ReferralResponseDTO>(res, getReferralService(getAuthenticatedUserId(req)), "Referidos (simulado)");
     };
 
     public walletDeposit = async (req: Request, res: Response): Promise<void> => {

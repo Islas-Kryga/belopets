@@ -39,7 +39,7 @@ function useNotify() {
     });
 }
 
-function CustomPetCard({ pet, paused }: { pet: CustomPet; paused: boolean }) {
+function CustomPetCard({ pet, paused, animDelay = 0 }: { pet: CustomPet; paused: boolean; animDelay?: number }) {
   const { data: tools = [] } = useTools();
   const notify = useNotify();
   const chosen = tools.filter((t) => pet.tools.includes(t.id));
@@ -51,6 +51,7 @@ function CustomPetCard({ pet, paused }: { pet: CustomPet; paused: boolean }) {
         gradient={PET_GRADIENTS.belo}
         image={pet.icon}
         grayscale={paused}
+        animDelay={animDelay}
       >
         <div className="flex items-center gap-2">
           <h2 className="text-[22px] leading-tight font-bold">{pet.name}</h2>
@@ -58,7 +59,7 @@ function CustomPetCard({ pet, paused }: { pet: CustomPet; paused: boolean }) {
             {on ? "Activo" : "Pausado"}
           </Chip>
         </div>
-        <p className="mt-0.5 truncate text-sm font-medium text-white/90">
+        <p className="mt-0.5 text-sm font-medium text-white/90 text-pretty">
           {pet.job}
         </p>
         <p className="mt-3 flex items-baseline gap-1.5">
@@ -69,7 +70,7 @@ function CustomPetCard({ pet, paused }: { pet: CustomPet; paused: boolean }) {
             {chosen.length === 1 ? "herramienta" : "herramientas"}
           </span>
         </p>
-        <Chip tone="glassDark" className="mt-auto font-medium">
+        <Chip tone="glassDark" className="mt-auto max-w-full font-medium whitespace-normal text-left leading-snug">
           {pet.maxPerMove > 0
             ? `Tope: ${formatUSDShort(pet.maxPerMove)} por movimiento`
             : "Solo lectura · no mueve dinero"}
@@ -169,7 +170,7 @@ export function PetsGrid() {
   return (
     <div className="flex flex-col gap-8">
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
-        {workers.map((pet) => (
+        {workers.map((pet, i) => (
           <div key={pet.type} className="flex flex-col gap-3">
             <PetHeroCard
               type={pet.type}
@@ -181,6 +182,7 @@ export function PetsGrid() {
               active={pet.enabled}
               paused={paused}
               limit={pet.maxPerMove}
+              animDelay={i * 0.45}
               pendingCount={
                 proposals.filter(
                   (p) => p.petType === pet.type && p.status === "pending",
@@ -217,8 +219,8 @@ export function PetsGrid() {
             />
           </div>
         ))}
-        {customPets.map((pet) => (
-          <CustomPetCard key={pet.id} pet={pet} paused={paused} />
+        {customPets.map((pet, i) => (
+          <CustomPetCard key={pet.id} pet={pet} paused={paused} animDelay={(workers.length + i) * 0.45} />
         ))}
       </div>
 

@@ -370,7 +370,7 @@ function BeloBotPanel({ open, onOpenChange }: { open: boolean; onOpenChange: (op
             className="h-14 w-full text-base font-semibold"
             onClick={() => {
               onOpenChange(false)
-              router.push('/#por-aprobar')
+              router.push('/chat#por-aprobar')
             }}
           >
             Ver lo que espera tu sí

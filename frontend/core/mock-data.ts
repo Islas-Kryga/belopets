@@ -25,6 +25,7 @@ import type {
   Recommendation,
   WeeklyReport,
   Streak,
+  Referral,
   Movement,
   Pet,
   Proposal,
@@ -75,6 +76,7 @@ interface MockDB {
   status: Status
   settings: Settings
   createdAt: string
+  referral: Referral
 }
 
 const initialPets = (): Pet[] => [
@@ -289,6 +291,19 @@ const initialSubscriptions = (): Subscription[] => [
   { id: 's-nube', name: 'Nube de fotos', amount: 2.99, chargesThisMonth: 1, daysSinceLastUse: 3, duplicateFrozen: false, cancelled: false, nextChargeInDays: 7 },
 ]
 
+const initialReferral = (): Referral => ({
+  code: '$valeria',
+  referrerReward: 3,
+  referredReward: 5,
+  invited: 2,
+  earned: 3,
+  missions: [
+    { id: 'r-m1', title: 'Tu amigo crea su cuenta en Belo', done: true },
+    { id: 'r-m2', title: 'Tu amigo completa su primera misión', done: false },
+    { id: 'r-m3', title: 'Tu amigo completa una misión más', done: false },
+  ],
+})
+
 const pending = (): ProposalState => ({
   status: 'pending',
   approvedAt: null,
@@ -322,7 +337,7 @@ const bogotaDay = (d: Date) => d.toLocaleDateString('en-CA', { timeZone: 'Americ
 const XP_DAILY = 10
 const XP_PER_LEVEL = 200
 const DAILY: (Pick<Mission, 'title' | 'description' | 'cta'> & { habit: Habit })[] = [
-  { habit: 'decidir', title: 'Decide una propuesta', description: 'Aprueba o rechaza algo que te propusieron tus pets. Las dos cuentan.', cta: { label: 'Ver propuestas', href: '/#por-aprobar' } },
+  { habit: 'decidir', title: 'Decide una propuesta', description: 'Aprueba o rechaza algo que te propusieron tus pets. Las dos cuentan.', cta: { label: 'Ver propuestas', href: '/chat#por-aprobar' } },
   { habit: 'avisos', title: 'Revisa un aviso', description: 'Toca la campana de arriba y abre uno de tus avisos.', cta: { label: 'Ir a la cartera', href: '/' } },
   { habit: 'coach', title: 'Lee tu coach de la semana', description: 'En Mi mes, abre la pestaña Coach de la semana.', cta: { label: 'Abrir reporte', href: '/reporte' } },
   { habit: 'memoria', title: 'Revisa lo que Pupi sabe de ti', description: 'Mira qué aprendió de ti y borra lo que no quieras.', cta: { label: 'Ver memoria', href: '/memoria' } },
@@ -352,8 +367,9 @@ const createDB = (): MockDB => ({
     ...pastMovements(),
   ],
   status: { paused: false },
-  settings: { name: 'Valeria', belotag: '$valeria', requireApproval: true, maxPerMove: GLOBAL_CAPS.perMove, maxPerDay: GLOBAL_CAPS.perDay, streakQuincenas: 3, streakDaysLeft: 4, streakXp: 150 },
+  settings: { name: 'Valeria', belotag: '$valeria', requireApproval: true, maxPerMove: GLOBAL_CAPS.perMove, maxPerDay: GLOBAL_CAPS.perDay, streakQuincenas: 3, streakDaysLeft: 4, streakXp: 150, whatsappReports: true, fxAlertEnabled: true, fxAlertThreshold: 17.5 },
   createdAt: new Date().toISOString(),
+  referral: initialReferral(),
 })
 
 let db = createDB()
@@ -573,6 +589,8 @@ const SAMPLE_DECISIONS: SkippedDecision[] = [
     createdAt: new Date(Date.now() - 26 * 60 * 60 * 1000).toISOString(),
   },
 ]
+
+/** Cotización para la alerta de tipo de cambio (misma tasa del demo). */
 
 function validAmount(amount: unknown, max?: number) {
   const n = round(Number(amount))
@@ -1068,6 +1086,7 @@ const routes: { method: string; pattern: string; handler: Handler }[] = [
   { method: 'GET', pattern: '/boxes', handler: () => boxesOut() },
   { method: 'GET', pattern: '/subscriptions', handler: () => db.subscriptions },
   { method: 'GET', pattern: '/settings', handler: () => db.settings },
+  { method: 'GET', pattern: '/referral', handler: () => db.referral },
   {
     method: 'PATCH',
     pattern: '/settings',
@@ -1076,6 +1095,10 @@ const routes: { method: string; pattern: string; handler: Handler }[] = [
         throw new MockApiError('Pedir tu aprobación siempre está activo: ningún pet mueve dinero sin tu sí.')
       }
       if (body?.name !== undefined) db.settings = { ...db.settings, name: body.name }
+      if (typeof body?.whatsappReports === 'boolean') db.settings = { ...db.settings, whatsappReports: body.whatsappReports }
+      if (typeof body?.fxAlertEnabled === 'boolean') db.settings = { ...db.settings, fxAlertEnabled: body.fxAlertEnabled }
+      if (typeof body?.fxAlertThreshold === 'number' && body.fxAlertThreshold >= 15 && body.fxAlertThreshold <= 20)
+        db.settings = { ...db.settings, fxAlertThreshold: body.fxAlertThreshold }
       return db.settings
     },
   },
@@ -1143,12 +1166,13 @@ const routes: { method: string; pattern: string; handler: Handler }[] = [
     method: 'POST',
     pattern: '/simulate/income',
     handler: () => {
-      const { settings, rules, pets, customPets } = db
+      const { settings, rules, pets, customPets, referral } = db
       db = createDB()
       db.settings = settings
       db.rules = rules
       db.pets = pets
       db.customPets = customPets
+      db.referral = referral
       return { ok: true }
     },
   },
@@ -1198,6 +1222,7 @@ export function mockSnapshot() {
     '/status': db.status,
     '/decisions': SAMPLE_DECISIONS,
     '/settings': db.settings,
+    '/referral': db.referral,
   })
 }
 
@@ -1256,10 +1281,10 @@ function mockNotifications(): AppNotification[] {
   const fxPending = pendingList.some((p) => p.rule === 'FX_BUDGET')
   const out: Omit<AppNotification, 'read'>[] = []
   if (pendingList.length) {
-    out.push({ id: `propuestas-${pendingList.length}`, title: `Tienes ${pendingList.length} ${pendingList.length === 1 ? 'propuesta' : 'propuestas'} por aprobar`, body: 'Nada se mueve hasta que tú apruebes.', cta: { label: 'Revisar', href: '/#por-aprobar' } })
+    out.push({ id: `propuestas-${pendingList.length}`, title: `Tienes ${pendingList.length} ${pendingList.length === 1 ? 'propuesta' : 'propuestas'} por aprobar`, body: 'Nada se mueve hasta que tú apruebes.', cta: { label: 'Revisar', href: '/chat#por-aprobar' } })
   }
   if (fx.better) {
-    out.push({ id: `fx-${new Date().toISOString().slice(0, 10)}`, title: 'Hoy tu dólar rinde más', body: `1 USD = ${fx.current} MXN, ${fx.diffPercent}% más que el promedio de 7 días (${fx.average7d}). Tasas simuladas.`, cta: { label: 'Ver propuesta', href: fxPending ? '/#por-aprobar' : '/#pesos' } })
+    out.push({ id: `fx-${new Date().toISOString().slice(0, 10)}`, title: 'Hoy tu dólar rinde más', body: `1 USD = ${fx.current} MXN, ${fx.diffPercent}% más que el promedio de 7 días (${fx.average7d}). Tasas simuladas.`, cta: { label: 'Ver propuesta', href: fxPending ? '/chat#por-aprobar' : '/#pesos' } })
   }
   // Same as the backend: bills in pesos due this week always get a reminder.
   for (const b of LOCAL_BILLS) out.push({ id: `pago-${b.id}`, title: `${b.name} vence en ${b.dueInDays} días`, body: `Son ${mxn(b.amount)}. Spike revisa si te alcanzan los pesos.`, cta: { label: 'Ver mis pesos', href: '/#pesos' } })
@@ -1284,7 +1309,7 @@ function mockMissions(): Missions {
   const mission = (id: string, title: string, description: string, xp: number, isDone: boolean, label: string, href: string): Mission => ({ id, title, description, xp, done: isDone, cta: { label, href } })
   const decided = Object.entries(db.proposals).some(([k, p]) => k !== 'pulpi' && p.status !== 'pending')
   const missions = [
-    mission('primera-decision', 'Decide tu primera propuesta', 'Aprobar o rechazar: lo importante es que decidas tú.', 20, decided, 'Ver propuestas', '/#por-aprobar'),
+    mission('primera-decision', 'Decide tu primera propuesta', 'Aprobar o rechazar: lo importante es que decidas tú.', 20, decided, 'Ver propuestas', '/chat#por-aprobar'),
     mission('tope-taxie', 'Ponle un tope a Taxie', 'Escribe una regla con tus palabras, como "nunca más de $200 al mes".', 30, (db.rules.taxie.maxPerMonth ?? 0) > 0, 'Crear regla', '/configuracion#regla'),
     mission('pausa', 'Prueba Pausar todos', 'Está arriba a la derecha. Tus pets dejan de proponer hasta que lo quites.', 20, pausedAt !== null, 'Ir a la cartera', '/'),
     mission('memoria', 'Revisa lo que Pupi sabe de ti', 'Tú decides qué recuerda.', 15, habits.memoria !== undefined, 'Ver memoria', '/memoria'),
@@ -1310,7 +1335,7 @@ function mockMoods(): PetMood[] {
   const goal = db.rules.piggie.emergencyGoal
   const streak = mockStreak()
   const duplicate = db.subscriptions.find((s) => s.chargesThisMonth > 1 && !s.duplicateFrozen && !s.cancelled)
-  const review = { label: 'Revisar', href: '/#por-aprobar' }
+  const review = { label: 'Revisar', href: '/chat#por-aprobar' }
   type Case = [boolean, PetMood['mood'], string, PetMood['cta']]
   const mood = (petType: PetMood['petType'], ...cases: Case[]): PetMood => {
     if (db.status.paused) return { petType, mood: 'dormido', reason: 'Pausaste a todos. Descansa hasta que lo reactives.', cta: null }

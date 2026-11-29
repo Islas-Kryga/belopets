@@ -42,7 +42,7 @@ export function ProactiveBudget() {
                 {p.amount} USDC → {mxn(got)}
               </p>
             ) : null}
-            <Link href="/#por-aprobar" className={buttonVariants({ size: 'lg', className: 'h-12 w-full font-semibold sm:w-auto' })}>
+            <Link href="/chat#por-aprobar" className={buttonVariants({ size: 'lg', className: 'h-12 w-full font-semibold sm:w-auto' })}>
               Ver propuesta
             </Link>
           </>

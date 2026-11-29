@@ -5,8 +5,9 @@ import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { api, useAction } from '@/core/hooks/use-belopets'
+import { cn } from '@/lib/utils'
 
-export function SimulateButton() {
+export function SimulateButton({ className }: { className?: string }) {
   const run = useAction()
   const router = useRouter()
 
@@ -14,7 +15,7 @@ export function SimulateButton() {
     <Button
       size="sm"
       variant="outline"
-      className="fixed right-4 bottom-24 z-40 h-9 border-border bg-elevated px-4 text-xs font-semibold md:right-6 md:bottom-6 dark:bg-elevated"
+      className={cn('h-9 border-border bg-elevated px-4 text-xs font-semibold dark:bg-elevated', className)}
       onClick={() =>
         run(async () => {
           await api.simulateIncome()

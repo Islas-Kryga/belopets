@@ -1,7 +1,8 @@
 'use client'
 
-import { Check, ChevronRight, ListChecks, X } from 'lucide-react'
+import { Check, ChevronDown, ChevronRight, ListChecks, X } from 'lucide-react'
 import Link from 'next/link'
+import { useState } from 'react'
 import { Card, ChoiceChips, Chip, Overline } from '@/components/common'
 import { Switch } from '@/components/ui/switch'
 import { formatUSDShort } from '@/core/format'
@@ -40,32 +41,46 @@ export function PetDetails({
   /** Permisos block (built-in pets). */
   permissions?: React.ReactNode
 }) {
+  const [showDetails, setShowDetails] = useState(false)
+
   return (
     <Card className="flex flex-col gap-4">
-      <div className="grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
-        <div>
-          <Overline className="mb-1.5">Qué puede hacer</Overline>
-          <ul className="flex flex-col gap-1">
-            {can.map((c) => (
-              <li key={c} className="flex gap-1.5">
-                <Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
-                {c}
-              </li>
-            ))}
-          </ul>
+      <button
+        type="button"
+        onClick={() => setShowDetails((v) => !v)}
+        aria-expanded={showDetails}
+        className="flex items-center justify-between gap-2 rounded-xl border border-border bg-tile px-3 py-2.5 text-left text-sm font-medium outline-none hover:bg-tile/70 focus-visible:ring-3 focus-visible:ring-ring/60"
+      >
+        {showDetails ? 'Ocultar detalles' : 'Ver detalles'}
+        <ChevronDown className={`size-4 shrink-0 text-muted-foreground transition-transform ${showDetails ? 'rotate-180' : ''}`} aria-hidden />
+      </button>
+
+      {showDetails ? (
+        <div className="grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
+          <div>
+            <Overline className="mb-1.5">Qué puede hacer</Overline>
+            <ul className="flex flex-col gap-1">
+              {can.map((c) => (
+                <li key={c} className="flex gap-1.5">
+                  <Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
+                  {c}
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div>
+            <Overline className="mb-1.5">Qué no puede hacer</Overline>
+            <ul className="flex flex-col gap-1">
+              {cannot.map((c) => (
+                <li key={c} className="flex gap-1.5 text-muted-foreground">
+                  <X className="mt-0.5 size-4 shrink-0 text-danger" aria-hidden />
+                  {c}
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
-        <div>
-          <Overline className="mb-1.5">Qué no puede hacer</Overline>
-          <ul className="flex flex-col gap-1">
-            {cannot.map((c) => (
-              <li key={c} className="flex gap-1.5 text-muted-foreground">
-                <X className="mt-0.5 size-4 shrink-0 text-danger" aria-hidden />
-                {c}
-              </li>
-            ))}
-          </ul>
-        </div>
-      </div>
+      ) : null}
 
       <dl className="flex flex-col gap-3 border-t border-border pt-3 text-sm">
         {rule ? (

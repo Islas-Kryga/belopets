@@ -25,7 +25,7 @@ export const listRecommendationsService = async (userId: string): Promise<Recomm
             id: `rec-bill-${b.id}`,
             title: `${b.name} subió de ${f(b.previousAmount)} a ${f(b.amount)}`,
             body: `Vence en ${b.dueInDays} días. Revisa si el nuevo precio es correcto antes de pagarlo.`,
-            cta: { label: "Ver próximos cobros", href: "/#proximos-cobros" },
+            cta: { label: "Ver próximos cobros", href: "/cajitas#proximos-cobros" },
         });
     }
     if (emergencias < goal) {

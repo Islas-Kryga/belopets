@@ -80,6 +80,10 @@ export const updateSettingsSchema = z.object({
     name: z.string().trim().min(1).max(60).optional(),
     /** Se acepta para responder con un error claro: el servidor nunca lo apaga. */
     requireApproval: z.boolean().optional(),
+    whatsappReports: z.boolean().optional(),
+    fxAlertEnabled: z.boolean().optional(),
+    /** Avisa cuando 1 USD vale menos de esto en MXN (simulado). */
+    fxAlertThreshold: z.number().min(15).max(20).optional(),
 });
 
 /** Params de `/custom-pets/:id`. */

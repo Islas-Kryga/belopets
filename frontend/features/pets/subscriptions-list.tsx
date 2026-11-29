@@ -1,6 +1,8 @@
 'use client'
 
-import { Card, Chip, EmptyState, SectionHeader } from '@/components/common'
+import { ChevronDown } from 'lucide-react'
+import { useState } from 'react'
+import { Card, Chip, EmptyState } from '@/components/common'
 import { formatUSDShort } from '@/core/format'
 import { useSubscriptions } from '@/core/hooks/use-belopets'
 
@@ -10,10 +12,26 @@ import { useSubscriptions } from '@/core/hooks/use-belopets'
  */
 export function SubscriptionsList() {
   const { data: subscriptions = [] } = useSubscriptions()
+  const [open, setOpen] = useState(false)
 
   return (
-    <section id="suscripciones" aria-labelledby="suscripciones-title" className="scroll-mt-24">
-      <SectionHeader id="suscripciones-title" title="Suscripciones vigiladas" />
+    <section id="suscripciones" aria-label="Suscripciones vigiladas" className="scroll-mt-24">
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        aria-expanded={open}
+        className="flex w-full items-center justify-between gap-3 rounded-2xl border border-border bg-tile px-4 py-3.5 text-left outline-none hover:bg-tile/70 focus-visible:ring-3 focus-visible:ring-ring/60"
+      >
+        <span className="flex min-w-0 items-center gap-2.5">
+          <span className="truncate text-base font-semibold">Suscripciones vigiladas</span>
+          <span className="shrink-0 rounded-full bg-primary/12 px-2.5 py-0.5 text-xs font-semibold text-primary">
+            {subscriptions.length}
+          </span>
+        </span>
+        <ChevronDown className={`size-5 shrink-0 text-muted-foreground transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden />
+      </button>
+      {open ? (
+        <>
       {subscriptions.length === 0 ? (
         <EmptyState>Todavía no hay suscripciones vigiladas.</EmptyState>
       ) : (
@@ -54,6 +72,8 @@ export function SubscriptionsList() {
           })}
         </Card>
       )}
+        </>
+      ) : null}
     </section>
   )
 }

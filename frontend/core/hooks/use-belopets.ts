@@ -13,6 +13,7 @@ import type {
   PetMood,
   Ranking,
   Recommendation,
+  Referral,
   WeeklyReport,
   Streak,
   Box,
@@ -58,6 +59,7 @@ export const useRecommendations = () => useSWR<Recommendation[]>('/recommendatio
 export const useNotifications = () => useSWR<AppNotification[]>('/notifications', fetcher, { refreshInterval: 15_000 })
 export const useDecisions = () => useSWR<SkippedDecision[]>('/decisions', fetcher)
 export const usePermissionLog = (tipo: PetType) => useSWR<PermissionChange[]>(`/pets/${tipo}/permissions`, fetcher)
+export const useReferral = () => useSWR<Referral>('/referral', fetcher)
 
 export function useTotalBalance() {
   const { data } = useBoxes()

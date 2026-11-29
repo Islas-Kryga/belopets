@@ -24,6 +24,7 @@ import type {
   PetType,
   Proposal,
   ProposalWithBoxes,
+  Referral,
   RuleSet,
   RuleUpdate,
   Settings,
@@ -133,7 +134,9 @@ export const api = {
   getSubscriptions: () => request<Subscription[]>('GET', '/subscriptions'),
 
   getSettings: () => request<Settings>('GET', '/settings'),
-  updateSettings: (data: Partial<Pick<Settings, 'name' | 'requireApproval'>>) => request<Settings>('PATCH', '/settings', data),
+  updateSettings: (data: Partial<Pick<Settings, 'name' | 'requireApproval' | 'whatsappReports' | 'fxAlertEnabled' | 'fxAlertThreshold'>>) => request<Settings>('PATCH', '/settings', data),
+
+  getReferral: () => request<Referral>('GET', '/referral'),
 
   simulateIncome: () => request<{ ok: boolean }>('POST', '/simulate/income'),
   deposit: (amount: number) => request<Movement>('POST', '/wallet/deposit', { amount }),

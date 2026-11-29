@@ -16,6 +16,8 @@ export function HeroCard({
   grayscale,
   className,
   contentClassName,
+  /** Retraso de la respiración, para que cada pet respire a su ritmo. */
+  animDelay = 0,
 }: {
   gradient: readonly [string, string]
   image?: string
@@ -26,6 +28,7 @@ export function HeroCard({
   grayscale?: boolean
   className?: string
   contentClassName?: string
+  animDelay?: number
 }) {
   const reduceMotion = useReducedMotion()
   const [from, to] = gradient
@@ -63,15 +66,21 @@ export function HeroCard({
 
         {/* Mascot sits inside the card (white line art), in the bottom-right corner. */}
         <div aria-hidden className="pointer-events-none absolute right-4 bottom-4 z-10">
+          {/* Brillo suave que respira detrás del pet. */}
+          <motion.span
+            className="absolute inset-0 -m-3 rounded-full bg-white/25 blur-2xl"
+            animate={reduceMotion ? undefined : { opacity: [0.35, 0.7, 0.35] }}
+            transition={{ duration: 3.4, repeat: Infinity, ease: 'easeInOut', delay: animDelay }}
+          />
           <motion.div
             variants={{ rest: { rotate: 0, scale: 1 }, hover: { rotate: -6, scale: 1.06 } }}
             transition={{ type: 'spring', stiffness: 260, damping: 18 }}
-            className="size-24 sm:size-28"
+            className="relative size-24 sm:size-28"
           >
             {fallbackIcon ? (
               <motion.div
                 animate={reduceMotion ? undefined : { y: [0, -5, 0] }}
-                transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
+                transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut', delay: animDelay }}
                 className="flex size-full items-center justify-center text-white/80 [&_svg]:size-20 sm:[&_svg]:size-24"
               >
                 {fallbackIcon}
@@ -82,8 +91,8 @@ export function HeroCard({
                 alt=""
                 draggable={false}
                 className="size-full object-contain"
-                animate={reduceMotion ? undefined : { y: [0, -5, 0] }}
-                transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
+                animate={reduceMotion ? undefined : { y: [0, -6, 0], scale: [1, 1.06, 1] }}
+                transition={{ duration: 3.4, repeat: Infinity, ease: 'easeInOut', delay: animDelay }}
               />
             ) : null}
           </motion.div>

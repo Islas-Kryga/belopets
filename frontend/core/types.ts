@@ -261,6 +261,28 @@ export interface Settings {
   streakQuincenas?: number
   streakDaysLeft?: number
   streakXp?: number
+  /** El reporte mensual llega por WhatsApp (solo el resumen). */
+  whatsappReports?: boolean
+  /** Avisar cuando 1 USD baje de `fxAlertThreshold` en moneda local. Solo avisa: nunca convierte. */
+  fxAlertEnabled?: boolean
+  fxAlertThreshold?: number
+}
+
+/** Una misión del referido: la completa tu amigo para que Belo te pague el referido. */
+export interface ReferralMission {
+  id: string
+  title: string
+  done: boolean
+}
+
+/** GET /referral: programa de referidos de Belo (simulado). Tú ganas USDT 3 por amigo, tu amigo USDT 5. */
+export interface Referral {
+  code: string
+  referrerReward: number
+  referredReward: number
+  invited: number
+  earned: number
+  missions: ReferralMission[]
 }
 
 /** Live transcription session: a single-use token (expires in `expiresIn` s) for Buildsol's WebSocket. */

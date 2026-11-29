@@ -24,6 +24,7 @@ export function PetHeroCard({
   pendingCount = 0,
   level,
   streakWeeks,
+  animDelay = 0,
 }: {
   type: WorkerPetType
   name: string
@@ -37,6 +38,7 @@ export function PetHeroCard({
   pendingCount?: number
   level?: number
   streakWeeks?: number
+  animDelay?: number
 }) {
   const reduceMotion = useReducedMotion()
   const on = active && !paused
@@ -50,6 +52,7 @@ export function PetHeroCard({
       image={type === 'pulpi' ? undefined : PET_IMAGES[type]}
       fallbackIcon={type === 'pulpi' ? <Calculator aria-hidden /> : undefined}
       grayscale={paused}
+      animDelay={animDelay}
       badge={
         pendingCount > 0 && on ? (
           <motion.span
@@ -69,7 +72,7 @@ export function PetHeroCard({
           {on ? 'Activo' : 'Pausado'}
         </Chip>
       </div>
-      <p className="mt-0.5 truncate text-sm font-medium text-white/90">{job}</p>
+      <p className="mt-0.5 text-sm font-medium text-white/90 text-pretty">{job}</p>
       <p className="mt-3 flex items-baseline gap-1.5">
         <AnimatedAmount
           value={keyValue}
@@ -79,10 +82,13 @@ export function PetHeroCard({
         <span className="text-sm font-semibold text-white/90">{keyLabel}</span>
       </p>
       <p className="mt-2 flex items-center gap-1.5 text-xs font-medium text-white/85">
-        <Flame className="size-3.5" aria-hidden />
-        Nivel {petLevel} · Racha de {streak} {streak === 1 ? 'quincena' : 'quincenas'} · {name} {mood}
+        <Flame className="size-3.5 shrink-0" aria-hidden />
+        Nivel {petLevel} · Racha de {streak} {streak === 1 ? 'quincena' : 'quincenas'}
       </p>
-      <Chip tone="glassDark" className="mt-auto font-medium">
+      <p className="mt-0.5 text-xs font-medium text-white/70">
+        {name} {mood}
+      </p>
+      <Chip tone="glassDark" className="mt-auto max-w-full font-medium whitespace-normal text-left leading-snug">
         {limit > 0 ? `Tope: ${formatUSDShort(limit)} por movimiento` : 'Solo lectura · no mueve dinero'}
       </Chip>
     </HeroCard>

@@ -11,4 +11,7 @@ export interface SettingsResponseDTO {
     readonly streakQuincenas: number;
     readonly streakDaysLeft: number;
     readonly streakXp: number;
+    readonly whatsappReports: boolean;
+    readonly fxAlertEnabled: boolean;
+    readonly fxAlertThreshold: number;
 }

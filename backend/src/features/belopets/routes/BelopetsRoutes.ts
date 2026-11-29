@@ -61,6 +61,7 @@ export class BelopetsRoutes extends BaseRoutes<BelopetsController> {
 
         this.router.get("/settings", requireUser, c.getSettings);
         this.router.patch("/settings", requireUser, c.updateSettings);
+        this.router.get("/referral", requireUser, c.getReferral);
 
         this.router.post("/wallet/deposit", requireUser, c.walletDeposit);
         this.router.post("/wallet/send", requireUser, c.walletSend);

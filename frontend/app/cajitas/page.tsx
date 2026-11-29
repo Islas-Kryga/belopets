@@ -2,6 +2,8 @@ import type { Metadata } from 'next'
 import { PageHeader } from '@/components/common'
 import { BoxesList } from '@/features/boxes/boxes-list'
 import { BoxesSummary } from '@/features/boxes/boxes-summary'
+import { AntExpenses } from '@/features/home/ant-expenses'
+import { UpcomingCharges } from '@/features/home/upcoming-charges'
 
 export const metadata: Metadata = { title: 'Tus cajitas · belo' }
 
@@ -14,6 +16,8 @@ export default function BoxesPage() {
       />
       <BoxesSummary />
       <BoxesList />
+      <AntExpenses />
+      <UpcomingCharges />
     </div>
   )
 }

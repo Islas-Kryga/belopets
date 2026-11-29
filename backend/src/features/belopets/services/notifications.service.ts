@@ -26,7 +26,7 @@ export const listNotificationsService = async (userId: string, now = new Date())
             id: `propuestas-${pending.at(-1)?.id}`,
             title: `Tienes ${pending.length} ${plural(pending.length, "propuesta", "propuestas")} por aprobar`,
             body: "Nada se mueve hasta que tú apruebes.",
-            cta: { label: "Revisar", href: "/#por-aprobar" },
+            cta: { label: "Revisar", href: "/chat#por-aprobar" },
         });
     }
     if (fx.better) {
@@ -34,7 +34,7 @@ export const listNotificationsService = async (userId: string, now = new Date())
             id: `fx-${now.toISOString().slice(0, 10)}`,
             title: "Hoy tu dólar rinde más",
             body: `1 USD = ${fx.current} MXN, ${fx.diffPercent}% más que el promedio de 7 días (${fx.average7d}). Tasas simuladas.`,
-            cta: { label: "Ver propuesta", href: fxPending ? "/#por-aprobar" : "/#pesos" },
+            cta: { label: "Ver propuesta", href: fxPending ? "/chat#por-aprobar" : "/#pesos" },
         });
     }
     for (const b of localDueSoon(state.localBills)) {
@@ -46,7 +46,7 @@ export const listNotificationsService = async (userId: string, now = new Date())
         });
     }
     for (const b of state.bills.filter((x) => !x.paid && x.dueInDays <= BILL_DUE_SOON_DAYS)) {
-        out.push({ id: `pago-${b.id}`, title: `${b.name} vence pronto`, body: "Spike te propone pagarlo a tiempo.", cta: { label: "Revisar", href: "/#por-aprobar" } });
+        out.push({ id: `pago-${b.id}`, title: `${b.name} vence pronto`, body: "Spike te propone pagarlo a tiempo.", cta: { label: "Revisar", href: "/chat#por-aprobar" } });
     }
     if (!streak.doneThisQuincena && streak.daysLeft <= 3) {
         out.push({

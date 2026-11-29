@@ -2,7 +2,7 @@ import { agentIcon, agents, colors } from '@/design-system/tokens'
 import type { ActorType, BoxId } from '@/core/types'
 
 /** Local 3D icons in /public/pets (Microsoft Fluent Emoji, MIT). Swap for our own illustrations there. */
-export const PET_IMAGES: Record<ActorType | 'money', string> = {
+export const PET_IMAGES: Record<ActorType | 'money' | 'pulpi', string> = {
   piggie: agents.piggie.image,
   spike: agents.spike.image,
   taxie: agents.taxie.image,

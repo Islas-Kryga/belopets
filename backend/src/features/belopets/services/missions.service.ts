@@ -18,7 +18,7 @@ export function recordHabit(userId: string, habit: Habit, now = new Date()): voi
 
 /** Un reto por día, rotando. Todos son hábitos: ninguno pide mover plata. */
 const DAILY: readonly (Omit<MissionDTO, "id" | "xp" | "done"> & { readonly habit: Habit })[] = [
-    { habit: "decidir", title: "Decide una propuesta", description: "Aprueba o rechaza algo que te propusieron tus pets. Las dos cuentan.", cta: { label: "Ver propuestas", href: "/#por-aprobar" } },
+    { habit: "decidir", title: "Decide una propuesta", description: "Aprueba o rechaza algo que te propusieron tus pets. Las dos cuentan.", cta: { label: "Ver propuestas", href: "/chat#por-aprobar" } },
     { habit: "avisos", title: "Revisa un aviso", description: "Toca la campana de arriba y abre uno de tus avisos.", cta: { label: "Ir a la cartera", href: "/" } },
     { habit: "coach", title: "Lee tu coach de la semana", description: "En Mi mes, abre la pestaña Coach de la semana.", cta: { label: "Abrir reporte", href: "/reporte" } },
     { habit: "memoria", title: "Revisa lo que Pupi sabe de ti", description: "Mira qué aprendió de ti y borra lo que no quieras.", cta: { label: "Ver memoria", href: "/memoria" } },
@@ -46,7 +46,7 @@ export const getMissionsService = async (userId: string, now = new Date()): Prom
         cta: { label, href },
     });
     const missions: MissionDTO[] = [
-        mission("primera-decision", "Decide tu primera propuesta", "Aprobar o rechazar: lo importante es que decidas tú.", 20, state.proposals.some((p) => p.status !== "pending"), "Ver propuestas", "/#por-aprobar"),
+        mission("primera-decision", "Decide tu primera propuesta", "Aprobar o rechazar: lo importante es que decidas tú.", 20, state.proposals.some((p) => p.status !== "pending"), "Ver propuestas", "/chat#por-aprobar"),
         mission("tope-taxie", "Ponle un tope a Taxie", "Escribe una regla con tus palabras, como \"nunca más de $200 al mes\".", 30, (state.rules.taxie.maxPerMonth ?? 0) > 0, "Crear regla", "/configuracion#regla"),
         mission("pausa", "Prueba Pausar todos", "Está arriba a la derecha. Tus pets dejan de proponer hasta que lo quites.", 20, state.pausedAt !== null, "Ir a la cartera", "/"),
         mission("memoria", "Revisa lo que Pupi sabe de ti", "Tú decides qué recuerda.", 15, state.habits.memoria !== undefined, "Ver memoria", "/memoria"),

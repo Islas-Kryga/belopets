@@ -53,6 +53,7 @@ const initialState = (userId: string, now = new Date()): BelopetsState => {
         paused: false,
         customPets: [],
         displayName: null,
+        prefs: { whatsappReports: true, fxAlertEnabled: true, fxAlertThreshold: 17.5 },
         permissionLog: [],
         pausedAt: null,
         // Datos simulados: en pesos no le alcanza para luz y celular de esta semana.

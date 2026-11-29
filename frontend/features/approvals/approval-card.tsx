@@ -19,6 +19,8 @@ interface ApprovalCardProps {
   onApprove: () => Promise<unknown>
   onReject: () => Promise<unknown>
   onUndo: () => Promise<unknown>
+  /** Compacta: solo título, montos y Aprobar/Rechazar; detalles al picar. Para el chat. */
+  compact?: boolean
 }
 
 export function ApprovalCard(props: ApprovalCardProps) {
@@ -36,8 +38,108 @@ export function ApprovalCard(props: ApprovalCardProps) {
       className="rounded-2xl border border-border border-l-4 bg-card p-5 md:p-6"
       style={{ borderLeftColor: PET_COLORS[proposal.petType] }}
     >
-      {proposal.status === 'approved' ? <DoneState {...props} /> : <PendingState {...props} />}
+      {proposal.status === 'approved' ? (
+        <DoneState {...props} />
+      ) : props.compact ? (
+        <CompactPendingState {...props} />
+      ) : (
+        <PendingState {...props} />
+      )}
     </motion.article>
+  )
+}
+
+function CompactPendingState({ proposal, paused, petEnabled, onApprove, onReject }: ApprovalCardProps) {
+  const [busy, setBusy] = useState<'approve' | 'reject' | null>(null)
+  const [expanded, setExpanded] = useState(false)
+  const name = ACTOR_NAMES[proposal.petType]
+  const blocked = proposal.auditorBlocked
+  const disabled = paused || !petEnabled || Boolean(busy)
+
+  const handle = async (kind: 'approve' | 'reject', fn: () => Promise<unknown>) => {
+    setBusy(kind)
+    try {
+      await fn()
+    } finally {
+      setBusy(null)
+    }
+  }
+
+  return (
+    <div className={cn('flex flex-col gap-3 transition-opacity', (paused || !petEnabled) && 'opacity-50')}>
+      <header className="flex items-center gap-3">
+        <IconTile icon={proposal.petType} size="sm" />
+        <span className="font-semibold">{name}</span>
+        <Chip tone="pending" className="ml-auto">
+          Pendiente
+        </Chip>
+      </header>
+      <h3 id={`${proposal.id}-title`} className="text-card-title text-balance">
+        {proposal.title}
+      </h3>
+      <p className="text-sm text-muted-foreground">
+        Antes:{' '}
+        <span className="font-semibold text-foreground tabular-nums">
+          {formatSnapshot(proposal.before)} {proposal.before.label}
+        </span>{' '}
+        →{' '}
+        <span className="font-semibold text-primary tabular-nums">
+          {proposal.after.map((s) => `${formatSnapshot(s)} ${s.label}`).join(' + ')}
+        </span>
+      </p>
+      {expanded ? (
+        <div className="flex flex-col gap-2.5">
+          <Chip icon={<ListChecks aria-hidden />} className="font-medium whitespace-normal">
+            <span className="text-muted-foreground">Regla:</span> {proposal.ruleTitle}
+          </Chip>
+          <p className="text-sm leading-relaxed text-muted-foreground text-pretty">{proposal.explanation}</p>
+          <BalanceFlow before={proposal.before} after={proposal.after} />
+          <Chip tone="auditor" icon={<ShieldCheck aria-hidden />}>
+            Revisado por Auditor
+          </Chip>
+        </div>
+      ) : null}
+      <button
+        type="button"
+        onClick={() => setExpanded((e) => !e)}
+        aria-expanded={expanded}
+        className="self-start text-sm font-medium text-primary outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/60"
+      >
+        {expanded ? 'Ocultar detalles' : 'Ver detalles'}
+      </button>
+      {blocked ? (
+        <p role="alert" className="flex items-start gap-2 rounded-2xl border border-danger/25 bg-danger/10 p-3 text-sm">
+          <CircleAlert className="mt-0.5 size-4 shrink-0 text-negative" aria-hidden />
+          <span>
+            <span className="font-semibold">El Auditor la detuvo:</span> {blocked}
+          </span>
+        </p>
+      ) : null}
+      {!petEnabled && !paused ? (
+        <p className="text-sm text-muted-foreground">{name} está apagado. Enciéndelo en Mis pets para poder aprobar.</p>
+      ) : null}
+      <div className="flex flex-col gap-2 sm:flex-row">
+        <Button
+          size="lg"
+          className="h-12 font-semibold sm:flex-1"
+          disabled={disabled || Boolean(blocked)}
+          onClick={() => handle('approve', onApprove)}
+        >
+          <Check aria-hidden />
+          {busy === 'approve' ? 'Aprobando…' : 'Aprobar'}
+        </Button>
+        <Button
+          variant="outline"
+          size="lg"
+          className="h-12 sm:flex-1"
+          disabled={disabled}
+          onClick={() => handle('reject', onReject)}
+        >
+          <X aria-hidden />
+          Rechazar
+        </Button>
+      </div>
+    </div>
   )
 }
 

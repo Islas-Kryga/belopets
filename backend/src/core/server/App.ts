@@ -27,6 +27,9 @@ export class App {
 
   private configureRoutes(): void {
     this.instance.use("/api/", new ApiRouter().router);
+    // El puente de demo (features/frontend-bridge) NO se monta: duplicaba el
+    // estado y no aplicaba los candados del servidor (topes $500/$1,000,
+    // aprobación fija, 30 s para deshacer). El frontend usa /api (BelopetsRoutes).
   }
 
   /**

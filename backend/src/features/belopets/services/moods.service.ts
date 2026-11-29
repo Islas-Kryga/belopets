@@ -7,7 +7,7 @@ import { listProposalsService } from "./listProposals.service.js";
 import { balancesOf, loadBoxAccounts } from "./loadBoxAccounts.service.js";
 
 type Mood = PetMoodResponseDTO;
-const REVIEW = { label: "Revisar", href: "/#por-aprobar" } as const;
+const REVIEW = { label: "Revisar", href: "/chat#por-aprobar" } as const;
 
 /**
  * Ánimo de cada pet, sacado de reglas fijas sobre tu estado (sin LLM).
