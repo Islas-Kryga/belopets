@@ -23,6 +23,7 @@ export function PetHeroCard({
   pendingCount = 0,
   level,
   streakWeeks,
+  animDelay = 0,
 }: {
   type: WorkerPetType
   name: string
@@ -36,6 +37,7 @@ export function PetHeroCard({
   pendingCount?: number
   level?: number
   streakWeeks?: number
+  animDelay?: number
 }) {
   const reduceMotion = useReducedMotion()
   const on = active && !paused
@@ -48,6 +50,7 @@ export function PetHeroCard({
       gradient={PET_GRADIENTS[type]}
       image={PET_IMAGES[type]}
       grayscale={paused}
+      animDelay={animDelay}
       badge={
         pendingCount > 0 && on ? (
           <motion.span

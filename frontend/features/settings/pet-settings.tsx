@@ -1,5 +1,6 @@
 'use client'
 
+import { ChevronDown } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useTheme } from 'next-themes'
 import { toast } from 'sonner'
@@ -19,6 +20,37 @@ const MODES: readonly { id: PetMode; emoji: string; title: string; text: string 
   { id: 'intenso', emoji: '🚀', title: 'Intenso', text: 'Pone a rendir todo lo que puede.' },
 ]
 
+/* ---------- bloque plegable (misma idea que en Mis pets) ---------- */
+
+function CollapsibleBlock({
+  title,
+  defaultOpen = false,
+  children,
+}: {
+  title: string
+  defaultOpen?: boolean
+  children: React.ReactNode
+}) {
+  const [open, setOpen] = useState(defaultOpen)
+  return (
+    <section aria-label={title}>
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        aria-expanded={open}
+        className="flex w-full items-center justify-between gap-3 rounded-2xl border border-border bg-tile px-4 py-3.5 text-left outline-none hover:bg-tile/70 focus-visible:ring-3 focus-visible:ring-ring/60"
+      >
+        <span className="truncate text-base font-semibold">{title}</span>
+        <ChevronDown
+          className={`size-5 shrink-0 text-muted-foreground transition-transform ${open ? 'rotate-180' : ''}`}
+          aria-hidden
+        />
+      </button>
+      {open ? <div className="mt-3">{children}</div> : null}
+    </section>
+  )
+}
+
 /* ---------- per-pet section ---------- */
 
 function PetSection({
@@ -30,6 +62,10 @@ function PetSection({
 }) {
   const { data: pets = [] } = usePets()
   const run = useAction()
+  // Si se llegó con #taxie / #piggie / #spike (desde Mis pets), nace abierto.
+  const [open, setOpen] = useState(
+    () => typeof window !== 'undefined' && window.location.hash === `#${type}`,
+  )
   const pet = pets.find((p) => p.type === type)
   if (!pet) return null
 
@@ -42,25 +78,38 @@ function PetSection({
   return (
     <Card as="section" padding="none" id={type} aria-labelledby={`${type}-title`} className="scroll-mt-24">
       <header className="flex items-center gap-3 border-b border-border p-4">
-        <IconTile icon={type} size="md" />
-        <div className="flex-1">
-          <h2 id={`${type}-title`} className="font-semibold">
-            {pet.name}
-          </h2>
-          <p className="text-sm text-muted-foreground">{pet.job}</p>
-        </div>
+        <button
+          type="button"
+          onClick={() => setOpen((o) => !o)}
+          aria-expanded={open}
+          className="flex min-w-0 flex-1 items-center gap-3 rounded-lg text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/60"
+        >
+          <IconTile icon={type} size="md" />
+          <span className="min-w-0 flex-1">
+            <span id={`${type}-title`} className="block font-semibold">
+              {pet.name}
+            </span>
+            <span className="block truncate text-sm text-muted-foreground">{pet.job}</span>
+          </span>
+          <ChevronDown
+            className={`size-5 shrink-0 text-muted-foreground transition-transform ${open ? 'rotate-180' : ''}`}
+            aria-hidden
+          />
+        </button>
         <Switch
           checked={pet.enabled}
           aria-label={`Encender ${pet.name}`}
           onCheckedChange={() => run(async () => void (await api.togglePet(type)))}
         />
       </header>
-      <div className={cn('flex flex-col gap-5 p-4 transition-opacity', !pet.enabled && 'pointer-events-none opacity-50')}>
-        {children}
-        <Field label="Tope por movimiento">
-          <Stepper label="Tope por movimiento" value={pet.maxPerMove} step={50} min={50} max={1000} format={formatUSDShort} onChange={setCap} />
-        </Field>
-      </div>
+      {open ? (
+        <div className={cn('flex flex-col gap-5 p-4 transition-opacity', !pet.enabled && 'pointer-events-none opacity-50')}>
+          {children}
+          <Field label="Tope por movimiento">
+            <Stepper label="Tope por movimiento" value={pet.maxPerMove} step={50} min={50} max={1000} format={formatUSDShort} onChange={setCap} />
+          </Field>
+        </div>
+      ) : null}
     </Card>
   )
 }
@@ -176,8 +225,8 @@ export function PetSettings() {
       </div>
 
       <aside className="flex flex-col gap-6">
+        <CollapsibleBlock title="General">
         <Card as="section">
-          <h2 className="font-semibold">General</h2>
           <label className="mt-4 flex items-center justify-between gap-3 rounded-xl bg-tile p-3">
             <span>
               <span className="block text-sm font-medium">Pausar todos</span>
@@ -220,9 +269,12 @@ export function PetSettings() {
             </Field>
           </div>
         </Card>
+        </CollapsibleBlock>
+        <CollapsibleBlock title="WhatsApp y tipo de cambio">
         <AlertsSettings />
+        </CollapsibleBlock>
+        <CollapsibleBlock title="Perfil">
         <Card as="section">
-          <h2 className="font-semibold">Perfil</h2>
           <div className="mt-4 flex flex-col gap-4">
             <Field label="Nombre">
               <Input
@@ -245,8 +297,9 @@ export function PetSettings() {
             </dl>
           </div>
         </Card>
+        </CollapsibleBlock>
+        <CollapsibleBlock title="Apariencia" defaultOpen>
         <Card as="section">
-          <h2 className="font-semibold">Apariencia</h2>
           <div className="mt-4">
             <ChoiceChips
               label="Tema"
@@ -258,11 +311,15 @@ export function PetSettings() {
           </div>
           <p className="mt-3 text-xs text-muted-foreground">Claro u oscuro, como te guste verlo.</p>
         </Card>
+        </CollapsibleBlock>
+        <CollapsibleBlock title="Cómo te protegemos">
         <Card as="section">
-          <h2 className="mb-4 font-semibold">Cómo te protegemos</h2>
           <ProtectionList />
         </Card>
+        </CollapsibleBlock>
+        <CollapsibleBlock title="Escribe tu regla">
         <NaturalRule />
+        </CollapsibleBlock>
       </aside>
     </div>
   )

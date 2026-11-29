@@ -2,12 +2,11 @@
 
 import { PauseAllButton } from '@/core/layout/pause-all-button'
 import { InstallAppButton } from '@/core/layout/service-worker-register'
-import { useSettings, useTotalBalance } from '@/core/hooks/use-belopets'
-import { AnimatedAmount, Chip, Wordmark } from '@/components/common'
+import { useSettings } from '@/core/hooks/use-belopets'
+import { Chip, Wordmark } from '@/components/common'
 
 export function TopBar() {
   const { data: settings } = useSettings()
-  const total = useTotalBalance()
 
   return (
     <header className="border-b border-border">
@@ -18,10 +17,6 @@ export function TopBar() {
             <p className="text-sm text-muted-foreground">
               Hola, {settings?.name ?? 'Valeria'} <span aria-hidden>👋</span>{' '}
               <span className="font-semibold text-primary">{settings?.belotag}</span>
-            </p>
-            <p className="mt-0.5 text-2xl md:text-3xl" aria-live="polite">
-              <span className="sr-only">Saldo total: </span>
-              <AnimatedAmount value={total} suffix="USD₮" />
             </p>
           </div>
         </div>

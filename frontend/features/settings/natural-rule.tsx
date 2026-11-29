@@ -146,7 +146,6 @@ export function NaturalRule() {
 
   return (
     <Card as="section">
-      <h2 className="font-semibold">Escribe tu regla</h2>
       <p className="mt-1 text-sm text-muted-foreground">Dila con tus palabras y el agente la convierte en regla.</p>
       <form onSubmit={interpret} className="mt-4 flex flex-col gap-2">
         <Input
