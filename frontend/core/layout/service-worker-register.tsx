@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { Download } from 'lucide-react'
+import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 
 /** Evento que el navegador dispara cuando la app se puede instalar. */
@@ -17,10 +18,35 @@ interface BeforeInstallPromptEvent extends Event {
 export function ServiceWorkerRegister() {
   useEffect(() => {
     if (process.env.NODE_ENV !== 'production') return
-    if (!('serviceWorker' in navigator)) return
-    navigator.serviceWorker.register('/sw.js').catch(() => {
-      // Sin SW la app sigue funcionando normal; solo no hay caché offline.
-    })
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' }).catch(() => {
+        // Sin SW la app sigue funcionando normal; solo no hay caché offline.
+      })
+    }
+
+    // La app instalada puede quedar abierta días: al volver a ella, mira si hay versión nueva.
+    let offered = false
+    const check = async () => {
+      if (offered || document.hidden) return
+      try {
+        const { build } = (await (await fetch('/version', { cache: 'no-store' })).json()) as { build: string }
+        if (!build || build === process.env.NEXT_PUBLIC_BUILD_ID) return
+        offered = true
+        toast('Hay una versión nueva de Belopets', {
+          duration: Infinity,
+          action: { label: 'Actualizar', onClick: () => window.location.reload() },
+        })
+      } catch {
+        // Sin conexión: se revisa la próxima vez.
+      }
+    }
+    void check()
+    const id = setInterval(check, 5 * 60_000)
+    document.addEventListener('visibilitychange', check)
+    return () => {
+      clearInterval(id)
+      document.removeEventListener('visibilitychange', check)
+    }
   }, [])
 
   return null
