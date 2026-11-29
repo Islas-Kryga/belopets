@@ -1,141 +1,74 @@
 'use client'
 
-import { ArrowLeftRight, ArrowRight, Check, ShieldCheck, X } from 'lucide-react'
-import { useState } from 'react'
-import { toast } from 'sonner'
-import { Button } from '@/components/ui/button'
-import { Card, Chip, IconTile, Overline, SectionHeader } from '@/components/common'
-import { formatUSD, formatUSDShort } from '@/core/format'
-import { useStatus } from '@/core/hooks/use-belopets'
-import { PROACTIVE_CONVERSION } from '@/core/mock-data'
+import Link from 'next/link'
+import { ArrowLeftRight, Check, TrendingUp } from 'lucide-react'
+import { Card, Chip, IconTile, SectionHeader } from '@/components/common'
+import { buttonVariants } from '@/components/ui/button'
+import { useFx, useProposals } from '@/core/hooks/use-belopets'
 import { PET_COLORS } from '@/core/pets'
-import { cn } from '@/lib/utils'
 
-type Decision = 'pending' | 'approved' | 'rejected'
+const mxn = (n: number) => `${n.toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} MXN`
 
 /**
- * Pupi te propone: convierte solo lo necesario para la semana, con tu
- * aprobación. Mismo lenguaje visual que las tarjetas de "Por aprobar".
- * No pasa por api.approve: el mock solo guarda una propuesta por pet, así
- * que la decisión vive en estado local (mock).
+ * Tus pesos: si no te alcanzan para los pagos fijos en moneda local, Spike
+ * propone convertir solo lo que falta. Es una propuesta normal (Auditor,
+ * topes, Aprobar); esta tarjeta solo la resume y lleva a ella. Con la tasa de
+ * hoy contra el promedio de 7 días. Todo simulado.
  */
 export function ProactiveBudget() {
-  const { data: status } = useStatus()
-  const [decision, setDecision] = useState<Decision>('pending')
-
-  const proposal = PROACTIVE_CONVERSION
-  const localAmount = Math.round(proposal.amount * proposal.rate)
-  const paused = Boolean(status?.paused)
-  const disabled = paused || decision !== 'pending'
-
-  const decide = (kind: 'approve' | 'reject') => {
-    if (kind === 'approve') {
-      setDecision('approved')
-      toast.success(`Demo: así aprobarías convertir ${formatUSD(proposal.amount)}. No se convirtió nada.`)
-    } else {
-      setDecision('rejected')
-      toast.success('Rechazado. No se movió nada.')
-    }
-  }
+  const { data: proposals = [] } = useProposals()
+  const { data: fx } = useFx()
+  const p = proposals.find((x) => x.rule === 'FX_BUDGET')
+  const got = p?.effect.kind === 'convert' ? p.effect.amountLocal : null
 
   return (
-    <section aria-labelledby="propuesta-proactiva-title" className="scroll-mt-24">
-      <SectionHeader id="propuesta-proactiva-title" title="Pupi te propone" />
-      <article
-        aria-labelledby="propuesta-proactiva-card-title"
-        className="rounded-2xl border border-border border-l-4 bg-card p-5 md:p-6"
-        style={{ borderLeftColor: PET_COLORS.belo }}
-      >
-        {decision === 'pending' ? (
-          <div className={cn('flex flex-col gap-4 transition-opacity', paused && 'opacity-50')}>
-            <header className="flex items-center gap-3">
-              <IconTile icon="belo" size="sm" />
-              <span className="font-semibold">Pupi</span>
-              <Chip tone="pending" className="ml-auto">
-                Pendiente
-              </Chip>
-            </header>
+    <section id="pesos" aria-labelledby="pesos-title" className="scroll-mt-24">
+      <SectionHeader id="pesos-title" title="Tus pesos" />
+      <Card padding="lg" accent={PET_COLORS.spike} className="flex flex-col gap-4 border-l-4">
+        <header className="flex items-center gap-3">
+          <IconTile icon="spike" size="sm" />
+          <span className="font-semibold">Spike · pagos fijos en pesos</span>
+          <Chip size="sm" className="ml-auto">
+            Tasa simulada
+          </Chip>
+        </header>
 
-            <div className="flex flex-col gap-2.5">
-              <h3 id="propuesta-proactiva-card-title" className="text-card-title text-balance">
-                Convierte {formatUSDShort(proposal.amount)} para tu semana
-              </h3>
-              <p className="text-sm leading-relaxed text-muted-foreground text-pretty">
-                {proposal.reason} Convierte {formatUSD(proposal.amount)}, es lo que vas a gastar esta semana.
-                ¿Apruebas o no?
+        {p && p.status === 'pending' ? (
+          <>
+            <p className="text-sm leading-relaxed text-pretty">{p.explanation}</p>
+            {got !== null ? (
+              <p className="flex items-center gap-2 font-semibold tabular-nums">
+                <ArrowLeftRight className="size-4 text-tertiary" aria-hidden />
+                {p.amount} USDC → {mxn(got)}
               </p>
-              <Chip icon={<ArrowLeftRight aria-hidden />} className="font-medium whitespace-normal">
-                {proposal.fxHint}
-              </Chip>
-            </div>
-
-            <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3">
-              <Card variant="tile" padding="sm">
-                <Overline className="text-[11px]">Antes</Overline>
-                <p className="mt-1 font-bold tabular-nums">{formatUSD(proposal.amount)}</p>
-                <p className="text-xs text-muted-foreground">libres (USDC)</p>
-              </Card>
-              <ArrowRight className="size-5 text-tertiary" aria-label="pasa a" />
-              <Card variant="tile" padding="sm">
-                <Overline className="text-[11px]">Después</Overline>
-                <p className="mt-1">
-                  <span className="font-bold tabular-nums text-primary">
-                    {localAmount.toLocaleString('es-MX')} {proposal.currency}
-                  </span>
-                </p>
-                <p className="text-xs text-muted-foreground">para la semana</p>
-              </Card>
-            </div>
-
-            <Chip tone="pending" icon={<ShieldCheck aria-hidden />}>
-              Simulado: no pasa por el Auditor todavía
-            </Chip>
-
-            {paused ? (
-              <p className="text-sm text-muted-foreground">Tus pets están en pausa.</p>
             ) : null}
-
-            <div className="flex flex-col gap-2 sm:flex-row">
-              <Button
-                size="lg"
-                className="h-12 font-semibold sm:flex-1"
-                disabled={disabled}
-                onClick={() => decide('approve')}
-              >
-                <Check aria-hidden />
-                Aprobar
-              </Button>
-              <Button
-                variant="outline"
-                size="lg"
-                className="h-12 sm:flex-1"
-                disabled={disabled}
-                onClick={() => decide('reject')}
-              >
-                <X aria-hidden />
-                Rechazar
-              </Button>
-            </div>
-          </div>
+            <Link href="/#por-aprobar" className={buttonVariants({ size: 'lg', className: 'h-12 w-full font-semibold sm:w-auto' })}>
+              Ver propuesta
+            </Link>
+          </>
+        ) : p && p.status === 'approved' ? (
+          <p className="flex items-start gap-2 text-sm">
+            <Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
+            {p.doneWhy}
+          </p>
         ) : (
-          <div className="flex items-start gap-4" role="status">
-            <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-primary text-black">
-              <Check className="size-6" strokeWidth={3} aria-hidden />
-            </span>
-            <div className="flex min-w-0 flex-1 flex-col gap-1">
-              <p className="text-xs font-medium text-muted-foreground">Pupi · Conversión proactiva</p>
-              <h3 id="propuesta-proactiva-card-title" className="text-lg font-bold">
-                {decision === 'approved' ? 'Hecho' : 'Rechazado'}
-              </h3>
-              <p className="text-sm text-muted-foreground text-pretty">
-                {decision === 'approved'
-                  ? `Pupi convertirá ${formatUSD(proposal.amount)} a ${proposal.currency} para tu semana.`
-                  : 'Lo rechazaste, así que no se movió nada.'}
-              </p>
-            </div>
-          </div>
+          <p className="text-sm text-muted-foreground">Tus pesos alcanzan para tus pagos fijos de esta semana. No hace falta convertir.</p>
         )}
-      </article>
+
+        {fx ? (
+          <div className="flex flex-wrap items-center gap-2 rounded-xl bg-tile px-3 py-2 text-sm">
+            <TrendingUp className="size-4 text-tertiary" aria-hidden />
+            <span className="tabular-nums">
+              Hoy 1 USD = {fx.current} MXN · promedio de 7 días {fx.average7d}
+            </span>
+            {fx.better ? (
+              <Chip size="sm" tone="success">
+                {fx.diffPercent}% mejor
+              </Chip>
+            ) : null}
+          </div>
+        ) : null}
+      </Card>
     </section>
   )
 }

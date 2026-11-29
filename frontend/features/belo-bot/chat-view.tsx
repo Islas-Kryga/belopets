@@ -10,6 +10,7 @@ import {
   useCustomPets,
   useMovements,
   useRules,
+  useMemory,
   useStatus,
   useSubscriptions,
   useTools,
@@ -41,6 +42,7 @@ function useChatRoute() {
   const { data: tools = [] } = useTools()
   const { data: movements = [] } = useMovements()
   const { data: status } = useStatus()
+  const { data: memory = [] } = useMemory()
   const box = (id: string) => boxes.find((b) => b.id === id)?.amount ?? 0
 
   /** A custom Belopet answers only with what its tools let it read or propose. */
@@ -70,6 +72,13 @@ function useChatRoute() {
     const custom = customPets.find((p) => t.includes(p.name.toLowerCase()))
     if (custom) return askCustom(custom)
     if (!rules) return { from: 'bot', text: 'Dame un segundo, estoy leyendo tus reglas.' }
+    if (/qu[eé] sabes de m[ií]|me conoces|qu[eé] recuerdas/.test(t))
+      return {
+        from: 'bot',
+        text: memory.length
+          ? `Esto sé de ti: ${memory.slice(0, 3).map((m) => m.fact).join(' ')} Puedes borrar cualquier dato en Lo que Pupi sabe de ti.`
+          : 'Todavía no recuerdo nada de ti.',
+      }
     if (/ahorr|rend|piggie|guardar/.test(t))
       return {
         from: 'bot',

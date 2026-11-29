@@ -17,7 +17,7 @@ export const listRecommendationsService = async (userId: string): Promise<Recomm
             id: `rec-sub-${s.id}`,
             title: `No usas ${s.name} hace ${s.daysSinceLastUse} días`,
             body: `Te cuesta ${f(s.amount)} al mes${rose}. Spike puede proponerte cancelarla; tú decides.`,
-            cta: { label: "Revisar suscripción", href: "/pets/spike" },
+            cta: { label: "Revisar suscripción", href: "/pets#suscripciones" },
         });
     }
     for (const b of state.bills.filter((x) => !x.paid && x.amount > x.previousAmount)) {
@@ -25,7 +25,7 @@ export const listRecommendationsService = async (userId: string): Promise<Recomm
             id: `rec-bill-${b.id}`,
             title: `${b.name} subió de ${f(b.previousAmount)} a ${f(b.amount)}`,
             body: `Vence en ${b.dueInDays} días. Revisa si el nuevo precio es correcto antes de pagarlo.`,
-            cta: { label: "Ver pagos fijos", href: "/pets/spike" },
+            cta: { label: "Ver próximos cobros", href: "/#proximos-cobros" },
         });
     }
     if (emergencias < goal) {

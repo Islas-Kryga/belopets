@@ -55,7 +55,7 @@ export function NaturalRule() {
   }
 
   return (
-    <Card as="section">
+    <Card as="section" id="regla" className="scroll-mt-24">
       <h2 className="font-semibold">Escribe tu regla</h2>
       <p className="mt-1 text-sm text-muted-foreground">Dila con tus palabras. Te mostramos cómo la entendimos antes de guardar nada.</p>
       <form onSubmit={interpret} className="mt-4 flex flex-col gap-2">

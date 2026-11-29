@@ -6,29 +6,61 @@ import { toast } from 'sonner'
 import { Card, Chip, IconTile, SectionHeader } from '@/components/common'
 import { Button } from '@/components/ui/button'
 import { formatUSD } from '@/core/format'
-import { useMonthlyReport } from '@/core/hooks/use-belopets'
+import { useMonthlyReport, useWeeklyReport } from '@/core/hooks/use-belopets'
+import { RecommendationItem } from '@/features/home/recommendations'
 import { ACTOR_NAMES } from '@/core/pets'
-import type { MonthlyReport } from '@/core/types'
+import type { MonthlyReport, WeeklyReport } from '@/core/types'
+import { cn } from '@/lib/utils'
 
 const TOTALS: { key: keyof MonthlyReport['totals']; label: string; estimate?: boolean }[] = [
   { key: 'in', label: 'Entró' },
   { key: 'out', label: 'Salió' },
   { key: 'taxesSaved', label: 'Separado para impuestos', estimate: true },
   { key: 'yieldMoved', label: 'Puesto a rendir' },
-  { key: 'yieldEarnedEstimate', label: 'Rendimiento del mes', estimate: true },
+  { key: 'yieldEarnedEstimate', label: 'Rendimiento estimado', estimate: true },
   { key: 'subscriptionsSaved', label: 'Frenado en suscripciones' },
 ]
 
-/** El reporte del mes: tarjetas de totales, el debate en formato chat y el resumen para WhatsApp (simulado). */
+type View = 'mes' | 'semana'
+
+/** Mes o semana (coach semanal): mismas cifras por código y el mismo debate, sobre otro periodo. */
 export function MonthlyDebate() {
-  const { data: report, error } = useMonthlyReport()
+  const [view, setView] = useState<View>('mes')
+  const monthly = useMonthlyReport()
+  const weekly = useWeeklyReport()
+  const { data: report, error } = view === 'mes' ? monthly : weekly
+
+  return (
+    <div className="flex flex-col gap-6">
+      <div role="tablist" aria-label="Periodo del reporte" className="flex gap-2">
+        {(['mes', 'semana'] as const).map((v) => (
+          <button
+            key={v}
+            role="tab"
+            aria-selected={view === v}
+            onClick={() => setView(v)}
+            className={cn('rounded-full px-4 py-2 text-sm font-medium', view === v ? 'bg-primary text-primary-foreground' : 'bg-tile text-foreground')}
+          >
+            {v === 'mes' ? 'Mi mes' : 'Coach de la semana'}
+          </button>
+        ))}
+      </div>
+      {error ? (
+        <p className="text-sm text-danger">No pudimos armar tu reporte. Intenta de nuevo en un momento.</p>
+      ) : !report ? (
+        <p className="text-sm text-muted-foreground">Tus pets están revisando tus números…</p>
+      ) : (
+        <ReportBody report={report} view={view} />
+      )}
+    </div>
+  )
+}
+
+function ReportBody({ report, view }: { report: MonthlyReport | WeeklyReport; view: View }) {
   const [sent, setSent] = useState(false)
-
-  if (error) return <p className="text-sm text-danger">No pudimos armar tu reporte. Intenta de nuevo en un momento.</p>
-  if (!report) return <p className="text-sm text-muted-foreground">Tus pets están revisando tu mes…</p>
-
   const { totals } = report
-  const whatsappPreview = `Tu mes con tus pets (${report.period}): entraron ${formatUSD(totals.in)} y separaste ${formatUSD(totals.taxesSaved)} para impuestos. Toca aquí para ver el debate completo.`
+  const recs = 'recommendations' in report ? report.recommendations : []
+  const whatsappPreview = `${view === 'mes' ? 'Tu mes' : 'Tu semana'} con tus pets (${report.period}): entraron ${formatUSD(totals.in)} y separaste ${formatUSD(totals.taxesSaved)} para impuestos. Toca aquí para ver el debate completo.`
 
   return (
     <div className="flex flex-col gap-8">
@@ -66,6 +98,17 @@ export function MonthlyDebate() {
           {report.source === 'llm' ? 'Redactado con IA a partir de tus cifras; cada número se revisó con código.' : 'Las cifras salen de tus movimientos.'}
         </p>
       </Card>
+
+      {recs.length > 0 ? (
+        <Card as="section" padding="lg" aria-label="Tu coach de la semana">
+          <SectionHeader title="Para la próxima semana" />
+          <ul className="divide-y divide-border">
+            {recs.map((r) => (
+              <RecommendationItem key={r.id} r={r} />
+            ))}
+          </ul>
+        </Card>
+      ) : null}
 
       <Card as="section" padding="lg" aria-label="Lo más importante">
         <SectionHeader title="Lo más importante" />

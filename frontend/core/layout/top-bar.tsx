@@ -1,5 +1,6 @@
 'use client'
 
+import { NotificationBell } from '@/core/layout/notification-bell'
 import { PauseAllButton } from '@/core/layout/pause-all-button'
 import { InstallAppButton } from '@/core/layout/service-worker-register'
 import { useSettings, useTotalBalance } from '@/core/hooks/use-belopets'
@@ -29,6 +30,7 @@ export function TopBar() {
           <Chip className="font-medium text-muted-foreground" icon={<span aria-hidden className="size-1.5 rounded-full bg-warning" />}>
             Datos simulados
           </Chip>
+          <NotificationBell />
           <PauseAllButton className="ml-auto h-8 px-3 text-xs md:ml-0 md:h-9 md:px-4 md:text-sm" />
           <InstallAppButton className="h-8 px-3 text-xs md:h-9 md:px-4 md:text-sm" />
         </div>

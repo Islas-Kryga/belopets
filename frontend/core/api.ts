@@ -3,6 +3,11 @@ import { mockRequest } from '@/core/mock-data'
 import type {
   Achievement,
   MonthlyReport,
+  AppNotification,
+  Fx,
+  MemoryFact,
+  Recommendation,
+  WeeklyReport,
   Streak,
   Box,
   ConvertQuote,
@@ -105,6 +110,13 @@ export const api = {
   getStreak: () => request<Streak>('GET', '/streak'),
   getAchievements: () => request<Achievement[]>('GET', '/achievements'),
   getMonthlyReport: () => request<MonthlyReport>('GET', '/report/monthly'),
+  getWeeklyReport: () => request<WeeklyReport>('GET', '/report/weekly'),
+  getFx: () => request<Fx>('GET', '/fx'),
+  getMemory: () => request<MemoryFact[]>('GET', '/memory'),
+  forgetMemory: (id: string) => request<MemoryFact[]>('DELETE', `/memory/${encodeURIComponent(id)}`),
+  getRecommendations: () => request<Recommendation[]>('GET', '/recommendations'),
+  getNotifications: () => request<AppNotification[]>('GET', '/notifications'),
+  markNotificationRead: (id: string) => request<AppNotification[]>('POST', `/notifications/${encodeURIComponent(id)}/read`),
 
   getProposals: (since?: string) =>
     request<Proposal[]>('GET', since ? `/proposals?since=${encodeURIComponent(since)}` : '/proposals'),

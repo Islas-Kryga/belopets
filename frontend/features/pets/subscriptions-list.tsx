@@ -12,7 +12,7 @@ export function SubscriptionsList() {
   const { data: subscriptions = [] } = useSubscriptions()
 
   return (
-    <section aria-labelledby="suscripciones-title">
+    <section id="suscripciones" aria-labelledby="suscripciones-title" className="scroll-mt-24">
       <SectionHeader id="suscripciones-title" title="Suscripciones vigiladas" />
       {subscriptions.length === 0 ? (
         <EmptyState>Todavía no hay suscripciones vigiladas.</EmptyState>

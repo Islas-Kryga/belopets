@@ -6,6 +6,11 @@ import { api, fetcher } from '@/core/api'
 import type {
   Achievement,
   MonthlyReport,
+  AppNotification,
+  Fx,
+  MemoryFact,
+  Recommendation,
+  WeeklyReport,
   Streak,
   Box,
   CustomPet,
@@ -37,6 +42,11 @@ export const useToday = () => useSWR<Today>('/today', fetcher)
 export const useStreak = () => useSWR<Streak>('/streak', fetcher)
 export const useAchievements = () => useSWR<Achievement[]>('/achievements', fetcher)
 export const useMonthlyReport = () => useSWR<MonthlyReport>('/report/monthly', fetcher)
+export const useWeeklyReport = () => useSWR<WeeklyReport>('/report/weekly', fetcher)
+export const useFx = () => useSWR<Fx>('/fx', fetcher)
+export const useMemory = () => useSWR<MemoryFact[]>('/memory', fetcher)
+export const useRecommendations = () => useSWR<Recommendation[]>('/recommendations', fetcher)
+export const useNotifications = () => useSWR<AppNotification[]>('/notifications', fetcher, { refreshInterval: 15_000 })
 export const useDecisions = () => useSWR<SkippedDecision[]>('/decisions', fetcher)
 export const usePermissionLog = (tipo: PetType) => useSWR<PermissionChange[]>(`/pets/${tipo}/permissions`, fetcher)
 

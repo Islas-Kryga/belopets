@@ -4,7 +4,7 @@ export type ActorType = PetType | 'belo' | 'user'
 export type PetMode = 'cauteloso' | 'equilibrado' | 'intenso'
 export type BoxId = 'disponible' | 'impuestos' | 'rendimiento' | 'emergencias'
 /** Fixed engine rules, by priority: fixed bills → taxes → emergencies → savings → subscriptions. */
-export type RuleId = 'BILL_PAY' | 'TAX_SPLIT' | 'EMERGENCY_FIRST' | 'IDLE_SWEEP' | 'DUPLICATE_SUB' | 'UNUSED_SUB'
+export type RuleId = 'BILL_PAY' | 'TAX_SPLIT' | 'EMERGENCY_FIRST' | 'IDLE_SWEEP' | 'DUPLICATE_SUB' | 'UNUSED_SUB' | 'FX_BUDGET'
 /** Mock only for now (Spike caza subidas de precio); the backend engine does not propose it yet. */
 | 'PRICE_HIKE'
 
@@ -100,7 +100,7 @@ export interface Box {
 export interface Snapshot {
   label: string
   value: number
-  unit: 'usd' | 'cobros'
+  unit: 'usd' | 'cobros' | 'mxn'
 }
 
 export type ProposalEffect =
@@ -108,6 +108,8 @@ export type ProposalEffect =
   | { kind: 'pay-bill'; billId: string; from: BoxId; amount: number }
   | { kind: 'freeze-duplicate'; subscriptionId: string }
   | { kind: 'cancel-subscription'; subscriptionId: string }
+  /** USDC → local currency; `amountLocal` is what the MCP quoted when proposing (simulated). */
+  | { kind: 'convert'; from: BoxId; amount: number; to: string; amountLocal: number }
 
 export interface Proposal {
   id: string
@@ -158,16 +160,42 @@ export interface Movement {
   status: 'done' | 'rejected' | 'undone'
 }
 
-/** Propuesta proactiva de Pupi: convertir solo lo necesario para la semana, con tu aprobación. */
-export interface ProactiveConversion {
+/** GET /fx: today's simulated USD → local rate against its 7-day average. */
+export interface Fx {
+  pair: string
+  current: number
+  average7d: number
+  diffPercent: number
+  better: boolean
+  history: { date: string; rate: number }[]
+  source: 'simulado'
+}
+
+/** GET /memory: one row of user_memory. */
+export interface MemoryFact {
   id: string
-  petType: 'belo'
-  kind: 'conversion'
-  amount: number
-  currency: string
-  rate: number
-  reason: string
-  fxHint: string
+  userId: string
+  fact: string
+  source: string
+  createdAt: string
+}
+
+export interface Cta {
+  label: string
+  href: string
+}
+
+/** GET /recommendations: at most 3, each with its action. */
+export interface Recommendation {
+  id: string
+  title: string
+  body: string
+  cta: Cta
+}
+
+/** GET /notifications: always with a CTA. */
+export interface AppNotification extends Recommendation {
+  read: boolean
 }
 
 export interface Subscription {
@@ -304,4 +332,9 @@ export interface MonthlyReport {
   debate: { petType: 'taxie' | 'piggie' | 'spike'; line: string }[]
   highlights: string[]
   source: 'llm' | 'plantilla'
+}
+
+/** GET /report/weekly: the 7-day report plus 3 recommendations (weekly coach). */
+export interface WeeklyReport extends MonthlyReport {
+  recommendations: Recommendation[]
 }

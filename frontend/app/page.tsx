@@ -5,6 +5,7 @@ import { BalanceCard } from '@/features/home/balance-card'
 import { MoneySummary } from '@/features/home/money-summary'
 import { Simulator } from '@/features/home/simulator'
 import { ProactiveBudget } from '@/features/home/proactive-budget'
+import { Recommendations } from '@/features/home/recommendations'
 import { UpcomingCharges } from '@/features/home/upcoming-charges'
 import { StreakCard } from '@/features/home/streak-card'
 import { TodayCard } from '@/features/home/today-card'
@@ -22,9 +23,10 @@ export default function WalletPage() {
         <BalanceCard />
         <WalletActions />
         <PendingProposals />
+        <ProactiveBudget />
+        <Recommendations />
         <AntExpenses />
         <Simulator />
-        <ProactiveBudget />
         <UpcomingCharges />
         <RecentTransactions limit={6} />
         <BeloBotCard />

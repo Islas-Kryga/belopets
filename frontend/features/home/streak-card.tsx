@@ -20,7 +20,7 @@ export function StreakCard() {
   const progress = streak.doneThisQuincena ? 100 : Math.min(100, Math.round(((QUINCENA_DAYS - streak.daysLeft) / QUINCENA_DAYS) * 100))
 
   return (
-    <Card as="section" padding="lg" aria-label="Tu racha">
+    <Card as="section" id="racha" padding="lg" aria-label="Tu racha" className="scroll-mt-24">
       <SectionHeader
         title="Tu racha"
         aside={

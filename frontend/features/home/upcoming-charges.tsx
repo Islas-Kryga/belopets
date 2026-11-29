@@ -50,7 +50,7 @@ export function UpcomingCharges() {
   if (!sorted.length) return null
 
   return (
-    <section aria-labelledby="proximos-cobros-title" className="flex flex-col gap-3">
+    <section id="proximos-cobros" aria-labelledby="proximos-cobros-title" className="flex scroll-mt-24 flex-col gap-3">
       <SectionHeader
         id="proximos-cobros-title"
         title="Próximos cobros"

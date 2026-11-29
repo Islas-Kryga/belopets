@@ -15,10 +15,14 @@ import type {
   BoxId,
   Achievement,
   MonthlyReport,
+  AppNotification,
+  Fx,
+  MemoryFact,
+  Recommendation,
+  WeeklyReport,
   Streak,
   Movement,
   Pet,
-  ProactiveConversion,
   Proposal,
   RuleSet,
   RuleUpdate,
@@ -35,6 +39,7 @@ import type {
  */
 
 const PAYMENT = { from: 'Estudio Nube', amount: 500 }
+const MONTHS = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre']
 
 /** Same as the backend: MEXt 4.50%/yr, server caps, proposals expire in 24 h. */
 const YIELD_RATE = 0.045
@@ -60,6 +65,8 @@ interface MockDB {
   boxes: Box[]
   subscriptions: Subscription[]
   proposals: Record<string, ProposalState>
+  /** Simulated local-currency (MXN) balance, apart from the USD boxes. */
+  localBalance: number
   movements: Movement[]
   status: Status
   settings: Settings
@@ -92,7 +99,7 @@ const initialPets = (): Pet[] => [
     cannot: ['Nunca cancela ni paga nada sin tu aprobación', 'No ve tus claves ni datos de acceso'],
     maxPerMove: 400,
     dailyCap: 400,
-    tools: ['leer_movimientos', 'detectar_suscripciones', 'congelar_cobro', 'cancelar_suscripcion', 'pagar_servicio'],
+    tools: ['leer_movimientos', 'detectar_suscripciones', 'congelar_cobro', 'cancelar_suscripcion', 'pagar_servicio', 'convertir_moneda'],
     mode: 'equilibrado',
     enabled: true,
     locked: false,
@@ -286,6 +293,20 @@ const pending = (): ProposalState => ({
   updatedAt: new Date().toISOString(),
 })
 
+/** Block 2 seed, same as the backend: in pesos it does not cover this week's light and phone. */
+const LOCAL_START = 400
+const LOCAL_BILLS = [
+  { id: 'bl-luz', name: 'Luz y agua', amount: 620, dueInDays: 5 },
+  { id: 'bl-celular', name: 'Plan de celular', amount: 280, dueInDays: 6 },
+]
+const mxn = (n: number) => `${n.toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} MXN`
+const weekPeriod = (from: Date, to: Date) =>
+  from.getMonth() === to.getMonth()
+    ? `semana del ${from.getDate()} al ${to.getDate()} de ${MONTHS[to.getMonth()]}`
+    : `semana del ${from.getDate()} de ${MONTHS[from.getMonth()]} al ${to.getDate()} de ${MONTHS[to.getMonth()]}`
+const forgottenMemory: string[] = []
+const readNotifications: string[] = []
+
 const createDB = (): MockDB => ({
   pets: initialPets(),
   customPets: [],
@@ -293,7 +314,8 @@ const createDB = (): MockDB => ({
   boxes: initialBoxes(),
   subscriptions: initialSubscriptions(),
   // Pulpi nunca propone (solo lectura): su estado existe solo para el tipo.
-  proposals: { taxie: pending(), piggie: pending(), spike: pending(), pulpi: pending(), 'spike-precio': pending() },
+  proposals: { taxie: pending(), piggie: pending(), spike: pending(), pulpi: pending(), 'spike-precio': pending(), 'spike-pesos': pending() },
+  localBalance: LOCAL_START,
   movements: [
     {
       id: 'm-income',
@@ -324,21 +346,6 @@ class MockApiError extends Error {}
 /** Simulated rate and fee for "Convertir" (same as the backend's simulated Belo MCP). */
 export const USDC_TO_LOCAL = { currency: 'MXN', rate: 18.2, fee: 0.012 } as const
 
-/**
- * Propuesta proactiva de Pupi: esta semana toca arriendo, suscripciones y
- * mercado. Convierte solo lo necesario para la semana, con tu aprobación.
- * No pasa por /proposals: el mock solo guarda una propuesta por pet.
- */
-export const PROACTIVE_CONVERSION: ProactiveConversion = {
-  id: 'p-proactive-conversion',
-  petType: 'belo',
-  kind: 'conversion',
-  amount: 100,
-  currency: USDC_TO_LOCAL.currency,
-  rate: USDC_TO_LOCAL.rate,
-  reason: 'Esta semana pagas el arriendo, tus suscripciones y el mercado.',
-  fxHint: 'Es buen momento para convertir de dólares a pesos.',
-}
 
 /** Pets with the tools of their catalog (the only ones that can be granted). */
 const ALLOWED_TOOLS: Record<string, string[]> = Object.fromEntries(initialPets().map((p) => [p.type, p.tools]))
@@ -390,15 +397,18 @@ function mockAchievements(): Achievement[] {
   ]
 }
 
-const MONTHS = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre']
 
-/** Same totals and templates as the backend (the mock never calls an LLM). */
-function mockMonthlyReport(): MonthlyReport {
+/** Same totals and templates as the backend (the mock never calls an LLM). Month, or the last 7 days. */
+function mockMonthlyReport(unit: 'mes' | 'semana' = 'mes'): MonthlyReport {
   const now = new Date()
+  const weekFrom = now.getTime() - 7 * 24 * 60 * 60 * 1000
   const inMonth = (iso: string) => {
     const d = new Date(iso)
+    if (unit === 'semana') return d.getTime() > weekFrom && d.getTime() <= now.getTime()
     return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth()
   }
+  const here = unit === 'mes' ? 'este mes' : 'esta semana'
+  const Here = unit === 'mes' ? 'Este mes' : 'Esta semana'
   const sum = (xs: number[]) => round(xs.reduce((a, b) => a + b, 0))
   const done = db.movements.filter((mv) => mv.status === 'done' && inMonth(mv.createdAt))
   const approved = approvedProposals().filter((p) => inMonth(p.approvedAt))
@@ -408,16 +418,16 @@ function mockMonthlyReport(): MonthlyReport {
     out: sum(done.filter((mv) => mv.direction === 'out').map((mv) => mv.amount)),
     taxesSaved: byRule('TAX_SPLIT'),
     yieldMoved: byRule('IDLE_SWEEP'),
-    yieldEarnedEstimate: round((box('rendimiento').amount * YIELD_RATE) / 12),
+    yieldEarnedEstimate: round(unit === 'mes' ? (box('rendimiento').amount * YIELD_RATE) / 12 : (box('rendimiento').amount * YIELD_RATE * 7) / 365),
     subscriptionsSaved: byRule('DUPLICATE_SUB', 'UNUSED_SUB', 'PRICE_HIKE'),
   }
   const f = formatUSDShort
   return {
-    period: `${MONTHS[now.getMonth()]} ${now.getFullYear()}`,
+    period: unit === 'mes' ? `${MONTHS[now.getMonth()]} ${now.getFullYear()}` : weekPeriod(new Date(weekFrom + 24 * 60 * 60 * 1000), now),
     totals: t,
     debate: [
-      { petType: 'taxie', line: t.taxesSaved > 0 ? `Este mes separé ${f(t.taxesSaved)} para impuestos. Es una estimación, pero ya no te agarran desprevenida.` : `Este mes no separé nada para impuestos. En tu próximo pago te propongo el ${db.rules.taxie.percent}%.` },
-      { petType: 'piggie', line: t.yieldMoved > 0 ? `Yo puse ${f(t.yieldMoved)} a rendir. Con lo que ya rinde son ≈ ${f(t.yieldEarnedEstimate)} este mes, estimado.` : 'Tu plata quieta todavía no rinde. Cuando llegue tu pago te propongo moverla.' },
+      { petType: 'taxie', line: t.taxesSaved > 0 ? `${Here} separé ${f(t.taxesSaved)} para impuestos. Es una estimación, pero ya no te agarran desprevenida.` : `${Here} no separé nada para impuestos. En tu próximo pago te propongo el ${db.rules.taxie.percent}%.` },
+      { petType: 'piggie', line: t.yieldMoved > 0 ? `Yo puse ${f(t.yieldMoved)} a rendir. Con lo que ya rinde son ≈ ${f(t.yieldEarnedEstimate)} ${here}, estimado.` : 'Tu plata quieta todavía no rinde. Cuando llegue tu pago te propongo moverla.' },
       { petType: 'spike', line: t.subscriptionsSaved > 0 ? `Y yo frené ${f(t.subscriptionsSaved)} en cobros de suscripciones que no tocaba pagar.` : 'Tus suscripciones estuvieron en orden. Sigo vigilando.' },
       { petType: 'piggie', line: `Entraron ${f(t.in)} y salieron ${f(t.out)}. Nada se movió sin tu sí.` },
     ],
@@ -664,8 +674,45 @@ function buildPriceHikeProposal(): Proposal | null {
   }
 }
 
+/** Same as the backend's FX_BUDGET: convert only what is missing in pesos for this week's fixed bills. */
+function buildFxProposal(): Proposal {
+  const state = db.proposals['spike-pesos']
+  const due = LOCAL_BILLS.reduce((s, b) => s + b.amount, 0)
+  const shortfall = round(due - LOCAL_START)
+  const amount = Math.ceil(round((shortfall / (mockQuote(100).chosen.received / 100)) * 100)) / 100
+  const quote = mockQuote(amount)
+  const got = quote.chosen.received
+  const names = LOCAL_BILLS.map((b) => b.name).join(' y ')
+  return {
+    id: 'p-spike-pesos',
+    petType: 'spike',
+    rule: 'FX_BUDGET',
+    order: 7,
+    title: `Convertir ${amount} USDC a pesos para tus pagos fijos`,
+    ruleTitle: 'Tener pesos para mis pagos fijos',
+    explanation: `En ${LOCAL_BILLS[0].dueInDays} días vencen ${names} (${mxn(due)}) y en pesos tienes ${mxn(LOCAL_START)}. Convierto solo lo que falta: ${amount} USDC → ${mxn(got)} por ${quote.chosen.label}. Tasa simulada.`,
+    amount,
+    reviewedByAuditor: true,
+    status: state.status,
+    approvedAt: state.approvedAt,
+    createdAt: db.createdAt,
+    updatedAt: state.updatedAt,
+    expiresAt: new Date(Date.parse(db.createdAt) + PROPOSAL_TTL_MS).toISOString(),
+    auditorBlocked: null,
+    effect: { kind: 'convert', from: 'disponible', amount, to: 'MXN', amountLocal: got },
+    before: { label: 'en pesos', value: LOCAL_START, unit: 'mxn' },
+    after: [
+      { label: 'en pesos', value: round(LOCAL_START + got), unit: 'mxn' },
+      { label: 'libres', value: round(box('disponible').amount - amount), unit: 'usd' },
+    ],
+    doneTitle: `Convirtió ${amount} USDC a pesos`,
+    doneWhy: `Spike convirtió solo lo que faltaba para ${names}: ${mxn(got)}. Tasa simulada.`,
+  }
+}
+
 function buildProposalByKey(key: string): Proposal | null {
   if (key === 'spike-precio') return buildPriceHikeProposal()
+  if (key === 'spike-pesos') return buildFxProposal()
   return buildProposal(key as WorkerPetType)
 }
 
@@ -674,9 +721,10 @@ function auditorCheck(p: Proposal): string | null {
   if (p.status !== 'pending') return null
   const owner = pet(p.petType)
   if (!owner?.enabled) return `${owner?.name ?? 'Este pet'} está apagado: enciéndelo para aprobar esto.`
-  if (p.petType === 'pulpi' || !owner.tools.includes(TOOL_OF[p.petType])) return `${owner.name} no tiene permiso para esto.`
+  const tool = p.rule === 'FX_BUDGET' ? 'convertir_moneda' : p.petType === 'pulpi' ? null : TOOL_OF[p.petType]
+  if (!tool || !owner.tools.includes(tool)) return `${owner.name} no tiene permiso para esto.`
   if (Date.parse(p.expiresAt) < Date.now()) return 'Esta propuesta venció (duran 24 horas). Tus pets te harán una nueva.'
-  if (p.effect.kind !== 'move') return null
+  if (p.effect.kind !== 'move' && p.effect.kind !== 'convert') return null
   if (p.amount <= 0) return 'El monto de esta propuesta no es válido.'
   if (p.amount > owner.maxPerMove) return `Supera el tope de ${owner.name}: ${formatUSDShort(owner.maxPerMove)} por movimiento.`
   if (p.amount > GLOBAL_CAPS.perMove) return `Supera el tope general de ${formatUSDShort(GLOBAL_CAPS.perMove)} por movimiento.`
@@ -687,7 +735,7 @@ function auditorCheck(p: Proposal): string | null {
 function serializeProposals(): Proposal[] {
   return (['taxie', 'piggie', 'spike'] as const)
     .map(buildProposal)
-    .concat(buildPriceHikeProposal())
+    .concat(buildPriceHikeProposal(), buildFxProposal())
     .filter((p): p is Proposal => p !== null)
     .map((p) => ({ ...p, auditorBlocked: auditorCheck(p) }))
 }
@@ -703,7 +751,7 @@ function findProposal(id: string) {
   if (!(key in db.proposals)) throw new MockApiError('No encontramos esa propuesta.')
   const proposal = buildProposalByKey(key)
   if (!proposal) throw new MockApiError('Esa propuesta ya no está activa.')
-  const petType: WorkerPetType = key === 'spike-precio' ? 'spike' : (key as WorkerPetType)
+  const petType: WorkerPetType = key.startsWith('spike-') ? 'spike' : (key as WorkerPetType)
   return { key, petType, proposal: { ...proposal, auditorBlocked: auditorCheck(proposal) } }
 }
 
@@ -711,6 +759,9 @@ function applyEffect(p: Proposal, direction: 1 | -1) {
   if (p.effect.kind === 'move') {
     box(p.effect.from).amount = round(box(p.effect.from).amount - direction * p.effect.amount)
     box(p.effect.to).amount = round(box(p.effect.to).amount + direction * p.effect.amount)
+  } else if (p.effect.kind === 'convert') {
+    box(p.effect.from).amount = round(box(p.effect.from).amount - direction * p.effect.amount)
+    db.localBalance = round(db.localBalance + direction * p.effect.amountLocal)
   } else if (p.effect.kind === 'freeze-duplicate') {
     // ponytail: the mock only proposes moves and one freeze; pay-bill / cancel live in the backend.
     const { subscriptionId } = p.effect
@@ -861,6 +912,28 @@ const routes: { method: string; pattern: string; handler: Handler }[] = [
   { method: 'GET', pattern: '/streak', handler: () => mockStreak() },
   { method: 'GET', pattern: '/achievements', handler: () => mockAchievements() },
   { method: 'GET', pattern: '/report/monthly', handler: () => mockMonthlyReport() },
+  { method: 'GET', pattern: '/report/weekly', handler: (): WeeklyReport => ({ ...mockMonthlyReport('semana'), recommendations: mockRecommendations() }) },
+  { method: 'GET', pattern: '/fx', handler: () => mockFx() },
+  { method: 'GET', pattern: '/memory', handler: () => mockMemory() },
+  {
+    method: 'DELETE',
+    pattern: '/memory/:id',
+    handler: ({ id }) => {
+      if (!mockMemory().some((m) => m.id === id)) throw new MockApiError('Pupi ya no recuerda eso.')
+      forgottenMemory.push(id)
+      return mockMemory()
+    },
+  },
+  { method: 'GET', pattern: '/recommendations', handler: () => mockRecommendations() },
+  { method: 'GET', pattern: '/notifications', handler: () => mockNotifications() },
+  {
+    method: 'POST',
+    pattern: '/notifications/:id/read',
+    handler: ({ id }) => {
+      if (!readNotifications.includes(id)) readNotifications.push(id)
+      return mockNotifications()
+    },
+  },
   {
     method: 'POST',
     pattern: '/rules',
@@ -885,7 +958,7 @@ const routes: { method: string; pattern: string; handler: Handler }[] = [
         actor: petType,
         title: proposal.doneTitle,
         amount: proposal.amount,
-        direction: proposal.effect.kind === 'move' ? 'internal' : 'none',
+        direction: proposal.effect.kind === 'move' ? 'internal' : proposal.effect.kind === 'convert' ? 'out' : 'none',
         why: proposal.doneWhy,
         status: 'done',
       })
@@ -1076,9 +1149,83 @@ export function mockSnapshot() {
     '/movements': db.movements,
     '/boxes': boxesOut(),
     '/streak': mockStreak(),
+    '/fx': mockFx(),
+    '/recommendations': mockRecommendations(),
+    '/notifications': mockNotifications(),
     '/subscriptions': db.subscriptions,
     '/status': db.status,
     '/decisions': SAMPLE_DECISIONS,
     '/settings': db.settings,
   })
+}
+
+/** Same factors as the backend: today's USD → MXN against the last 7 days (simulated). */
+const FX_HISTORY = [0.982, 0.985, 0.979, 0.988, 0.984, 0.99, 0.986]
+function mockFx(): Fx {
+  const current = ROUTES.usdTo.rate
+  const day = 24 * 60 * 60 * 1000
+  const history = FX_HISTORY.map((k, i) => ({ date: new Date(Date.now() - (FX_HISTORY.length - i) * day).toISOString().slice(0, 10), rate: round(current * k) }))
+  const average7d = round(history.reduce((s, h) => s + h.rate, 0) / history.length)
+  const diffPercent = round(((current - average7d) / average7d) * 100)
+  return { pair: 'USD/MXN', current, average7d, diffPercent, better: diffPercent > 1, history, source: 'simulado' }
+}
+
+/** What Pupi knows, derived from use like the backend; what the person deletes does not come back. */
+function mockMemory(): MemoryFact[] {
+  const payers = [...new Set(db.movements.filter((m) => m.direction === 'in' && m.title.startsWith('Pago de ')).map((m) => m.title.replace(/^Pago de /, '')))]
+  const subs = db.subscriptions.filter((s) => !s.cancelled).sort((a, b) => b.amount - a.amount)
+  const { taxie, piggie } = db.rules
+  const facts: [string, string, string][] = [
+    ...(payers.length ? [['clientes', `Cobras de ${payers.join(' y ')}.`, 'movimientos'] as [string, string, string]] : []),
+    ...(subs[0] ? [['suscripcion-cara', `Tu suscripción más cara es ${subs[0].name} (${formatUSD(subs[0].amount)} al mes).`, 'suscripciones'] as [string, string, string]] : []),
+    ['modo', `Prefieres que Piggie vaya en modo ${piggie.mode}.`, 'reglas'],
+    ['impuestos', `Separas el ${taxie.percent}% de cada pago para impuestos.`, 'reglas'],
+    ['meta-emergencias', `Tu meta de emergencias es ${formatUSDShort(piggie.emergencyGoal)}.`, 'reglas'],
+    ['pagos-pesos', `Pagas ${LOCAL_BILLS.map((b) => b.name).join(' y ')} en pesos (${mxn(LOCAL_BILLS.reduce((s, b) => s + b.amount, 0))} al mes).`, 'pagos fijos'],
+  ]
+  return facts
+    .map(([key, fact, source]) => ({ id: `mem-${key}`, userId: 'valeria', fact, source, createdAt: db.createdAt }))
+    .filter((m) => !forgottenMemory.includes(m.id))
+}
+
+/** At most 3, from the data, each with its action (same rules as the backend). */
+function mockRecommendations(): Recommendation[] {
+  const out: Recommendation[] = []
+  for (const s of db.subscriptions.filter((x) => !x.cancelled && x.daysSinceLastUse >= 60)) {
+    const rose = s.previousAmount && s.amount > s.previousAmount ? ` y subió de ${formatUSD(s.previousAmount)}` : ''
+    out.push({ id: `rec-sub-${s.id}`, title: `No usas ${s.name} hace ${s.daysSinceLastUse} días`, body: `Te cuesta ${formatUSD(s.amount)} al mes${rose}. Spike puede proponerte cancelarla; tú decides.`, cta: { label: 'Revisar suscripción', href: '/pets#suscripciones' } })
+  }
+  const goal = db.rules.piggie.emergencyGoal
+  const emergency = box('emergencias').amount
+  if (emergency < goal) {
+    out.push({ id: 'rec-emergencias', title: `Te faltan ${formatUSD(round(goal - emergency))} para tu fondo de emergencias`, body: 'Piggie lo llena antes de mover plata a rendimiento.', cta: { label: 'Ver cajitas', href: '/cajitas' } })
+  }
+  if (!db.rules.taxie.maxPerMonth) {
+    out.push({ id: 'rec-taxie-tope', title: 'Ponle un tope a Taxie', body: `Hoy separa el ${db.rules.taxie.percent}% de cada pago sin techo. Escribe una regla como "nunca más de $200 al mes".`, cta: { label: 'Crear regla', href: '/configuracion#regla' } })
+  }
+  return out.slice(0, 3)
+}
+
+/** Notices from the state, each with a button that leads to it. None moves money. */
+function mockNotifications(): AppNotification[] {
+  const pendingList = serializeProposals().filter((p) => p.status === 'pending' && !p.auditorBlocked)
+  const fx = mockFx()
+  const streak = mockStreak()
+  const fxPending = pendingList.some((p) => p.rule === 'FX_BUDGET')
+  const out: Omit<AppNotification, 'read'>[] = []
+  if (pendingList.length) {
+    out.push({ id: `propuestas-${pendingList.length}`, title: `Tienes ${pendingList.length} ${pendingList.length === 1 ? 'propuesta' : 'propuestas'} por aprobar`, body: 'Nada se mueve hasta que tú apruebes.', cta: { label: 'Revisar', href: '/#por-aprobar' } })
+  }
+  if (fx.better) {
+    out.push({ id: `fx-${new Date().toISOString().slice(0, 10)}`, title: 'Hoy tu dólar rinde más', body: `1 USD = ${fx.current} MXN, ${fx.diffPercent}% más que el promedio de 7 días (${fx.average7d}). Tasas simuladas.`, cta: { label: 'Ver propuesta', href: fxPending ? '/#por-aprobar' : '/#pesos' } })
+  }
+  // Same as the backend: bills in pesos due this week always get a reminder.
+  for (const b of LOCAL_BILLS) out.push({ id: `pago-${b.id}`, title: `${b.name} vence en ${b.dueInDays} días`, body: `Son ${mxn(b.amount)}. Spike revisa si te alcanzan los pesos.`, cta: { label: 'Ver mis pesos', href: '/#pesos' } })
+
+  if (!streak.doneThisQuincena && streak.daysLeft <= 3) {
+    out.push({ id: `racha-${streak.nextDeadline.slice(0, 10)}`, title: `Tu racha vence en ${streak.daysLeft} ${streak.daysLeft === 1 ? 'día' : 'días'}`, body: 'Separa impuestos o ahorra algo esta quincena para no perderla.', cta: { label: 'Ver mi racha', href: '/#racha' } })
+  }
+  const rec = mockRecommendations()[0]
+  if (rec) out.push(rec)
+  return out.map((n) => ({ ...n, read: readNotifications.includes(n.id) }))
 }

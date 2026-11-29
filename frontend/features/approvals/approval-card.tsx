@@ -120,6 +120,7 @@ function PendingState({ proposal, paused, petEnabled, onApprove, onReject }: App
 }
 
 function formatSnapshot(s: Snapshot) {
+  if (s.unit === 'mxn') return `${s.value.toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} MXN`
   return s.unit === 'usd' ? formatUSD(s.value) : `${s.value}`
 }
 
