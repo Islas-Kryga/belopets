@@ -26,7 +26,7 @@ export function BeloBotCard() {
           onClick={() => setOpen(true)}
           className="mt-auto inline-flex w-fit items-center gap-1 rounded-full bg-black/25 py-1.5 pr-2 pl-3 text-xs font-semibold text-white outline-none transition-colors hover:bg-black/35 focus-visible:ring-3 focus-visible:ring-primary"
         >
-          Ver a quién le pasé cada tarea
+          Ver tareas de tus pets
           <ChevronRight className="size-4" aria-hidden />
         </button>
       </HeroCard>

@@ -25,7 +25,7 @@ export function SimulateButton({ className }: { className?: string }) {
       }
     >
       <Play className="fill-current" aria-hidden />
-      Simular pago entrante
+      Simular pago<span className="hidden md:inline"> entrante</span>
     </Button>
   )
 }

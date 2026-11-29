@@ -56,15 +56,20 @@ export function TopBar() {
             </p>
           </div>
         </div>
-        <div className="flex items-center gap-2 md:gap-3">
-          <Chip className="font-medium text-muted-foreground" icon={<span aria-hidden className="size-1.5 rounded-full bg-warning" />}>
-            {session ? 'Dinero virtual' : 'Datos simulados'}
-          </Chip>
-          <AccountButton />
-          <NotificationBell />
-          <SimulateButton className="h-8 px-3 text-xs md:h-9 md:px-4 md:text-sm" />
-          <PauseAllButton className="ml-auto h-8 px-3 text-xs md:ml-0 md:h-9 md:px-4 md:text-sm" />
-          <InstallAppButton className="h-8 px-3 text-xs md:h-9 md:px-4 md:text-sm" />
+        {/* En el teléfono: chip, cuenta y campana arriba; Simular y Pausar abajo, mitad y mitad. */}
+        <div className="flex flex-wrap items-center gap-2 md:flex-nowrap md:gap-3">
+          <div className="flex w-full items-center gap-2 md:w-auto md:gap-3">
+            <Chip className="font-medium text-muted-foreground" icon={<span aria-hidden className="size-1.5 rounded-full bg-warning" />}>
+              {session ? 'Dinero virtual' : 'Datos simulados'}
+            </Chip>
+            <span className="ml-auto flex items-center gap-2 md:ml-0 md:gap-3">
+              <AccountButton />
+              <NotificationBell />
+            </span>
+          </div>
+          <SimulateButton className="h-10 min-w-0 flex-1 basis-[45%] px-3 text-sm md:h-9 md:flex-none md:basis-auto md:px-4" />
+          <PauseAllButton className="h-10 min-w-0 flex-1 basis-[45%] px-3 text-sm md:h-9 md:flex-none md:basis-auto md:px-4" />
+          <InstallAppButton className="h-10 px-3 text-sm md:h-9 md:px-4" />
         </div>
       </div>
     </header>
