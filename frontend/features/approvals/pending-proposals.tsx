@@ -2,10 +2,12 @@
 
 import { AnimatePresence } from 'framer-motion'
 import { toast } from 'sonner'
+import { useSWRConfig } from 'swr'
 import { ApprovalCard } from '@/features/approvals/approval-card'
 import { api, useAction, usePets, useProposals, useStatus } from '@/core/hooks/use-belopets'
 import { useNow } from '@/core/hooks/use-now'
 import { UNDO_WINDOW_MS } from '@/core/config'
+import type { ProposalWithBoxes } from '@/core/types'
 import { EmptyState, SectionHeader } from '@/components/common'
 
 export function PendingProposals() {
@@ -13,6 +15,9 @@ export function PendingProposals() {
   const { data: pets = [] } = usePets()
   const { data: status } = useStatus()
   const run = useAction()
+  const { mutate } = useSWRConfig()
+  // Approve / undo already return the updated boxes: show them at once, then everything revalidates.
+  const showBoxes = ({ boxes }: ProposalWithBoxes) => mutate('/boxes', boxes, { revalidate: false })
   const now = useNow()
 
   // Pending cards, plus approved ones while their "Deshacer" window is open.
@@ -57,9 +62,9 @@ export function PendingProposals() {
                 now={now}
                 paused={Boolean(status?.paused)}
                 petEnabled={pets.find((pet) => pet.type === p.petType)?.enabled ?? true}
-                onApprove={() => act(() => api.approve(p.id))}
+                onApprove={() => act(() => api.approve(p.id).then(showBoxes))}
                 onReject={() => act(() => api.reject(p.id), 'Rechazado. No se movió nada.')}
-                onUndo={() => act(() => api.undo(p.id), 'Deshecho. Todo volvió a como estaba.')}
+                onUndo={() => act(() => api.undo(p.id).then(showBoxes), 'Deshecho. Todo volvió a como estaba.')}
               />
             ))}
           </AnimatePresence>

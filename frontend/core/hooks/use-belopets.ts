@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback } from 'react'
+import { useCallback, useEffect } from 'react'
 import useSWR, { useSWRConfig } from 'swr'
 import { api, fetcher } from '@/core/api'
 import type { Box, CustomPet, Movement, Pet, PetTool, Proposal, RuleSet, Settings, Status, Subscription } from '@/core/types'
@@ -24,6 +24,49 @@ export function useTotalBalance() {
 export function usePendingCount() {
   const { data } = useProposals()
   return (data ?? []).filter((p) => p.status === 'pending').length
+}
+
+/** Newest `updatedAt` seen: the `?since=` cursor (ISO strings in UTC compare as text). */
+export const latestUpdate = (list: Proposal[]) => list.reduce((max, p) => (p.updatedAt > max ? p.updatedAt : max), '')
+
+/** Replaces changed proposals by id and appends new ones, in the backend's order (arrival, then priority). */
+export function mergeProposals(prev: Proposal[], changed: Proposal[]): Proposal[] {
+  const byId = new Map(prev.map((p) => [p.id, p]))
+  for (const p of changed) byId.set(p.id, p)
+  return [...byId.values()].sort((a, b) => a.createdAt.localeCompare(b.createdAt) || a.order - b.order)
+}
+
+/**
+ * Polls `GET /proposals?since=` every 2.5 s so proposals made or resolved elsewhere (another
+ * device, Belo Bot) show up without reloading. Only what changed comes back; when something did,
+ * boxes, movements and decisions are revalidated too. Mount once.
+ */
+export function useProposalPolling(intervalMs = 2500) {
+  const { mutate, cache } = useSWRConfig()
+  useEffect(() => {
+    let busy = false
+    const tick = async () => {
+      if (busy || document.hidden) return
+      busy = true
+      try {
+        const current = (cache.get('/proposals')?.data as Proposal[] | undefined) ?? []
+        const since = latestUpdate(current)
+        const changed = await api.getProposals(since || undefined)
+        if (!since) {
+          await mutate('/proposals', changed, { revalidate: false })
+        } else if (changed.length) {
+          await mutate('/proposals', (prev: Proposal[] = []) => mergeProposals(prev, changed), { revalidate: false })
+          await mutate((key) => key === '/boxes' || key === '/movements' || key === '/decisions')
+        }
+      } catch {
+        // ponytail: a failed poll just waits for the next tick; the screens show their own errors.
+      } finally {
+        busy = false
+      }
+    }
+    const id = setInterval(tick, intervalMs)
+    return () => clearInterval(id)
+  }, [cache, mutate, intervalMs])
 }
 
 /** Wraps a mutation so every resource is revalidated afterwards. */
