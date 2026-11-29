@@ -2,7 +2,7 @@
 
 import { Calculator } from 'lucide-react'
 import { motion, useReducedMotion } from 'framer-motion'
-import { Flame } from 'lucide-react'
+import { Flame, ShieldCheck } from 'lucide-react'
 import { formatUSDShort } from '@/core/format'
 import { PET_GRADIENTS, PET_IMAGES } from '@/core/pets'
 import type { WorkerPetType } from '@/core/types'
@@ -88,9 +88,10 @@ export function PetHeroCard({
       <p className="mt-0.5 text-xs font-medium text-white/70">
         {name} {mood}
       </p>
-      <Chip tone="glassDark" className="mt-auto max-w-full font-medium whitespace-normal text-left leading-snug">
-        {limit > 0 ? `Tope: ${formatUSDShort(limit)} por movimiento` : 'Solo lectura · no mueve dinero'}
-      </Chip>
+      <p className="mt-auto flex items-center gap-1.5 pt-3 text-xs font-semibold text-white/90">
+        <ShieldCheck className="size-3.5 shrink-0" aria-hidden />
+        {limit > 0 ? `Tope ${formatUSDShort(limit)} por movimiento` : 'Solo lectura · no mueve dinero'}
+      </p>
     </HeroCard>
   )
 }

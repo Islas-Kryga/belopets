@@ -1,6 +1,6 @@
 "use client";
 
-import { Lock, Pencil, Plus, Trash2 } from "lucide-react";
+import { Lock, Pencil, Plus, ShieldCheck, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Card, Chip, HeroCard, IconTile } from "@/components/common";
 import { Button } from "@/components/ui/button";
@@ -70,11 +70,12 @@ function CustomPetCard({ pet, paused, animDelay = 0 }: { pet: CustomPet; paused:
             {chosen.length === 1 ? "herramienta" : "herramientas"}
           </span>
         </p>
-        <Chip tone="glassDark" className="mt-auto max-w-full font-medium whitespace-normal text-left leading-snug">
+        <p className="mt-auto flex items-center gap-1.5 pt-3 text-xs font-semibold text-white/90">
+          <ShieldCheck className="size-3.5 shrink-0" aria-hidden />
           {pet.maxPerMove > 0
-            ? `Tope: ${formatUSDShort(pet.maxPerMove)} por movimiento`
+            ? `Tope ${formatUSDShort(pet.maxPerMove)} por movimiento`
             : "Solo lectura · no mueve dinero"}
-        </Chip>
+        </p>
       </HeroCard>
       <PetDetails
         can={chosen.map((t) => t.name)}
