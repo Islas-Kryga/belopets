@@ -39,7 +39,7 @@ export default function EntrarPage() {
     try {
       const { data, error } =
         mode === 'crear'
-          ? await auth.signUp({ email, password, options: { data: { name: name.trim() } } })
+          ? await auth.signUp({ email, password, options: { data: { name: name.trim() }, emailRedirectTo: `${window.location.origin}/entrar` } })
           : await auth.signInWithPassword({ email, password })
       if (error) throw error
       if (!data.session) {
