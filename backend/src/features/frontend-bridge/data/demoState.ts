@@ -24,7 +24,7 @@ export interface Pet {
     readonly can: readonly string[];
     readonly cannot: readonly string[];
     readonly maxPerMove: number;
-    readonly mode: PetMode;
+    mode: PetMode;
     enabled: boolean;
     readonly locked: boolean;
 }
@@ -71,6 +71,43 @@ export interface Subscription {
     chargesThisMonth: number;
     duplicateFrozen: boolean;
 }
+
+export interface RuleSet {
+    taxie: { percent: 10 | 15 | 20 | 25 };
+    piggie: { minFree: number; maxToYield: number; mode: PetMode };
+    spike: { duplicates: boolean; unused: boolean; unusual: boolean };
+}
+
+export interface Settings {
+    name: string;
+    belotag: string;
+}
+
+export interface CustomPet {
+    id: string;
+    name: string;
+    job: string;
+    icon: string;
+    tools: string[];
+    maxPerMove: number;
+    mode: PetMode;
+    enabled: boolean;
+    createdAt: string;
+}
+
+export interface Movement {
+    id: string;
+    actor: string;
+    title: string;
+    amount: number;
+    direction: "in" | "out" | "internal" | "none";
+    createdAt: string;
+    why: string;
+    status: "done" | "rejected";
+}
+
+const USDT_TO_LOCAL_RATE = 18.2;
+const USDT_TO_LOCAL_CURRENCY = "MXN";
 
 const PAYMENT_AMOUNT = 500;
 
@@ -138,6 +175,71 @@ const subscriptions: Subscription[] = [
     { id: "s-video", name: "Cine en casa", amount: 7.5, chargesThisMonth: 1, duplicateFrozen: false },
     { id: "s-nube", name: "Nube de fotos", amount: 2.99, chargesThisMonth: 1, duplicateFrozen: false },
 ];
+
+const rules: RuleSet = {
+    taxie: { percent: 15 },
+    piggie: { minFree: 300, maxToYield: 100, mode: "equilibrado" },
+    spike: { duplicates: true, unused: false, unusual: false },
+};
+
+const settings: Settings = { name: "Valeria", belotag: "$valeria" };
+
+const customPets: CustomPet[] = [];
+
+let movementCounter = 1;
+let customPetCounter = 1;
+
+const initialMovements = (): Movement[] => [
+    {
+        id: "m-income",
+        actor: "belo",
+        title: "Pago recibido",
+        amount: PAYMENT_AMOUNT,
+        direction: "in",
+        createdAt: new Date(Date.now() - 2 * 60000).toISOString(),
+        why: "Llegó tu pago de tu cliente. Belo Bot les pasó la tarea a tus pets.",
+        status: "done",
+    },
+    {
+        id: "m-past-musica-2",
+        actor: "spike",
+        title: "Música+ mensual · 2º cobro",
+        amount: 9.99,
+        direction: "out",
+        createdAt: new Date(Date.now() - 24 * 3600000).toISOString(),
+        why: "Mismo monto dos minutos después. Spike lo marcó como posible duplicado y te propone congelarlo.",
+        status: "done",
+    },
+    {
+        id: "m-past-spike-dup",
+        actor: "spike",
+        title: "Cobro duplicado de Nube de fotos · Rechazado por ti",
+        amount: 2.99,
+        direction: "out",
+        createdAt: new Date(Date.now() - 12 * 24 * 3600000).toISOString(),
+        why: "Spike propuso congelarlo, pero preferiste dejarlo pasar.",
+        status: "rejected",
+    },
+];
+
+let movements: Movement[] = initialMovements();
+
+function validAmount(amount: unknown, max?: number): number {
+    const n = round(Number(amount));
+    if (!Number.isFinite(n) || n <= 0) throw new Error("Escribe un monto mayor a 0.");
+    if (max !== undefined && n > max) throw new Error("No te alcanza el saldo libre para ese monto.");
+    return n;
+}
+
+function addMovement(m: Omit<Movement, "id" | "createdAt">): Movement {
+    const movement: Movement = {
+        ...m,
+        id: `m-${movementCounter++}`,
+        createdAt: new Date().toISOString(),
+    };
+    movements.unshift(movement);
+    return movement;
+}
 
 interface ProposalState {
     status: Proposal["status"];
@@ -276,13 +378,26 @@ export const demoState = {
         return { ...p, auditorBlocked: auditorCheck(p) };
     },
     approveProposal: (id: string): Proposal | null => {
+        if (paused) throw new Error("Tus pets están en pausa.");
         const p = demoState.findProposal(id);
-        if (!p || p.status !== "pending") return p;
+        if (!p) return null;
+        if (p.status !== "pending") throw new Error("Esta propuesta ya no está pendiente.");
+        const pet = pets.find((item) => item.type === p.petType);
+        if (!pet?.enabled) throw new Error(`${pet?.name ?? "Ese pet"} está apagado.`);
+        if (p.auditorBlocked) throw new Error(p.auditorBlocked);
         const state = proposalStates[p.petType];
         state.status = "approved";
         state.approvedAt = new Date().toISOString();
         state.appliedAmount = p.amount;
         applyEffect(p, 1);
+        addMovement({
+            actor: p.petType,
+            title: p.doneTitle,
+            amount: p.amount,
+            direction: "internal",
+            why: p.doneWhy,
+            status: "done",
+        });
         return demoState.findProposal(id);
     },
     rejectProposal: (id: string): Proposal | null => {
@@ -305,4 +420,139 @@ export const demoState = {
     },
     getBoxes: (): Box[] => boxes,
     getSubscriptions: (): Subscription[] => subscriptions,
+    getRules: (): RuleSet => rules,
+    updateRules: (body: { petType?: string; rules?: Record<string, unknown> }): RuleSet => {
+        const petType = body?.petType;
+        if (!body || petType === undefined || !(petType in rules)) throw new Error("Regla no válida.");
+        const key = petType as keyof RuleSet;
+        Object.assign(rules[key], body.rules ?? {});
+        if (key === "piggie" && typeof (body.rules as { mode?: unknown } | undefined)?.mode === "string") {
+            const piggie = pets.find((p) => p.type === "piggie");
+            if (piggie) piggie.mode = (body.rules as { mode: PetMode }).mode;
+        }
+        return rules;
+    },
+    getMovements: (): Movement[] => movements,
+    getSettings: (): Settings => settings,
+    updateSettings: (body: Partial<Settings>): Settings => {
+        if (typeof body?.name === "string" && body.name.trim()) settings.name = body.name.trim();
+        // El belotag es de solo lectura: nunca se cambia.
+        return settings;
+    },
+    getCustomPets: (): CustomPet[] => customPets,
+    createCustomPet: (
+        body: { name?: unknown; job?: unknown; icon?: unknown; tools?: unknown; maxPerMove?: unknown; mode?: unknown },
+        validToolIds: readonly string[],
+    ): CustomPet => {
+        const name = typeof body?.name === "string" ? body.name.trim() : "";
+        if (!name) throw new Error("Ponle un nombre a tu Belopet.");
+        if (!Array.isArray(body?.tools) || body.tools.length === 0) throw new Error("Elige al menos una herramienta.");
+        if (body.tools.some((t) => typeof t !== "string" || !validToolIds.includes(t))) {
+            throw new Error("Hay herramientas que no existen.");
+        }
+        const custom: CustomPet = {
+            id: `cp-${customPetCounter++}`,
+            name,
+            job: typeof body.job === "string" && body.job.trim() ? body.job.trim() : "Mi Belopet",
+            icon: typeof body.icon === "string" ? body.icon : "",
+            tools: body.tools as string[],
+            maxPerMove: Math.max(0, Math.round(Number(body.maxPerMove) || 0)),
+            mode: body.mode === "equilibrado" || body.mode === "intenso" ? body.mode : "cauteloso",
+            enabled: true,
+            createdAt: new Date().toISOString(),
+        };
+        customPets.push(custom);
+        return custom;
+    },
+    updateCustomPet: (
+        id: string,
+        body: { name?: unknown; job?: unknown; icon?: unknown; tools?: unknown; maxPerMove?: unknown; mode?: unknown },
+        validToolIds: readonly string[],
+    ): CustomPet | null => {
+        const c = customPets.find((p) => p.id === id);
+        if (!c) return null;
+        if (body?.name !== undefined) {
+            const name = typeof body.name === "string" ? body.name.trim() : "";
+            if (!name) throw new Error("Ponle un nombre a tu Belopet.");
+            c.name = name;
+        }
+        if (body?.tools !== undefined) {
+            if (!Array.isArray(body.tools) || body.tools.length === 0) throw new Error("Elige al menos una herramienta.");
+            if (body.tools.some((t) => typeof t !== "string" || !validToolIds.includes(t))) {
+                throw new Error("Hay herramientas que no existen.");
+            }
+            c.tools = body.tools as string[];
+        }
+        if (body?.job !== undefined) c.job = typeof body.job === "string" && body.job.trim() ? body.job.trim() : "Mi Belopet";
+        if (typeof body?.icon === "string" && body.icon) c.icon = body.icon;
+        if (typeof body?.maxPerMove === "number") c.maxPerMove = Math.max(0, Math.round(body.maxPerMove));
+        if (body?.mode === "cauteloso" || body?.mode === "equilibrado" || body?.mode === "intenso") c.mode = body.mode;
+        return c;
+    },
+    deleteCustomPet: (id: string): { ok: boolean } => {
+        const index = customPets.findIndex((p) => p.id === id);
+        if (index >= 0) customPets.splice(index, 1);
+        return { ok: true };
+    },
+    toggleCustomPet: (id: string): CustomPet | null => {
+        const c = customPets.find((p) => p.id === id);
+        if (!c) return null;
+        c.enabled = !c.enabled;
+        return c;
+    },
+    deposit: (amount: unknown): Movement => {
+        const valid = validAmount(amount);
+        box("disponible").amount = round(box("disponible").amount + valid);
+        return addMovement({
+            actor: "user",
+            title: "Ingreso a tu cuenta",
+            amount: valid,
+            direction: "in",
+            why: "Ingresaste dinero. Tus pets lo revisarán y te propondrán qué hacer, sin mover nada sin tu sí.",
+            status: "done",
+        });
+    },
+    send: (to: unknown, amount: unknown): Movement => {
+        const dest = typeof to === "string" ? to.trim() : "";
+        if (!dest) throw new Error("¿A quién se lo envías? Escribe su $belotag.");
+        const valid = validAmount(amount, box("disponible").amount);
+        box("disponible").amount = round(box("disponible").amount - valid);
+        return addMovement({
+            actor: "user",
+            title: `Envío a ${dest}`,
+            amount: valid,
+            direction: "out",
+            why: "Lo enviaste tú. Los pets nunca envían dinero a otras cuentas.",
+            status: "done",
+        });
+    },
+    convert: (amount: unknown): Movement => {
+        const valid = validAmount(amount, box("disponible").amount);
+        const local = round(valid * USDT_TO_LOCAL_RATE);
+        box("disponible").amount = round(box("disponible").amount - valid);
+        return addMovement({
+            actor: "user",
+            title: `Convertiste a ${USDT_TO_LOCAL_CURRENCY}`,
+            amount: valid,
+            direction: "out",
+            why: `Cambiaste ${valid} USD₮ por ${local.toLocaleString("es-MX", { minimumFractionDigits: 2 })} ${USDT_TO_LOCAL_CURRENCY} (tasa simulada ${USDT_TO_LOCAL_RATE}).`,
+            status: "done",
+        });
+    },
+    simulateIncome: (): { ok: boolean } => {
+        // Reinicia el demo como si llegara un pago nuevo; conserva reglas,
+        // pets, configuración y pets personalizados (igual que el mock).
+        (["taxie", "piggie", "spike"] as const).forEach((type) => {
+            proposalStates[type] = { status: "pending", approvedAt: null, appliedAmount: 0 };
+        });
+        box("disponible").amount = PAYMENT_AMOUNT;
+        box("impuestos").amount = 108;
+        box("rendimiento").amount = 150;
+        subscriptions.forEach((s) => {
+            s.chargesThisMonth = s.id === "s-musica" ? 2 : 1;
+            s.duplicateFrozen = false;
+        });
+        movements = initialMovements();
+        return { ok: true };
+    },
 };

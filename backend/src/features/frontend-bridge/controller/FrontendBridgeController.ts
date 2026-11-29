@@ -46,12 +46,16 @@ export class FrontendBridgeController {
     };
 
     public approveProposal = (req: Request, res: Response): void => {
-        const proposal = demoState.approveProposal(req.params.id as string);
-        if (!proposal) {
-            res.status(404).json({ message: "No encontramos esa propuesta." });
-            return;
+        try {
+            const proposal = demoState.approveProposal(req.params.id as string);
+            if (!proposal) {
+                res.status(404).json({ message: "No encontramos esa propuesta." });
+                return;
+            }
+            res.json(proposal);
+        } catch (error) {
+            res.status(400).json({ message: error instanceof Error ? error.message : "No se pudo aprobar." });
         }
-        res.json(proposal);
     };
 
     public rejectProposal = (req: Request, res: Response): void => {
@@ -83,5 +87,110 @@ export class FrontendBridgeController {
             return;
         }
         res.json(demoState.setPaused(paused));
+    };
+
+    public getRules = (_req: Request, res: Response): void => {
+        res.json(demoState.getRules());
+    };
+
+    public updateRules = (req: Request, res: Response): void => {
+        try {
+            res.json(demoState.updateRules(req.body as { petType?: string; rules?: Record<string, unknown> }));
+        } catch (error) {
+            res.status(400).json({ message: error instanceof Error ? error.message : "Regla no válida." });
+        }
+    };
+
+    public getBoxes = (_req: Request, res: Response): void => {
+        res.json(demoState.getBoxes());
+    };
+
+    public getSubscriptions = (_req: Request, res: Response): void => {
+        res.json(demoState.getSubscriptions());
+    };
+
+    public getMovements = (_req: Request, res: Response): void => {
+        res.json(demoState.getMovements());
+    };
+
+    public getSettings = (_req: Request, res: Response): void => {
+        res.json(demoState.getSettings());
+    };
+
+    public updateSettings = (req: Request, res: Response): void => {
+        res.json(demoState.updateSettings(req.body as { name?: string; belotag?: string }));
+    };
+
+    public getCustomPets = (_req: Request, res: Response): void => {
+        res.json(demoState.getCustomPets());
+    };
+
+    public createCustomPet = (req: Request, res: Response): void => {
+        try {
+            const validToolIds = getAvailableTools().map((tool) => tool.id);
+            res.status(201).json(demoState.createCustomPet(req.body as Record<string, unknown>, validToolIds));
+        } catch (error) {
+            res.status(400).json({ message: error instanceof Error ? error.message : "No se pudo crear el pet." });
+        }
+    };
+
+    public updateCustomPet = (req: Request, res: Response): void => {
+        try {
+            const validToolIds = getAvailableTools().map((tool) => tool.id);
+            const custom = demoState.updateCustomPet(
+                req.params.id as string,
+                req.body as Record<string, unknown>,
+                validToolIds,
+            );
+            if (!custom) {
+                res.status(404).json({ message: "No encontramos ese pet." });
+                return;
+            }
+            res.json(custom);
+        } catch (error) {
+            res.status(400).json({ message: error instanceof Error ? error.message : "No se pudo actualizar el pet." });
+        }
+    };
+
+    public deleteCustomPet = (req: Request, res: Response): void => {
+        res.json(demoState.deleteCustomPet(req.params.id as string));
+    };
+
+    public toggleCustomPet = (req: Request, res: Response): void => {
+        const custom = demoState.toggleCustomPet(req.params.id as string);
+        if (!custom) {
+            res.status(404).json({ message: "No encontramos ese pet." });
+            return;
+        }
+        res.json(custom);
+    };
+
+    public deposit = (req: Request, res: Response): void => {
+        try {
+            res.json(demoState.deposit((req.body as { amount?: unknown } | undefined)?.amount));
+        } catch (error) {
+            res.status(400).json({ message: error instanceof Error ? error.message : "Monto no válido." });
+        }
+    };
+
+    public send = (req: Request, res: Response): void => {
+        try {
+            const body = req.body as { to?: unknown; amount?: unknown } | undefined;
+            res.json(demoState.send(body?.to, body?.amount));
+        } catch (error) {
+            res.status(400).json({ message: error instanceof Error ? error.message : "No se pudo enviar." });
+        }
+    };
+
+    public convert = (req: Request, res: Response): void => {
+        try {
+            res.json(demoState.convert((req.body as { amount?: unknown } | undefined)?.amount));
+        } catch (error) {
+            res.status(400).json({ message: error instanceof Error ? error.message : "No se pudo convertir." });
+        }
+    };
+
+    public simulateIncome = (_req: Request, res: Response): void => {
+        res.json(demoState.simulateIncome());
     };
 }

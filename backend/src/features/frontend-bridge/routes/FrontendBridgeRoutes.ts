@@ -32,5 +32,21 @@ export class FrontendBridgeRoutes {
         this.router.post("/proposals/:id/undo", this.controller.undoProposal);
         this.router.get("/status", this.controller.getStatus);
         this.router.post("/pause-all", this.controller.pauseAll);
+        this.router.get("/rules", this.controller.getRules);
+        this.router.post("/rules", this.controller.updateRules);
+        this.router.get("/boxes", this.controller.getBoxes);
+        this.router.get("/subscriptions", this.controller.getSubscriptions);
+        this.router.get("/movements", this.controller.getMovements);
+        this.router.get("/settings", this.controller.getSettings);
+        this.router.patch("/settings", this.controller.updateSettings);
+        this.router.get("/custom-pets", this.controller.getCustomPets);
+        this.router.post("/custom-pets", this.controller.createCustomPet);
+        this.router.patch("/custom-pets/:id", this.controller.updateCustomPet);
+        this.router.delete("/custom-pets/:id", this.controller.deleteCustomPet);
+        this.router.post("/custom-pets/:id/toggle", this.controller.toggleCustomPet);
+        this.router.post("/simulate/income", this.controller.simulateIncome);
+        this.router.post("/wallet/deposit", this.controller.deposit);
+        this.router.post("/wallet/send", this.controller.send);
+        this.router.post("/wallet/convert", this.controller.convert);
     }
 }
