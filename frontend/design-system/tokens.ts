@@ -2,6 +2,8 @@
  * Belopets Design System — tokens for TypeScript (inline styles, charts, gradients).
  * Same values as design-system/tokens.css. Prefer Tailwind classes; use these only
  * where a class can't reach (style={{}}, SVG, canvas, framer-motion).
+ * Canonical doc: DESIGN.md at the repo root (Google design.md format).
+ * `colors` = dark theme (default). `colorsLight` = light theme.
  */
 
 export const palette = {
@@ -39,6 +41,24 @@ export const colors = {
   warning: palette.yellow[400],
 } as const
 
+/** Light theme — same keys as `colors`, values from the `:root` block in tokens.css. */
+export const colorsLight = {
+  background: '#F2F5F3',
+  card: '#FFFFFF',
+  tile: '#E9EFEB',
+  border: '#D9E0DC',
+  text: palette.neutral[950],
+  textSecondary: '#5B6660',
+  textTertiary: '#9AA5A0',
+  primary: '#0E7A55',
+  primaryForeground: palette.neutral[0],
+  brand: palette.violet[600],
+  brandDark: palette.violet[700],
+  success: '#0E7A55',
+  danger: palette.red[500],
+  warning: palette.yellow[400],
+} as const
+
 /**
  * Icon style for every agent/pet image. Change this one value to switch the whole app:
  * 'outline' = white line art (SVG) · 'flat' = simple 2D color (SVG) · '3d' = Fluent 3D (PNG)
@@ -54,6 +74,7 @@ export const agents = {
   spike: { color: '#14B8A6', gradient: ['#2DD4BF', '#0F766E'], image: agentIcon('spike') },
   taxie: { color: '#FB923C', gradient: ['#FDBA74', '#EA580C'], image: agentIcon('taxie') },
   auditor: { color: '#A78BFA', gradient: ['#A78BFA', '#6D28D9'], image: agentIcon('auditor') },
+  pulpi: { color: '#0EA5E9', gradient: ['#38BDF8', '#0369A1'], image: agentIcon('pulpi') },
   belo: { color: palette.violet[600], gradient: [palette.violet[500], palette.violet[600]], image: agentIcon('belo') },
   user: { color: palette.neutral[400], gradient: [palette.neutral[600], palette.neutral[800]], image: agentIcon('user') },
 } as const satisfies Record<string, { color: string; gradient: readonly [string, string]; image: string }>

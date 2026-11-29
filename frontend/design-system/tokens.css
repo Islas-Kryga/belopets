@@ -37,8 +37,74 @@
   --pet-auditor-text: #b4a7e0;
 }
 
-/* 2. Semantic tokens — what components use. belo is dark-only, so both scopes share them. */
-:root,
+/* 2. Semantic tokens — what components use. Light theme lives in :root; the dark theme in .dark (wins when present). */
+:root {
+  color-scheme: light;
+
+  /* surfaces */
+  --background: #f2f5f3;
+  --card: #ffffff;
+  --tile: #e9efeb;
+  --border: #d9e0dc;
+  --input: #d9e0dc;
+  --popover: #ffffff;
+
+  /* text */
+  --foreground: #0b0b0b;
+  --card-foreground: #0b0b0b;
+  --popover-foreground: #0b0b0b;
+  --muted-foreground: #5b6660;
+  --tertiary: #9aa5a0;
+
+  /* primary = belo green: main CTA, links, active nav, positive amounts */
+  --primary: #0e7a55;
+  --primary-hover: #0b6b4a;
+  --primary-foreground: #ffffff;
+
+  /* secondary = light pill with border */
+  --secondary: #e9efeb;
+  --secondary-foreground: #0b0b0b;
+  --muted: #e9efeb;
+  --accent: #e9efeb;
+  --accent-foreground: #0b0b0b;
+
+  /* brand = belo violet: Belo Bot, hero cards, illustrations */
+  --brand: var(--violet-600);
+  --brand-dark: var(--violet-700);
+  --brand-foreground: #ffffff;
+
+  /* status */
+  --success: #0e7a55;
+  --danger: var(--red-500);
+  --destructive: var(--red-500);
+  --warning: var(--yellow-400);
+  --warning-foreground: var(--neutral-950);
+
+  --ring: #0e7a55;
+  --radius: 0.75rem;
+
+  --chart-1: #0e7a55;
+  --chart-2: var(--pet-taxie);
+  --chart-3: var(--pet-piggie);
+  --chart-4: var(--pet-spike);
+  --chart-5: var(--pet-auditor);
+
+  --sidebar: #ffffff;
+  --sidebar-foreground: #0b0b0b;
+  --sidebar-primary: #0e7a55;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #e9efeb;
+  --sidebar-accent-foreground: #0b0b0b;
+  --sidebar-border: #d9e0dc;
+  --sidebar-ring: #0e7a55;
+
+  /* motion */
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-fast: 150ms;
+  --duration-base: 300ms;
+  --duration-slow: 700ms;
+}
+
 .dark {
   color-scheme: dark;
 
