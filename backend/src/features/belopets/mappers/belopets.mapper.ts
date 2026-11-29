@@ -7,7 +7,7 @@ import type {
     PetResponseDTO,
     ProposalResponseDTO,
 } from "../dto/index.js";
-import { BOX_GOALS, PET_CATALOG } from "../engine/catalog.js";
+import { BOX_GOALS, PET_CATALOG, PET_DEFAULTS } from "../engine/catalog.js";
 import type { BoxId, CustomPet, PetConfig, PetType, Proposal } from "../types/index.js";
 
 const ACTORS: readonly string[] = ["piggie", "spike", "taxie", "auditor", "pulpi", "belo"];
@@ -32,6 +32,7 @@ export class BelopetsMapper {
             maxPerMove: config.maxPerMove,
             dailyCap: config.dailyCap,
             tools: config.tools,
+            allowedTools: PET_DEFAULTS[config.type].tools,
             mode: config.mode,
             enabled: config.enabled,
             locked: info.locked,

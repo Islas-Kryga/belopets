@@ -12,6 +12,8 @@ export interface PetResponseDTO {
     readonly dailyCap: number;
     /** Herramientas que puede usar; el Auditor bloquea cualquier otra. */
     readonly tools: readonly string[];
+    /** Herramientas de su catálogo: las únicas que se le pueden dar. */
+    readonly allowedTools: readonly string[];
     readonly mode: PetMode;
     readonly enabled: boolean;
     readonly locked: boolean;
