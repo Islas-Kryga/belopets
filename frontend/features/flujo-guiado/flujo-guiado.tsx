@@ -4,6 +4,7 @@ import { Calculator, Check, ChevronLeft, PiggyBank, ShieldCheck } from 'lucide-r
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 import { toast } from 'sonner'
+import { useSWRConfig } from 'swr'
 import { Button } from '@/components/ui/button'
 import { ApprovalCard } from '@/features/approvals/approval-card'
 import { api, useAction, usePets, useProposals, useStatus } from '@/core/hooks/use-belopets'
@@ -11,7 +12,7 @@ import { useNow } from '@/core/hooks/use-now'
 import { ACTOR_NAMES } from '@/core/pets'
 import type { WorkerPetType } from '@/core/types'
 import { cn } from '@/lib/utils'
-import { Chip, EmptyState, IconTile, SectionHeader } from '@/components/common'
+import { Chip, IconTile, SectionHeader } from '@/components/common'
 
 const STEPS = ['Cuéntale a Pupi', 'Tus pets se encargan', 'Revisa y aprueba'] as const
 
@@ -50,10 +51,15 @@ export function FlujoGuiado() {
   const { data: proposals = [] } = useProposals()
   const { data: pets = [] } = usePets()
   const { data: status } = useStatus()
+  const { mutate } = useSWRConfig()
   const run = useAction()
   const now = useNow()
 
-  const proposal = goal ? proposals.find((p) => p.petType === goal) : undefined
+  // Siempre la propuesta pendiente del pet elegido; si ya no hay pendiente, la
+  // última decidida (para mostrar el "Hecho" con Deshacer). Antes se tomaba la
+  // primera de la lista y el flujo se atoraba en "Ya decidiste".
+  const goalProposals = goal ? proposals.filter((p) => p.petType === goal) : []
+  const proposal = goalProposals.find((p) => p.status === 'pending') ?? goalProposals[0]
   const decided = proposal?.status === 'approved'
 
   const act = (fn: () => Promise<unknown>, ok?: string) =>
@@ -197,11 +203,16 @@ export function FlujoGuiado() {
               </Button>
             </>
           ) : decided && proposal ? (
-            <div className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-5">
-              <p className="flex items-center gap-2 text-base font-semibold">
-                <Check className="size-5 text-primary" aria-hidden /> {proposal.doneTitle}
-              </p>
-              <p className="text-sm leading-relaxed text-muted-foreground">{proposal.doneWhy}</p>
+            <>
+              <ApprovalCard
+                proposal={proposal}
+                now={now}
+                paused={Boolean(status?.paused)}
+                petEnabled={pets.find((pet) => pet.type === goal)?.enabled ?? true}
+                onApprove={() => act(() => api.approve(proposal.id))}
+                onReject={() => act(() => api.reject(proposal.id), 'Rechazado. No se movió nada.')}
+                onUndo={() => act(() => api.undo(proposal.id), 'Deshecho. Todo volvió a como estaba.')}
+              />
               <div className="flex gap-2">
                 <Button className="h-12 flex-1" onClick={() => router.push('/')}>
                   Volver a Cartera
@@ -210,11 +221,32 @@ export function FlujoGuiado() {
                   Ver historial
                 </Button>
               </div>
-            </div>
+            </>
           ) : (
             <>
-              <EmptyState>Ya decidiste esta propuesta. Empieza otro pedido cuando quieras.</EmptyState>
+              <div className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-5">
+                <p className="text-base font-semibold">Tus pets ya revisaron todo</p>
+                <p className="text-sm leading-relaxed text-muted-foreground">
+                  Por aquí no hay nada nuevo que proponerte. Simula un pago entrante y tus pets te proponen de nuevo
+                  en seguida.
+                </p>
+                <Button
+                  className="h-12"
+                  onClick={() =>
+                    act(async () => {
+                      await api.simulateIncome()
+                      await mutate((key) => typeof key === 'string' && key.startsWith('/'))
+                    }, 'Listo. Tus pets ya tienen un pago nuevo para repartir.')
+                  }
+                >
+                  Simular pago entrante
+                </Button>
+                <Button variant="outline" className="h-12" onClick={() => router.push('/chat')}>
+                  Ir al Chat
+                </Button>
+              </div>
               <Button
+                variant="outline"
                 className="h-12"
                 onClick={() => {
                   setGoal(null)

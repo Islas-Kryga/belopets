@@ -10,7 +10,7 @@ const SIZES = {
   xl: 'size-16 rounded-2xl p-2.5',
 } as const
 
-/** A dark rounded tile holding a 3D icon, like belo's shortcut tiles. Pets without an image file (Pulpi) use a lucide icon. */
+/** A dark rounded tile holding a 3D icon, like belo's shortcut tiles. Pets without an image file (Pupi) use a lucide icon. */
 export function IconTile({
   icon,
   size = 'md',

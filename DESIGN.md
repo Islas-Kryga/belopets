@@ -178,7 +178,7 @@ The palette is dark-first with a single mint accent. The light theme keeps the s
 
 **Light theme.** Background `#F2F5F3`, cards white `#FFFFFF`, tiles `#E9EFEB`, borders `#D9E0DC`. Text `#0B0B0B`, secondary `#5B6660`, tertiary `#9AA5A0`. Primary becomes Belo green `#0E7A55` (hover `#0B6B4A`, text on it white) and success follows it. Brand violet, danger and warning stay the same. The theme is switched with `next-themes` (Claro/Oscuro in Configuración); `.dark` wins when present.
 
-**One fixed color per pet — never change them.** Piggie (ahorro) pink `#F472B6` to `#BE185D`. Spike (presupuesto) teal `#14B8A6` (`#2DD4BF` to `#0F766E`). Taxie (impuestos) orange `#FB923C` (`#FDBA74` to `#EA580C`). Auditor (revisa todo) violet `#A78BFA`. Pulpi (contabilidad, read-only) blue `#0EA5E9` (`#38BDF8` to `#0369A1`). Pet gradients always go from the light tone (top-left) to the dark tone (bottom-right).
+**One fixed color per pet — never change them.** Piggie (ahorro) pink `#F472B6` to `#BE185D`. Spike (presupuesto) teal `#14B8A6` (`#2DD4BF` to `#0F766E`). Taxie (impuestos) orange `#FB923C` (`#FDBA74` to `#EA580C`). Auditor (revisa todo) violet `#A78BFA`. Pupi (contabilidad, read-only) blue `#0EA5E9` (`#38BDF8` to `#0369A1`). Pet gradients always go from the light tone (top-left) to the dark tone (bottom-right).
 
 **Rules.** Never use the raw palette variables (`--neutral-*`, `--mint-*`, `--violet-*`, `--pet-*`) directly in components; always use the semantic tokens (`--background`, `--card`, `--primary`, `--brand`, `--color-piggie`, …). One accent only: mint in dark mode, Belo green in light mode. Violet is the brand color for Belo Bot, not a second accent.
 

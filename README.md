@@ -30,7 +30,7 @@ rendimiento → **Spike** detecta una suscripción cobrada dos veces → cierras
 | 🐷 **Piggie** — Ahorro y rendimiento | Ahorra por ti con reglas y pone ese ahorro a generar rendimiento (MEXt 4.50%) | Nunca mueve más de tu tope por movimiento |
 | 🐶 **Spike** — Protege tu presupuesto | Vigila suscripciones y compras: detecta lo que no usas y frena lo que rompe tu presupuesto | Nunca cancela nada sin tu sí |
 | 🐱 **Taxie** — Contador freelancer | Cuando te pagan, separa impuestos (15%) y deja el resto libre | Nunca toca tu dinero libre |
-| 🐙 **Pulpi** — Contabilidad | Organiza movimientos y resúmenes contables | Solo lectura: no mueve dinero |
+| 🐙 **Pupi** — Contabilidad | Organiza movimientos y resúmenes contables | Solo lectura: no mueve dinero |
 | 🦉 **Auditor** — Revisa todo | Revisa cada propuesta antes de que llegue al usuario | Siempre activo, no se puede apagar |
 
 Y **Pupi**, el Belo Bot que orquesta a todos y te habla en el chat.

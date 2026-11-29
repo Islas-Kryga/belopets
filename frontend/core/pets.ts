@@ -18,7 +18,7 @@ export const ACTOR_NAMES: Record<ActorType, string> = {
   spike: 'Spike',
   taxie: 'Taxie',
   auditor: 'Auditor',
-  pulpi: 'Pulpi',
+  pulpi: 'Pupi',
   belo: 'Belo Bot',
   user: 'Tú',
 }

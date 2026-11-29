@@ -68,6 +68,8 @@ function templateDebate(t: Totals, percent: number, unit: Unit = "mes"): Line[] 
 }
 
 /** Acepta lo del LLM solo si cada cifra que escribe es una de las calculadas. */
+const LEAKED_KEYS = /\b(tasaAnual|taxiePercent|taxesSaved|yieldMoved|yieldEarnedEstimate|subscriptionsSaved)\b/;
+const CAMEL_CASE = /\b(?!MEXt\b)[a-z]+[A-Z][a-zA-Z]*\b/;
 export function validDebate(raw: unknown, allowed: ReadonlySet<string>): Line[] | null {
     const lines = (raw as { lines?: unknown } | null)?.lines;
     if (!Array.isArray(lines) || lines.length < 2 || lines.length > 6) return null;
@@ -76,6 +78,9 @@ export function validDebate(raw: unknown, allowed: ReadonlySet<string>): Line[] 
         if (typeof l.petType !== "string" || !PETS.has(l.petType) || typeof l.line !== "string") return null;
         const line = l.line.trim();
         if (!line || line.length > 200) return null;
+        // El modelo a veces repite los nombres internos de los campos ("tasaAnual",
+        // "taxesSaved"...): eso nunca se muestra al usuario, se cae a las plantillas.
+        if (LEAKED_KEYS.test(line) || CAMEL_CASE.test(line)) return null;
         const figures = line.match(/\$\s?\d{1,3}(?:,\d{3})*(?:\.\d+)?|\d+(?:[.,]\d+)?\s?%/g) ?? [];
         if (figures.some((x) => !allowed.has(x.replace(/\s/g, "")))) return null;
         out.push({ petType: l.petType as Line["petType"], line });
@@ -98,14 +103,21 @@ async function buildReport(
         .filter((m) => m.status === "done" && inMonth(m.createdAt));
     const approved = state.proposals.filter((p) => p.status === "approved" && p.approvedAt && inMonth(p.approvedAt));
     const byRule = (...rules: RuleId[]) => sum(approved.filter((p) => rules.includes(p.rule)).map((p) => p.amount));
-    const { rendimiento } = balancesOf(await loadBoxAccounts(userId));
+    const boxes = balancesOf(await loadBoxAccounts(userId));
 
+    // Cuenta nueva (demo): sin movimientos ni propuestas el reporte salía todo en $0
+    // aunque las cajitas ya muestran el mes sembrado. En ese caso el mes ES la siembra:
+    // entró el pago, Taxie separó lo de impuestos y Piggie puso a rendir.
+    const seeded =
+        movements.length === 0 &&
+        approved.length === 0 &&
+        (boxes.disponible > 0 || boxes.impuestos > 0 || boxes.rendimiento > 0);
     const totals: Totals = {
-        in: sum(movements.filter((m) => m.direction === "in").map((m) => m.amount)),
+        in: seeded ? boxes.disponible : sum(movements.filter((m) => m.direction === "in").map((m) => m.amount)),
         out: sum(movements.filter((m) => m.direction === "out").map((m) => m.amount)),
-        taxesSaved: byRule("TAX_SPLIT"),
-        yieldMoved: byRule("IDLE_SWEEP"),
-        yieldEarnedEstimate: round2(unit === "mes" ? (rendimiento * YIELD_RATE) / 12 : (rendimiento * YIELD_RATE * 7) / 365),
+        taxesSaved: seeded ? boxes.impuestos : byRule("TAX_SPLIT"),
+        yieldMoved: seeded ? boxes.rendimiento : byRule("IDLE_SWEEP"),
+        yieldEarnedEstimate: round2(unit === "mes" ? (boxes.rendimiento * YIELD_RATE) / 12 : (boxes.rendimiento * YIELD_RATE * 7) / 365),
         subscriptionsSaved: byRule("DUPLICATE_SUB", "UNUSED_SUB"),
     };
 
@@ -117,14 +129,24 @@ async function buildReport(
     ];
 
     const percent = state.rules.taxie.percent;
-    const figures = { ...totals, taxiePercent: `${percent}%`, tasaAnual: "4.50%" };
     const allowed = new Set([
         ...[totals.in, totals.out, totals.taxesSaved, totals.yieldMoved, totals.yieldEarnedEstimate, totals.subscriptionsSaved].map(f),
         `${percent}%`,
         "4.50%",
         "4.5%",
     ]);
-    const facts = Object.fromEntries(Object.entries(figures).map(([k, v]) => [k, typeof v === "number" ? f(v) : v]));
+    // Al LLM se le mandan etiquetas en español, nunca los nombres internos de los
+    // campos: antes el modelo repetía "tasaAnual" o "taxesSaved" tal cual en el debate.
+    const facts = {
+        Entraron: f(totals.in),
+        Salieron: f(totals.out),
+        "Separado para impuestos": f(totals.taxesSaved),
+        "Puesto a rendir": f(totals.yieldMoved),
+        "Rendimiento estimado": f(totals.yieldEarnedEstimate),
+        "Frenado en suscripciones": f(totals.subscriptionsSaved),
+        "Porcentaje que Taxie aparta": `${percent}%`,
+        "Tasa anual de rendimiento": "4.50%",
+    };
     const llm = await geminiJson<{ lines: unknown }>({ system: system(unit), user: JSON.stringify(facts), schema: SCHEMA, timeoutMs: 6_000 });
     const fromLlm = validDebate(llm, allowed);
 

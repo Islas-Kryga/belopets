@@ -50,7 +50,7 @@ const MONTHS = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 
 const YIELD_RATE = 0.045
 const GLOBAL_CAPS = { perMove: 500, perDay: 1000 }
 const PROPOSAL_TTL_MS = 24 * 60 * 60 * 1000
-/** Pulpi is read-only: it never proposes, so it has no rule or money tool. */
+/** Pupi is read-only: it never proposes, so it has no rule or money tool. */
 type ProposingPet = Exclude<WorkerPetType, 'pulpi'>
 const RULE_OF: Record<ProposingPet, Proposal['rule']> = { taxie: 'TAX_SPLIT', piggie: 'IDLE_SWEEP', spike: 'DUPLICATE_SUB' }
 const TOOL_OF: Record<ProposingPet, string> = { taxie: 'mover_alcancia', piggie: 'mover_rendimiento', spike: 'congelar_cobro' }
@@ -130,7 +130,7 @@ const initialPets = (): Pet[] => [
   },
   {
     type: 'pulpi',
-    name: 'Pulpi',
+    name: 'Pupi',
     job: 'Contabilidad',
     description: 'Organiza tus movimientos y te hace resúmenes contables.',
     can: ['Organizar tus movimientos', 'Resúmenes contables'],
@@ -350,7 +350,7 @@ const createDB = (): MockDB => ({
   rules: initialRules(),
   boxes: initialBoxes(),
   subscriptions: initialSubscriptions(),
-  // Pulpi nunca propone (solo lectura): su estado existe solo para el tipo.
+  // Pupi nunca propone (solo lectura): su estado existe solo para el tipo.
   proposals: { taxie: pending(), piggie: pending(), spike: pending(), pulpi: pending(), 'spike-precio': pending(), 'spike-pesos': pending() },
   localBalance: LOCAL_START,
   movements: [
@@ -601,7 +601,7 @@ function validAmount(amount: unknown, max?: number) {
 
 function buildProposal(type: WorkerPetType): Proposal | null {
   const state = db.proposals[type]
-  if (type === 'pulpi') return null // Pulpi es solo lectura: nunca propone.
+  if (type === 'pulpi') return null // Pupi es solo lectura: nunca propone.
   const free = box('disponible').amount
   const base = {
     id: `p-${type}`,

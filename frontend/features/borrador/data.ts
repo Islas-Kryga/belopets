@@ -155,13 +155,13 @@ export const PETS: DraftPet[] = [
   },
   {
     type: 'pulpi',
-    name: 'Pulpi',
+    name: 'Pupi',
     role: 'Te explica tus gastos',
     does: ['Lee tus movimientos', 'Te cuenta en qué se te va la plata'],
     doesNot: ['No mueve dinero nunca: solo lee'],
     enabled: false,
     tools: [{ name: 'Leer movimientos', on: true }],
-    log: [{ when: '26 nov', text: 'Tú pausaste a Pulpi' }],
+    log: [{ when: '26 nov', text: 'Tú pausaste a Pupi' }],
   },
 ]
 

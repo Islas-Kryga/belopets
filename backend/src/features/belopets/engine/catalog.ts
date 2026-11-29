@@ -117,7 +117,7 @@ export const PET_CATALOG: Record<PetType, PetInfo> = {
         locked: true,
     },
     pulpi: {
-        name: "Pulpi",
+        name: "Pupi",
         job: "Contabilidad",
         description: "Organiza tus movimientos y te hace resúmenes contables. Solo lee: nunca mueve dinero.",
         can: ["Organiza tus movimientos", "Te hace resúmenes contables"],

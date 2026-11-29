@@ -233,7 +233,7 @@ Descongelar un cobro o reactivar una suscripción solo cambia el estado local; u
 | Spike | Paga gastos fijos, congela duplicados, propone cancelar suscripciones sin uso y convierte a pesos lo que falta | `leer_movimientos`, `detectar_suscripciones`, `congelar_cobro`, `cancelar_suscripcion`, `pagar_servicio`, `convertir_moneda` | $400 | $400 |
 | Taxie | Separa el porcentaje de impuestos de cada pago | `leer_saldo`, `mover_alcancia` | $200 | $300 |
 | Auditor | Revisa cada propuesta y la explica en simple | `leer_saldo`, `leer_movimientos` | $0 | $0 |
-| Pulpi | Organiza movimientos y hace resúmenes. Solo lee | `leer_movimientos` | $0 | $0 |
+| Pupi | Organiza movimientos y hace resúmenes. Solo lee | `leer_movimientos` | $0 | $0 |
 | Belo Bot / Pupi | Conversa, enruta pedidos y responde por voz. Nunca aprueba | No es un pet configurable | No aplica | No aplica |
 
 Además de su propio tope, todo pet queda bajo el global de $500 y $1,000.
@@ -263,10 +263,10 @@ Además de su propio tope, todo pet queda bajo el global de $500 y $1,000.
 - Está bloqueado (`locked: true`). `togglePet` y `updatePet` no lo dejan apagar ni cambiar.
 - No mueve dinero y no aprueba nada por la persona.
 
-### Pulpi
+### Pupi
 
 - Solo tiene `leer_movimientos` y topes en $0.
-- `buildPlan` no tiene reglas para Pulpi: no genera propuestas.
+- `buildPlan` no tiene reglas para Pupi: no genera propuestas.
 - En el frontend aparece en Mis pets y en el panel de Belo Bot como "Organizar tus movimientos y hacer resúmenes".
 
 ### Belo Bot y Pupi
