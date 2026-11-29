@@ -15,7 +15,7 @@ export const localShortfall = (balance: number, bills: readonly Bill[]): number 
     round2(Math.max(0, localDueSoon(bills).reduce((sum, b) => sum + b.amount, 0) - balance));
 
 /**
- * USDC justos para cubrir `shortfall` cuando 1 USDC rinde `perUsdc` en moneda
+ * USDT justos para cubrir `shortfall` cuando 1 USDT rinde `perUsdc` en moneda
  * local. Redondea hacia arriba al centavo para no quedarse corto. Solo aritmética.
  */
 export const usdcFor = (shortfall: number, perUsdc: number): number =>

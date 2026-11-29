@@ -73,7 +73,7 @@ describe("turnos de Belo Bot (PERSISTENCE=memory, valeria)", () => {
     it("'me llegó un pago': Taxie y Piggie proponen, monto y saldo después, propuesta en pantalla", async () => {
         const r = await voiceTurnService(user, { text: "Me acaba de llegar un pago, ¿qué me recomiendas?" });
         assert.deepEqual(r.proposals.map((p) => p.petType), ["taxie", "piggie", "spike", "spike"]);
-        assert.match(r.replyText, /Taxie propone separar \$75 para impuestos, Piggie mover \$100 a rendimiento, Spike congelar el cobro duplicado y Spike convertir 27\.39 USDC a pesos para tus pagos fijos\./);
+        assert.match(r.replyText, /Taxie propone separar \$75 para impuestos, Piggie mover \$100 a rendimiento, Spike congelar el cobro duplicado y Spike convertir 27\.39 USDT a pesos para tus pagos fijos\./);
         assert.match(r.replyText, /Si apruebas todo, te quedan \$\d/);
         assert.ok(r.replyText.endsWith(LEFT_ON_SCREEN));
     });

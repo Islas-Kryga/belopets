@@ -16,7 +16,7 @@ import {
 } from '@/components/ui/dialog'
 import { formatUSD } from '@/core/format'
 import { api, useAction, useBoxes } from '@/core/hooks/use-belopets'
-import { USDC_TO_LOCAL } from '@/core/mock-data'
+import { USDT_TO_LOCAL } from '@/core/mock-data'
 import { fetcher } from '@/core/api'
 import type { ConvertQuote } from '@/core/types'
 
@@ -34,8 +34,8 @@ const COPY: Record<MoneyAction, { title: string; description: string; cta: strin
     cta: 'Enviar',
   },
   convert: {
-    title: `Convertir a ${USDC_TO_LOCAL.currency}`,
-    description: 'Cambia USDC de tu saldo libre a tu moneda local.',
+    title: `Convertir a ${USDT_TO_LOCAL.currency}`,
+    description: 'Cambia USDT de tu saldo libre a tu moneda local.',
     cta: 'Convertir',
   },
 }
@@ -74,10 +74,10 @@ export function MoneyDialog({ action, trigger }: { action: MoneyAction; trigger:
         if (action === 'convert') await api.convert(value)
         toast.success(
           action === 'deposit'
-            ? `Ingresaste ${formatUSD(value)} USDC.`
+            ? `Ingresaste ${formatUSD(value)} USDT.`
             : action === 'send'
-              ? `Enviaste ${formatUSD(value)} USDC a ${to.trim()}.`
-              : `Convertiste ${formatUSD(value)} USDC a ${USDC_TO_LOCAL.currency}.`,
+              ? `Enviaste ${formatUSD(value)} USDT a ${to.trim()}.`
+              : `Convertiste ${formatUSD(value)} USDT a ${USDT_TO_LOCAL.currency}.`,
         )
         setOpen(false)
       } catch (e) {
@@ -120,7 +120,7 @@ export function MoneyDialog({ action, trigger }: { action: MoneyAction; trigger:
           ) : null}
           <label className="flex flex-col gap-1.5">
             <span className="flex items-baseline justify-between text-sm font-medium">
-              Monto en USDC
+              Monto en USDT
               {needsFunds ? <span className="text-xs font-normal text-muted-foreground">Libre: {formatUSD(free)}</span> : null}
             </span>
             <input

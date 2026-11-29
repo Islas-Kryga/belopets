@@ -155,7 +155,7 @@ export const PET_TOOLS: readonly PetTool[] = [
     { id: "enviar_aviso", name: "Enviarte un aviso", description: "Te escribe cuando algo merece tu atención.", movesMoney: false },
     { id: "mover_alcancia", name: "Mover a una alcancía", description: "Propone separar plata en una alcancía.", movesMoney: true },
     { id: "mover_rendimiento", name: "Mover a rendimiento", description: "Propone poner plata quieta a rendir.", movesMoney: true },
-    { id: "convertir_moneda", name: "Convertir moneda", description: "Propone cambiar entre USDC y tu moneda local.", movesMoney: true },
+    { id: "convertir_moneda", name: "Convertir moneda", description: "Propone cambiar entre USDT y tu moneda local.", movesMoney: true },
     { id: "pagar_servicio", name: "Pagar un servicio", description: "Propone pagar un gasto fijo dentro de tu presupuesto.", movesMoney: true },
     { id: "congelar_cobro", name: "Congelar un cobro", description: "Propone congelar un cobro duplicado o raro.", movesMoney: false },
     { id: "cancelar_suscripcion", name: "Cancelar una suscripción", description: "Propone cancelar una suscripción que no usas.", movesMoney: false },

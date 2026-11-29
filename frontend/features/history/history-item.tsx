@@ -43,7 +43,7 @@ export function HistoryItem({ movement }: { movement: Movement }) {
               )}
             >
               {amountText}
-              {movement.direction === 'in' ? ' USDC' : ''}
+              {movement.direction === 'in' ? ' USDT' : ''}
             </span>
           ) : null}
         </div>

@@ -23,7 +23,7 @@ export function UsdcChip({ className }: { className?: string }) {
       )}
     >
       <UsdcIcon />
-      USDC
+      USDT
     </span>
   )
 }

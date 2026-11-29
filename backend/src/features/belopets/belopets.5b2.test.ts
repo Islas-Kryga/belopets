@@ -35,7 +35,7 @@ describe("Etapa 5b · bloque 2", () => {
     it("conversión proactiva: Spike propone SOLO lo que falta en pesos, pasa por el Auditor y se deshace", async () => {
         const p = await fxProposal();
         assert.ok(p);
-        // Faltan 900 - 400 = 500 MXN; por USDC → USD → MXN rinden ≈ 18.2585 cada uno.
+        // Faltan 900 - 400 = 500 MXN; por USDT → USD → MXN rinden ≈ 18.2585 cada uno.
         assert.deepEqual([p.petType, p.amount, p.auditorBlocked, p.status], ["spike", 27.39, null, "pending"]);
         assert.match(p.explanation, /Tasa simulada/);
         assert.equal((await listProposalsService(user)).filter((x) => x.rule === "FX_BUDGET").length, 1, "no se duplica");

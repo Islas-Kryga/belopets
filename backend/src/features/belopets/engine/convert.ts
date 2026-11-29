@@ -1,7 +1,7 @@
 import type { McpFee, McpRate } from "../../beloMcp/types/index.js";
 import { round2 } from "./money.js";
 
-/** Una forma de llegar de USDC a la moneda local, con lo que se recibe y lo que cuesta. */
+/** Una forma de llegar de USDT a la moneda local, con lo que se recibe y lo que cuesta. */
 export interface ConvertRoute {
     readonly label: string;
     readonly steps: readonly string[];
@@ -26,7 +26,7 @@ const hop = (rates: readonly McpRate[], fees: readonly McpFee[], from: string, t
 });
 
 /**
- * Compara USDC → local directo contra USDC → USD → local con las tasas y
+ * Compara USDT → local directo contra USDT → USD → local con las tasas y
  * comisiones del MCP y elige la que entrega más. Solo aritmética: sin LLM.
  */
 export function bestConvertRoute(
@@ -35,22 +35,22 @@ export function bestConvertRoute(
     rates: readonly McpRate[],
     fees: readonly McpFee[],
 ): ConvertQuote | null {
-    const direct = hop(rates, fees, "USDC", to);
-    const toUsd = hop(rates, fees, "USDC", "USD");
+    const direct = hop(rates, fees, "USDT", to);
+    const toUsd = hop(rates, fees, "USDT", "USD");
     const usdTo = hop(rates, fees, "USD", to);
     if (direct.rate === null || toUsd.rate === null || usdTo.rate === null) return null;
 
     const directRoute: ConvertRoute = {
-        label: `USDC → ${to} directo`,
-        steps: [`USDC → ${to} (tasa ${direct.rate}, comisión ${round2(direct.fee * 100)}%)`],
+        label: `USDT → ${to} directo`,
+        steps: [`USDT → ${to} (tasa ${direct.rate}, comisión ${round2(direct.fee * 100)}%)`],
         received: round2(amount * (1 - direct.fee) * direct.rate),
         feeUsd: round2(amount * direct.fee),
     };
     const usd = amount * (1 - toUsd.fee) * toUsd.rate;
     const viaUsd: ConvertRoute = {
-        label: `USDC → USD → ${to}`,
+        label: `USDT → USD → ${to}`,
         steps: [
-            `USDC → USD (comisión ${round2(toUsd.fee * 100)}%)`,
+            `USDT → USD (comisión ${round2(toUsd.fee * 100)}%)`,
             `USD → ${to} (tasa ${usdTo.rate}, comisión ${round2(usdTo.fee * 100)}%)`,
         ],
         received: round2(usd * (1 - usdTo.fee) * usdTo.rate),

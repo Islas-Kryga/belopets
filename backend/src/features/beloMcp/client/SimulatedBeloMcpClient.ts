@@ -24,19 +24,19 @@ const round2 = (n: number): number => Math.round(n * 100) / 100;
 
 /** Tasas simuladas (1 `from` = `rate` `to`). Datos simulados, no del mercado. */
 const RATES = [
-    { from: "USDC", to: "USD", rate: 1 },
-    { from: "USDC", to: "MXN", rate: 18.2 },
+    { from: "USDT", to: "USD", rate: 1 },
+    { from: "USDT", to: "MXN", rate: 18.2 },
     { from: "USD", to: "MXN", rate: 18.35 },
-    { from: "USDC", to: "COP", rate: 3950 },
+    { from: "USDT", to: "COP", rate: 3950 },
     { from: "USD", to: "COP", rate: 3990 },
 ] as const;
 
 /** Comisiones simuladas por tramo. */
 const FEES = [
-    { from: "USDC", to: "USD", fee: 0.001 },
-    { from: "USDC", to: "MXN", fee: 0.012 },
+    { from: "USDT", to: "USD", fee: 0.001 },
+    { from: "USDT", to: "MXN", fee: 0.012 },
     { from: "USD", to: "MXN", fee: 0.004 },
-    { from: "USDC", to: "COP", fee: 0.015 },
+    { from: "USDT", to: "COP", fee: 0.015 },
     { from: "USD", to: "COP", fee: 0.005 },
 ] as const;
 
@@ -73,8 +73,8 @@ export class SimulatedBeloMcpClient implements BeloMcpClient {
         approval: McpApproval,
         ledger: McpLedgerEntry,
     ): Promise<McpConversion | null> {
-        const rate = RATES.find((r) => r.from === "USDC" && r.to === input.to)?.rate ?? 1;
-        const fee = FEES.find((f) => f.from === "USDC" && f.to === input.to)?.fee ?? 0;
+        const rate = RATES.find((r) => r.from === "USDT" && r.to === input.to)?.rate ?? 1;
+        const fee = FEES.find((f) => f.from === "USDT" && f.to === input.to)?.fee ?? 0;
         const receipt = await this.executeApprovedOperation(
             userId,
             { kind: "pay", fromKind: input.fromKind, amount: input.amount, payee: input.to },

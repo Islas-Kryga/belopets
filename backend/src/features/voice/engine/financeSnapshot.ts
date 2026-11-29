@@ -75,7 +75,7 @@ export async function buildFinanceSnapshot(
     const facts: Record<string, string> = {
         nombre: settings.name,
         estado: state.paused ? "Tus pets están en pausa: no proponen nada hasta que los reactives." : "Tus pets están activos.",
-        saldo: `Tienes ${money.libre} libres para usar. Separados para impuestos, ${money.impuestos}. Rindiendo, ${money.rindiendo}. En el fondo de emergencias, ${money.emergencias} de una meta de ${f(piggie.emergencyGoal)}. Con todo lo reservado, tu total es ${f(round2(b.disponible + b.impuestos + b.rendimiento + b.emergencias))}. Saldos simulados en USDC.`,
+        saldo: `Tienes ${money.libre} libres para usar. Separados para impuestos, ${money.impuestos}. Rindiendo, ${money.rindiendo}. En el fondo de emergencias, ${money.emergencias} de una meta de ${f(piggie.emergencyGoal)}. Con todo lo reservado, tu total es ${f(round2(b.disponible + b.impuestos + b.rendimiento + b.emergencias))}. Saldos simulados en USDT.`,
         propuestas_pendientes: pending.length
             ? `${describeProposals(pending)} Si apruebas todo, te quedan ${f(freeAfter(b.disponible, pending))} libres.`
             : "No hay nada por aprobar.",
@@ -90,7 +90,7 @@ export async function buildFinanceSnapshot(
         proximos_cobros: upcoming.length ? upcoming.slice(0, 4).map((u) => `${u.name} ${u.amount} ${days(u.in)}`).join("; ") + "." : "No tienes cobros próximos.",
         pesos: `Tienes ${formatLocal(state.localBalance)} para tus pagos en pesos. ${
             shortfall > 0
-                ? `Los de esta semana suman ${formatLocal(dueTotal)}: te faltan ${formatLocal(shortfall)}.${fxPending ? ` Spike te propuso convertir ${fxPending.amount} USDC para cubrirlo; está en pantalla para que lo apruebes.` : ""}`
+                ? `Los de esta semana suman ${formatLocal(dueTotal)}: te faltan ${formatLocal(shortfall)}.${fxPending ? ` Spike te propuso convertir ${fxPending.amount} USDT para cubrirlo; está en pantalla para que lo apruebes.` : ""}`
                 : `Te alcanzan para los de esta semana (${formatLocal(dueTotal)}).`
         } Hoy 1 USD = ${fx.current} MXN y el promedio de 7 días es ${fx.average7d} (${fx.diffPercent}% de diferencia). Tasas simuladas.`,
         movimientos_recientes: movements.length

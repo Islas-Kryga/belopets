@@ -51,8 +51,7 @@ export function TopBar() {
           <div>
             <Wordmark className="mb-3 md:hidden" />
             <p className="text-sm text-muted-foreground">
-              Hola, {settings?.name ?? 'Valeria'}{' '}
-              <span className="font-semibold text-primary">{settings?.belotag}</span>
+              Hola, {settings?.name ?? 'Valeria'}
             </p>
           </div>
         </div>

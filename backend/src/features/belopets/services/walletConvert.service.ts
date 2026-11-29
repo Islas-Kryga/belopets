@@ -5,7 +5,7 @@ import { InsufficientBalanceError } from "../errors/index.js";
 import { findMovement } from "./applyWalletMovement.service.js";
 import { CONVERT_TO, quoteConvertService } from "./quoteConvert.service.js";
 
-/** Conversión de USDC a moneda local por la mejor ruta del MCP (datos simulados). */
+/** Conversión de USDT a moneda local por la mejor ruta del MCP (datos simulados). */
 export const walletConvertService = async (userId: string, amount: number): Promise<Transaction> => {
     const usd = round2(amount);
     const quote = await quoteConvertService(usd);
@@ -22,7 +22,7 @@ export const walletConvertService = async (userId: string, amount: number): Prom
             type: "expense",
             agent: null,
             description: `Convertiste a ${CONVERT_TO}`,
-            note: `Cambiaste ${usd} USDC por ${out} ${CONVERT_TO}. ${route} Datos simulados.`,
+            note: `Cambiaste ${usd} USDT por ${out} ${CONVERT_TO}. ${route} Datos simulados.`,
         },
     );
     if (!receipt) throw new InsufficientBalanceError("No te alcanza el saldo libre para ese monto.");

@@ -39,7 +39,7 @@ export function ProactiveBudget() {
             {got !== null ? (
               <p className="flex items-center gap-2 font-semibold tabular-nums">
                 <ArrowLeftRight className="size-4 text-tertiary" aria-hidden />
-                {p.amount} USDC → {mxn(got)}
+                {p.amount} USDT → {mxn(got)}
               </p>
             ) : null}
             <Link href="/chat#por-aprobar" className={buttonVariants({ size: 'lg', className: 'h-12 w-full font-semibold sm:w-auto' })}>

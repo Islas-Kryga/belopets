@@ -51,7 +51,7 @@ export function HistoryTable({ filter = 'todos' }: { filter?: ActorType | 'todos
               </th>
             ))}
             <th scope="col" className="px-4 py-3 text-right font-medium">
-              Monto (USDC)
+              Monto (USDT)
             </th>
           </tr>
         </thead>

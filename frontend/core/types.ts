@@ -108,7 +108,7 @@ export type ProposalEffect =
   | { kind: 'pay-bill'; billId: string; from: BoxId; amount: number }
   | { kind: 'freeze-duplicate'; subscriptionId: string }
   | { kind: 'cancel-subscription'; subscriptionId: string }
-  /** USDC → local currency; `amountLocal` is what the MCP quoted when proposing (simulated). */
+  /** USDT → local currency; `amountLocal` is what the MCP quoted when proposing (simulated). */
   | { kind: 'convert'; from: BoxId; amount: number; to: string; amountLocal: number }
 
 export interface Proposal {

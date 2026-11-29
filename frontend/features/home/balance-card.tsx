@@ -22,7 +22,7 @@ export function BalanceCard() {
         <p className="text-muted-foreground">Saldo disponible</p>
         <span className="inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground">
           <UsdcIcon />
-          USDC
+          USDT
         </span>
       </div>
       <div className="mt-2 flex items-center justify-between">
@@ -52,7 +52,7 @@ export function BalanceCard() {
       </p>
       <div className="mt-5 flex items-center justify-between gap-3 border-t border-border pt-4 text-sm">
         <span className="text-muted-foreground">Patrimonio total con lo reservado</span>
-        <span className="font-bold tabular-nums">{hidden ? '••••' : `${formatUSD(total)} USDC`}</span>
+        <span className="font-bold tabular-nums">{hidden ? '••••' : `${formatUSD(total)} USDT`}</span>
       </div>
     </Card>
   )

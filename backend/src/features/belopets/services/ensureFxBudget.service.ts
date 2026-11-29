@@ -12,7 +12,7 @@ const cap = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
 
 /**
  * Presupuesto proactivo: si los pesos no cubren los pagos fijos en moneda
- * local de esta semana, Spike propone convertir desde USDC SOLO lo que falta.
+ * local de esta semana, Spike propone convertir desde USDT SOLO lo que falta.
  * Es una propuesta normal: Auditor, topes y aprobación. Montos y tasa salen
  * del código y del MCP (simulado); ningún LLM.
  */
@@ -46,11 +46,11 @@ export async function ensureFxBudgetProposal(state: BelopetsState, free: number,
             petType: "spike",
             rule: "FX_BUDGET",
             order: RULE_PRIORITY.FX_BUDGET,
-            title: `Convertir ${amount} USDC a pesos para tus pagos fijos`,
+            title: `Convertir ${amount} USDT a pesos para tus pagos fijos`,
             ruleTitle: "Tener pesos para mis pagos fijos",
             explanation:
                 `${cap(when(bills[0]?.dueInDays ?? 0))} vence${bills.length > 1 ? "n" : ""} ${billNames} (${l(due)}) y en pesos tienes ${l(state.localBalance)}. ` +
-                `Convierto solo lo que falta: ${amount} USDC → ${l(got)} por ${quote.chosen.label}. Tasa simulada.`,
+                `Convierto solo lo que falta: ${amount} USDT → ${l(got)} por ${quote.chosen.label}. Tasa simulada.`,
             amount,
             reviewedByAuditor: true,
             auditorBlocked: null,
@@ -62,7 +62,7 @@ export async function ensureFxBudgetProposal(state: BelopetsState, free: number,
                 { label: "en pesos", value: round2(state.localBalance + got), unit: "mxn" },
                 { label: "libres", value: round2(freeNow - amount), unit: "usd" },
             ],
-            doneTitle: `Convirtió ${amount} USDC a pesos`,
+            doneTitle: `Convirtió ${amount} USDT a pesos`,
             doneWhy: `Spike convirtió solo lo que faltaba para ${billNames}: ${l(got)}. Tasa simulada.`,
             createdAt: at,
             updatedAt: at,

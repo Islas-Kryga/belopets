@@ -382,7 +382,7 @@ const pet = (type: string) => db.pets.find((p) => p.type === type)
 class MockApiError extends Error {}
 
 /** Simulated rate and fee for "Convertir" (same as the backend's simulated Belo MCP). */
-export const USDC_TO_LOCAL = { currency: 'MXN', rate: 18.2, fee: 0.012 } as const
+export const USDT_TO_LOCAL = { currency: 'MXN', rate: 18.2, fee: 0.012 } as const
 
 
 /** Pets with the tools of their catalog (the only ones that can be granted). */
@@ -479,20 +479,20 @@ function mockMonthlyReport(unit: 'mes' | 'semana' = 'mes'): MonthlyReport {
   }
 }
 
-/** Same two routes as the backend's simulated MCP: USDC → MXN direct, or USDC → USD → MXN. */
+/** Same two routes as the backend's simulated MCP: USDT → MXN direct, or USDT → USD → MXN. */
 const ROUTES = { direct: { rate: 18.2, fee: 0.012 }, toUsd: { fee: 0.001 }, usdTo: { rate: 18.35, fee: 0.004 } }
 function mockQuote(amount: number): ConvertQuote {
-  const to = USDC_TO_LOCAL.currency
+  const to = USDT_TO_LOCAL.currency
   const direct: ConvertRoute = {
-    label: `USDC → ${to} directo`,
-    steps: [`USDC → ${to} (tasa ${ROUTES.direct.rate}, comisión ${ROUTES.direct.fee * 100}%)`],
+    label: `USDT → ${to} directo`,
+    steps: [`USDT → ${to} (tasa ${ROUTES.direct.rate}, comisión ${ROUTES.direct.fee * 100}%)`],
     received: round(amount * (1 - ROUTES.direct.fee) * ROUTES.direct.rate),
     feeUsd: round(amount * ROUTES.direct.fee),
   }
   const usd = amount * (1 - ROUTES.toUsd.fee)
   const viaUsd: ConvertRoute = {
-    label: `USDC → USD → ${to}`,
-    steps: [`USDC → USD (comisión ${ROUTES.toUsd.fee * 100}%)`, `USD → ${to} (tasa ${ROUTES.usdTo.rate}, comisión ${ROUTES.usdTo.fee * 100}%)`],
+    label: `USDT → USD → ${to}`,
+    steps: [`USDT → USD (comisión ${ROUTES.toUsd.fee * 100}%)`, `USD → ${to} (tasa ${ROUTES.usdTo.rate}, comisión ${ROUTES.usdTo.fee * 100}%)`],
     received: round(usd * (1 - ROUTES.usdTo.fee) * ROUTES.usdTo.rate),
     feeUsd: round(amount * ROUTES.toUsd.fee + usd * ROUTES.usdTo.fee),
   }
@@ -728,9 +728,9 @@ function buildFxProposal(): Proposal {
     petType: 'spike',
     rule: 'FX_BUDGET',
     order: 7,
-    title: `Convertir ${amount} USDC a pesos para tus pagos fijos`,
+    title: `Convertir ${amount} USDT a pesos para tus pagos fijos`,
     ruleTitle: 'Tener pesos para mis pagos fijos',
-    explanation: `En ${LOCAL_BILLS[0].dueInDays} días vencen ${names} (${mxn(due)}) y en pesos tienes ${mxn(LOCAL_START)}. Convierto solo lo que falta: ${amount} USDC → ${mxn(got)} por ${quote.chosen.label}. Tasa simulada.`,
+    explanation: `En ${LOCAL_BILLS[0].dueInDays} días vencen ${names} (${mxn(due)}) y en pesos tienes ${mxn(LOCAL_START)}. Convierto solo lo que falta: ${amount} USDT → ${mxn(got)} por ${quote.chosen.label}. Tasa simulada.`,
     amount,
     reviewedByAuditor: true,
     status: state.status,
@@ -745,7 +745,7 @@ function buildFxProposal(): Proposal {
       { label: 'en pesos', value: round(LOCAL_START + got), unit: 'mxn' },
       { label: 'libres', value: round(box('disponible').amount - amount), unit: 'usd' },
     ],
-    doneTitle: `Convirtió ${amount} USDC a pesos`,
+    doneTitle: `Convirtió ${amount} USDT a pesos`,
     doneWhy: `Spike convirtió solo lo que faltaba para ${names}: ${mxn(got)}. Tasa simulada.`,
   }
 }
@@ -1157,10 +1157,10 @@ const routes: { method: string; pattern: string; handler: Handler }[] = [
       box('disponible').amount = round(box('disponible').amount - amount)
       return addMovement({
         actor: 'user',
-        title: `Convertiste a ${USDC_TO_LOCAL.currency}`,
+        title: `Convertiste a ${USDT_TO_LOCAL.currency}`,
         amount,
         direction: 'out',
-        why: `Cambiaste ${amount} USDC por ${quote.chosen.received.toFixed(2)} ${quote.to}. Ruta ${quote.chosen.label}: recibiste ${quote.saved.toFixed(2)} ${quote.to} más que por ${quote.other.label}. Datos simulados.`,
+        why: `Cambiaste ${amount} USDT por ${quote.chosen.received.toFixed(2)} ${quote.to}. Ruta ${quote.chosen.label}: recibiste ${quote.saved.toFixed(2)} ${quote.to} más que por ${quote.other.label}. Datos simulados.`,
         status: 'done',
       })
     },

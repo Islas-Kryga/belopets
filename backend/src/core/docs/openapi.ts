@@ -67,6 +67,6 @@ export const OPENAPI_SPEC = {
         "/voice/transcribe": { post: withUser("Body: audio WebM crudo. Plan B: transcribe un turno grabado") },
         "/voice/turn": { post: withUser("Body { text, sessionId?, approvedProposalId? }: Belo Bot responde { replyText, proposals }. La voz nunca aprueba") },
         "/voice/speak": { post: withUser("Body { text }: voz generada por IA en streaming (audio/mpeg, no usa el sobre)") },
-        "/wallet/convert": { post: withUser("Body { amount }: conversión USDC → MXN con tasa y comisión del MCP (simuladas)") },
+        "/wallet/convert": { post: withUser("Body { amount }: conversión USDT → MXN con tasa y comisión del MCP (simuladas)") },
     },
 } as const;

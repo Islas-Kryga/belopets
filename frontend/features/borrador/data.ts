@@ -64,7 +64,7 @@ export const PROPOSALS: DraftProposal[] = [
     riskWhy: 'La tasa puede cambiar antes de que apruebes. Te mostramos la ruta completa.',
     expiresIn: '2 h',
     steps: ['Spike está buscando la mejor ruta…', 'El Auditor está revisando la propuesta…'],
-    route: { from: '27.39 USDC', via: 'USD', to: '500.10 MXN', rate: '1 USD = 18.26 MXN · tasa simulada' },
+    route: { from: '27.39 USDT', via: 'USD', to: '500.10 MXN', rate: '1 USD = 18.26 MXN · tasa simulada' },
   },
   {
     id: 'p-piggie',

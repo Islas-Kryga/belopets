@@ -28,7 +28,7 @@ export function MoneyCard() {
         <p className="text-muted-foreground">Tu dinero</p>
         <span className="inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground">
           <UsdcIcon />
-          USDC
+          USDT
         </span>
       </div>
       <div className="mt-2 flex items-center justify-between">

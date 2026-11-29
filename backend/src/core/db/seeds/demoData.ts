@@ -11,7 +11,7 @@ export const DEMO_USER_ID = "general";
 
 /**
  * Usuaria del guion de Belopets (frontend: `NEXT_PUBLIC_USER_ID=valeria`).
- * Opera en dólares (USDC simulado). Todo es simulado.
+ * Opera en dólares (USDT simulado). Todo es simulado.
  */
 export const BELOPETS_DEMO_USER_ID = "valeria";
 
