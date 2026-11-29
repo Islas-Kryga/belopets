@@ -1,7 +1,9 @@
 'use client'
 
+import { useEffect, useRef } from 'react'
 import Link from 'next/link'
 import { Circle, CircleCheck, Target } from 'lucide-react'
+import { toast } from 'sonner'
 import { Card, Chip, SectionHeader } from '@/components/common'
 import { buttonVariants } from '@/components/ui/button'
 import { useMissions, useRanking } from '@/core/hooks/use-belopets'
@@ -33,16 +35,46 @@ function MissionRow({ m }: { m: Mission }) {
   )
 }
 
+/**
+ * Celebra cuando cumples una misión o el reto de hoy, y cuando subes de nivel.
+ * Solo reacciona a cambios mientras estás en la página: la primera carga pone
+ * la base y no celebra lo que ya estaba hecho.
+ */
+function useMissionCelebration(missions: Mission[] | undefined, daily: Mission | undefined, level: number | undefined) {
+  const prev = useRef<{ done: Set<string>; dailyDone: boolean; level: number } | null>(null)
+  useEffect(() => {
+    if (!missions || !daily || level === undefined) return
+    const done = new Set(missions.filter((m) => m.done).map((m) => m.id))
+    const before = prev.current
+    prev.current = { done, dailyDone: daily.done, level }
+    if (!before) return
+    const newlyDone = missions.filter((m) => m.done && !before.done.has(m.id))
+    if (newlyDone.length > 0) {
+      toast.success(`¡Misión cumplida! ${newlyDone[0].title} · +${newlyDone[0].xp} XP`)
+    } else if (daily.done && !before.dailyDone) {
+      toast.success(`¡Reto de hoy cumplido! +${daily.xp} XP`)
+    }
+    if (level > before.level) {
+      toast.success(`¡Subiste al nivel ${level}!`)
+    }
+  }, [missions, daily, level])
+}
+
 /** XP y nivel, reto del día, misiones de una vez y ranking demo. Todo por hábitos, nunca por montos. */
 export function MissionsView() {
   const { data, error } = useMissions()
   const { data: ranking } = useRanking()
+  useMissionCelebration(data?.missions, data?.daily, data?.xp.level)
   if (error) return <p className="text-sm text-danger">No pudimos cargar tus misiones.</p>
   if (!data) return <p className="text-sm text-muted-foreground">Cargando tus misiones…</p>
 
   const { xp, daily, missions } = data
   const span = xp.nextLevelAt - xp.levelFloor
   const progress = Math.round(((xp.total - xp.levelFloor) / span) * 100)
+  const pending = missions.filter((m) => !m.done)
+  const completed = missions.filter((m) => m.done)
+  const next = pending[0]
+  const rest = pending.slice(1)
 
   return (
     <div className="flex flex-col gap-8">
@@ -93,12 +125,62 @@ export function MissionsView() {
         </Card>
       </section>
 
+      {next ? (
+        <section aria-labelledby="siguiente-title">
+          <SectionHeader id="siguiente-title" title="Tu siguiente misión" />
+          <Card padding="lg" className="flex flex-col gap-3 sm:flex-row sm:items-center">
+            <div className="flex min-w-0 flex-1 items-start gap-3">
+              <Target className="size-6 shrink-0 text-primary" aria-hidden />
+              <div className="min-w-0">
+                <p className="font-semibold text-pretty">{next.title}</p>
+                <p className="mt-0.5 text-sm text-muted-foreground text-pretty">{next.description}</p>
+              </div>
+            </div>
+            <div className="flex items-center gap-3 self-start sm:self-center">
+              <span className="text-sm font-semibold whitespace-nowrap text-primary">+{next.xp} XP</span>
+              <Link href={next.cta.href} className={buttonVariants({ size: 'sm' })}>
+                {next.cta.label}
+              </Link>
+            </div>
+          </Card>
+        </section>
+      ) : (
+        <Card padding="lg">
+          <div className="flex items-start gap-3">
+            <CircleCheck className="mt-0.5 size-6 shrink-0 text-primary" aria-hidden />
+            <div>
+              <p className="font-semibold text-pretty">¡Ya hiciste todas las misiones!</p>
+              <p className="mt-0.5 text-sm text-muted-foreground text-pretty">Sigue con tu reto de hoy y tu racha.</p>
+            </div>
+          </div>
+        </Card>
+      )}
+
       <section aria-labelledby="misiones-title">
-        <SectionHeader id="misiones-title" title="Misiones" aside={<span className="text-sm text-muted-foreground">{missions.filter((m) => m.done).length} de {missions.length}</span>} />
-        <Card as="ul" padding="lg" className="divide-y divide-border">
-          {missions.map((m) => (
-            <MissionRow key={m.id} m={m} />
-          ))}
+        <SectionHeader id="misiones-title" title="Misiones" aside={<span className="text-sm text-muted-foreground">{completed.length} de {missions.length}</span>} />
+        <Card padding="lg">
+          {rest.length > 0 ? (
+            <ul className="divide-y divide-border">
+              {rest.map((m) => (
+                <MissionRow key={m.id} m={m} />
+              ))}
+            </ul>
+          ) : null}
+          {completed.length > 0 ? (
+            <details className="mt-4 text-sm">
+              <summary className="cursor-pointer font-medium text-primary">
+                Ya las hiciste ({completed.length})
+              </summary>
+              <ul className="mt-3 divide-y divide-border">
+                {completed.map((m) => (
+                  <MissionRow key={m.id} m={m} />
+                ))}
+              </ul>
+            </details>
+          ) : null}
+          {rest.length === 0 && completed.length === 0 ? (
+            <p className="text-sm text-muted-foreground">No hay misiones por ahora.</p>
+          ) : null}
         </Card>
       </section>
 

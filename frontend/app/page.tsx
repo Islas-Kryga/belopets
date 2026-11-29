@@ -2,6 +2,7 @@ import { PendingProposals } from '@/features/approvals/pending-proposals'
 import { MoneyCard } from '@/features/home/money-card'
 import { StreakCard } from '@/features/home/streak-card'
 import { TodayCard } from '@/features/home/today-card'
+import { DailyChallenge } from '@/features/missions/daily-challenge'
 import { RecentTransactions } from '@/features/wallet/recent-transactions'
 import { WalletActions } from '@/features/wallet/wallet-actions'
 
@@ -16,6 +17,7 @@ export default function WalletPage() {
     <div className="flex min-w-0 flex-col gap-8">
       <h1 className="sr-only">Cartera</h1>
       <StreakCard />
+      <DailyChallenge />
       <MoneyCard />
       <TodayCard />
       <WalletActions />
