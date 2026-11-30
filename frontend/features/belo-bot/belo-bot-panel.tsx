@@ -74,8 +74,9 @@ export function useBeloBotPanel() {
 }
 
 export function useBeloBotMessage() {
-  const { data: proposals = [] } = useProposals()
+  const { data: proposals = [], isLoading } = useProposals()
   const { data: status } = useStatus()
+  if (isLoading) return 'Dame un segundo, estoy revisando tus propuestas.'
   const pending = proposals.filter((p) => p.status === 'pending').length
   if (status?.paused) return 'Tus pets están en pausa. Cuando los reactives, sigo revisando tu pago de $500.'
   if (pending > 0) return 'Llegó tu pago de $500. Tus pets ya revisaron qué hacer. Esto te propongo:'

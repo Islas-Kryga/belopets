@@ -107,10 +107,11 @@ function useChatRoute() {
         from: 'bot',
         text: `Tus reglas: Taxie separa ${rules.taxie.percent}% de cada pago. Piggie deja ${formatUSDShort(rules.piggie.minFree)} libres y mueve hasta ${formatUSDShort(rules.piggie.maxToYield)}. Spike avisa de cobros duplicados${rules.spike.unused ? ', suscripciones sin uso' : ''}${rules.spike.unusual ? ' y gastos raros' : ''}. Puedes cambiarlas en Configuración.`,
       }
+    const last = movements[0]
     const mine = customPets.length ? ` También a tus Belopets: ${customPets.map((p) => p.name).join(', ')}. Solo escribe su nombre.` : ''
     return {
       from: 'bot',
-      text: `Puedo pasarle tu pedido a Piggie (ahorro), Taxie (impuestos) o Spike (suscripciones).${mine} Para cambiar una regla, ve a Configuración: ahí eliges con un toque.`,
+      text: `Tienes ${formatUSDShort(box('disponible'))} libres, ${formatUSDShort(box('impuestos'))} para impuestos y ${formatUSDShort(box('rendimiento'))} rindiendo. Vigilo ${subs.length} suscripciones${last ? ` y tu último movimiento fue "${last.title}" por ${formatUSDShort(last.amount)}` : ''}. Puedo pasarle tu pedido a Piggie (ahorro), Taxie (impuestos) o Spike (suscripciones).${mine}`,
     }
   }
 }

@@ -6,7 +6,7 @@ import { Circle, CircleCheck, Target } from 'lucide-react'
 import { toast } from 'sonner'
 import { Card, Chip, SectionHeader } from '@/components/common'
 import { buttonVariants } from '@/components/ui/button'
-import { useMissions, useRanking } from '@/core/hooks/use-belopets'
+import { useMissions, useRanking, useStreak } from '@/core/hooks/use-belopets'
 import { cn } from '@/lib/utils'
 import type { Mission } from '@/core/types'
 
@@ -64,6 +64,7 @@ function useMissionCelebration(missions: Mission[] | undefined, daily: Mission |
 export function MissionsView() {
   const { data, error } = useMissions()
   const { data: ranking } = useRanking()
+  const { data: streak } = useStreak()
   useMissionCelebration(data?.missions, data?.daily, data?.xp.level)
   if (error) return <p className="text-sm text-danger">No pudimos cargar tus misiones.</p>
   if (!data) return <p className="text-sm text-muted-foreground">Cargando tus misiones…</p>
@@ -98,7 +99,7 @@ export function MissionsView() {
           Te faltan {xp.nextLevelAt - xp.total} XP para el nivel {xp.level + 1}.
         </p>
         <p className="mt-1 text-sm text-muted-foreground">
-          Racha {xp.streak} · Misiones {xp.missions} · Retos diarios {xp.daily}. Ganas XP por hábitos, nunca por cuánta plata mueves.
+          Racha de {streak?.current ?? 0} {streak?.current === 1 ? 'quincena' : 'quincenas'} · {xp.missions} XP de misiones · {xp.daily} XP de retos diarios. Ganas XP por hábitos, nunca por cuánta plata mueves.
         </p>
       </Card>
 
@@ -157,7 +158,7 @@ export function MissionsView() {
       )}
 
       <section aria-labelledby="misiones-title">
-        <SectionHeader id="misiones-title" title="Misiones" aside={<span className="text-sm text-muted-foreground">{completed.length} de {missions.length}</span>} />
+        <SectionHeader id="misiones-title" title="Misiones" aside={<span className="text-sm text-muted-foreground">{completed.length + (daily.done ? 1 : 0)} de {missions.length + 1}</span>} />
         <Card padding="lg">
           {rest.length > 0 ? (
             <ul className="divide-y divide-border">

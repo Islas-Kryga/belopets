@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button'
 import { formatUSD } from '@/core/format'
 import { useMonthlyReport, useWeeklyReport } from '@/core/hooks/use-belopets'
 import { RecommendationItem } from '@/features/home/recommendations'
+import { MonthlyCharts } from '@/features/debate/monthly-charts'
 import { ACTOR_NAMES } from '@/core/pets'
 import type { MonthlyReport, WeeklyReport } from '@/core/types'
 import { cn } from '@/lib/utils'
@@ -77,6 +78,8 @@ function ReportBody({ report, view }: { report: MonthlyReport | WeeklyReport; vi
           </Card>
         ))}
       </section>
+
+      <MonthlyCharts totals={totals} />
 
       <Card as="section" padding="lg" aria-label={`Debate de ${report.period}`}>
         <SectionHeader

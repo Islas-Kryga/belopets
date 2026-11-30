@@ -12,7 +12,7 @@ import { useSubscriptions } from '@/core/hooks/use-belopets'
  */
 export function SubscriptionsList() {
   const { data: subscriptions = [] } = useSubscriptions()
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useState(true)
 
   return (
     <section id="suscripciones" aria-label="Suscripciones vigiladas" className="scroll-mt-24">

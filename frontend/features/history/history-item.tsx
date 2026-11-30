@@ -6,7 +6,7 @@ import type { Movement } from '@/core/types'
 import { cn } from '@/lib/utils'
 import { IconTile } from '@/components/common'
 
-export function HistoryItem({ movement }: { movement: Movement }) {
+export function HistoryItem({ movement, count = 1 }: { movement: Movement; count?: number }) {
   const inactive = movement.status !== 'done'
   const amountText =
     movement.amount === 0
@@ -28,6 +28,9 @@ export function HistoryItem({ movement }: { movement: Movement }) {
         <div className="flex items-start justify-between gap-3">
           <p className={cn('font-medium', inactive && 'text-muted-foreground')}>
             {movement.title}
+            {count > 1 ? (
+              <span className="ml-2 rounded-full bg-primary/12 px-2 py-0.5 text-[11px] font-semibold text-primary">×{count}</span>
+            ) : null}
             {movement.status === 'undone' ? (
               <span className="ml-2 rounded-full bg-elevated px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
                 Deshecho por ti

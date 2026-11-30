@@ -6,6 +6,7 @@ import { formatTime, formatUSD } from '@/core/format'
 import { useMovements } from '@/core/hooks/use-belopets'
 import type { ActorType, Movement } from '@/core/types'
 import { isPetActor, PetTag } from '@/features/history/pet-tag'
+import { groupConsecutiveMovements } from '@/features/history/group-movements'
 import { cn } from '@/lib/utils'
 
 const STATUS: Record<Movement['status'], { label: string; tone: 'success' | 'neutral' | 'danger' }> = {
@@ -34,9 +35,11 @@ function Amount({ m }: { m: Movement }) {
 
 /** Full audit table for Historial (md and up). */
 export function HistoryTable({ filter = 'todos' }: { filter?: ActorType | 'todos' }) {
-  const { data: movements = [] } = useMovements()
-  const rows = filter === 'todos' ? movements : movements.filter((m) => m.actor === filter)
+  const { data: movements, isLoading } = useMovements()
+  const all = filter === 'todos' ? (movements ?? []) : (movements ?? []).filter((m) => m.actor === filter)
+  const rows = groupConsecutiveMovements(all)
 
+  if (isLoading) return <p className="text-sm text-muted-foreground">Cargando tus movimientos…</p>
   if (rows.length === 0) return <EmptyState>No hay movimientos con este filtro.</EmptyState>
 
   return (
@@ -56,7 +59,7 @@ export function HistoryTable({ filter = 'todos' }: { filter?: ActorType | 'todos
           </tr>
         </thead>
         <tbody className="divide-y divide-border">
-          {rows.map((m) => (
+          {rows.map(({ movement: m, count }) => (
             <tr key={m.id} className="align-top transition-colors hover:bg-tile/40">
               <td className="px-4 py-3 whitespace-nowrap text-muted-foreground">
                 <time dateTime={m.createdAt} suppressHydrationWarning>
@@ -76,7 +79,12 @@ export function HistoryTable({ filter = 'todos' }: { filter?: ActorType | 'todos
                       )}
                     </span>
                   )}
-                  <span className="font-medium">{m.title.replace(/ · (Rechazado|Deshecho) por ti$/, '')}</span>
+                  <span className="font-medium">
+                    {m.title.replace(/ · (Rechazado|Deshecho) por ti$/, '')}
+                    {count > 1 ? (
+                      <span className="ml-2 rounded-full bg-primary/12 px-2 py-0.5 text-[11px] font-semibold text-primary">×{count}</span>
+                    ) : null}
+                  </span>
                 </div>
               </td>
               <td className="px-4 py-3 whitespace-nowrap">
