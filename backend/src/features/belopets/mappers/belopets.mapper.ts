@@ -40,7 +40,12 @@ export class BelopetsMapper {
     }
 
     public static toCustomPetDTO(pet: CustomPet): CustomPetResponseDTO {
-        return { ...pet, createdAt: pet.createdAt.toISOString() };
+        // El estado se guarda en Supabase como JSON: al cargarlo, createdAt llega
+        // como string, no como Date. `new Date(...)` lo acepta en los dos casos
+        // (igual que las cuentas y las transacciones, que reviven sus fechas al
+        // importar). Sin esto, GET /custom-pets daba 500 y /pets no mostraba
+        // ningún Belopet personalizado aunque sí se hubiera creado.
+        return { ...pet, createdAt: new Date(pet.createdAt).toISOString() };
     }
 
     public static toProposalDTO(proposal: Proposal): ProposalResponseDTO {

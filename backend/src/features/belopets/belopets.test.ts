@@ -29,7 +29,8 @@ const { updateCustomPetService } = await import("./services/updateCustomPet.serv
 const { deleteCustomPetService } = await import("./services/deleteCustomPet.service.js");
 const { listCustomPetsService } = await import("./services/listCustomPets.service.js");
 const { newCustomPetSchema } = await import("./dto/belopets.request.dto.js");
-const { getBelopetsState } = await import("./state/belopetsStore.js");
+const { getBelopetsState, setBelopetsState } = await import("./state/belopetsStore.js");
+const { BelopetsMapper } = await import("./mappers/belopets.mapper.js");
 import type { PetType, Proposal } from "./types/index.js";
 
 /** Servicios de punta a punta: PERSISTENCE=memory, usuaria `valeria` del seed. */
@@ -217,5 +218,29 @@ describe("servicios (seed: Valeria acaba de recibir $500 de Estudio Nube)", asyn
         await deleteCustomPetService(user, pet.id);
         assert.deepEqual(await listCustomPetsService(user), []);
         assert.equal(await errorCode(() => updateCustomPetService(user, pet.id, { toggle: true })), "NOT_FOUND");
+    });
+
+    it("Belopet propio: sigue listándose tras el viaje a Supabase (createdAt llega como string)", async () => {
+        const pet = await createCustomPetService(user, {
+            name: "Prueba Orion",
+            job: "Probar que aparece",
+            icon: "data:image/svg+xml,x",
+            tools: ["leer_saldo"],
+            maxPerMove: 0,
+            mode: "cauteloso",
+        });
+        // El estado se guarda en Supabase como JSON: al cargarlo, createdAt es
+        // string, no Date. Antes, toCustomPetDTO rompía (toISOString) y GET
+        // /custom-pets daba 500, así que /pets no mostraba el Belopet creado.
+        const snapshot = JSON.parse(JSON.stringify(getBelopetsState(user)));
+        setBelopetsState(user, snapshot);
+        const listed = await listCustomPetsService(user);
+        assert.equal(listed.length, 1);
+        assert.equal(typeof listed[0]?.createdAt, "string");
+        const dto = BelopetsMapper.toCustomPetDTO(listed[0]!);
+        assert.equal(dto.name, "Prueba Orion");
+        assert.equal(dto.createdAt, pet.createdAt.toISOString());
+        await deleteCustomPetService(user, pet.id);
+        assert.deepEqual(await listCustomPetsService(user), []);
     });
 });
