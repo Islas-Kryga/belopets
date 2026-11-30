@@ -116,8 +116,8 @@ function useChatRoute() {
   }
 }
 
-/** Full-page chat with Belo Bot (Pulpi): message list, quick actions and input. */
-export function ChatView() {
+/** Full-page chat with Belo Bot (Pulpi): message list, quick actions and input. Con initialQuestion, la pregunta llega ya enviada (desde una gráfica). */
+export function ChatView({ initialQuestion }: { initialQuestion?: string }) {
   const message = useBeloBotMessage()
   const { startCall } = useBeloBotPanel()
   const route = useChatRoute()
@@ -152,6 +152,16 @@ export function ChatView() {
     }
     setChat((c) => [...c, reply])
   }
+
+  /** La pregunta que llega en la URL (desde una gráfica) se envía sola, una sola vez. */
+  const askedRef = useRef(false)
+  useEffect(() => {
+    if (initialQuestion && !askedRef.current) {
+      askedRef.current = true
+      void askFree(initialQuestion)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   return (
     <div className="flex flex-col gap-5">

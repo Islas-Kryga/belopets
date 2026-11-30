@@ -1,11 +1,13 @@
 'use client'
 
 import { Eye, EyeOff, TrendingUp } from 'lucide-react'
-import { useState } from 'react'
-import { useBoxes } from '@/core/hooks/use-belopets'
-import { AnimatedAmount, Card, IconTile, UsdcIcon } from '@/components/common'
+import { useMemo, useState } from 'react'
+import type { EChartsOption } from 'echarts'
+import { useBoxes, useMovements } from '@/core/hooks/use-belopets'
+import { AnimatedAmount, Card, EChart, IconTile, UsdcIcon } from '@/components/common'
 import { formatUSDShort } from '@/core/format'
 import { ACTOR_NAMES, BOX_COLORS } from '@/core/pets'
+import { weeksOf } from '@/features/debate/monthly-charts'
 import type { Box } from '@/core/types'
 
 const formatPlain = (v: number) => Math.round(v).toLocaleString('en-US')
@@ -16,11 +18,43 @@ const formatPlain = (v: number) => Math.round(v).toLocaleString('en-US')
  */
 export function MoneyCard() {
   const { data: boxes = [], isLoading } = useBoxes()
+  const { data: movements } = useMovements()
   const [hidden, setHidden] = useState(false)
   const free = boxes.find((b) => b.id === 'disponible')?.amount ?? 0
   const yielding = boxes.find((b) => b.id === 'rendimiento')?.amount ?? 0
   const total = boxes.reduce((sum, b) => sum + b.amount, 0) || 1
   const yearly = Math.round(yielding * 0.045)
+  const weeks = useMemo(() => (movements ? weeksOf(movements) : null), [movements])
+  /** Mini tendencia de las últimas 6 semanas: entró (azul) y salió (gris). */
+  const sparkOption: EChartsOption | null = useMemo(() => {
+    if (!weeks || !weeks.some((w) => w.in > 0 || w.out > 0)) return null
+    return {
+      animationDuration: 700,
+      animationEasing: 'cubicOut',
+      grid: { left: 0, right: 0, top: 6, bottom: 0, containLabel: false },
+      xAxis: { type: 'category', show: false, boundaryGap: false, data: weeks.map((w) => w.label) },
+      yAxis: { type: 'value', show: false },
+      series: [
+        {
+          name: 'Entró',
+          type: 'line',
+          smooth: true,
+          showSymbol: false,
+          data: weeks.map((w) => w.in),
+          lineStyle: { width: 2, color: '#38BDF8' },
+          areaStyle: { color: 'rgba(56, 189, 248, 0.15)' },
+        },
+        {
+          name: 'Salió',
+          type: 'line',
+          smooth: true,
+          showSymbol: false,
+          data: weeks.map((w) => w.out),
+          lineStyle: { width: 2, color: '#94A3B8' },
+        },
+      ],
+    }
+  }, [weeks])
 
   if (isLoading)
     return (
@@ -60,6 +94,21 @@ export function MoneyCard() {
           {hidden ? <EyeOff className="size-6" /> : <Eye className="size-6" />}
         </button>
       </div>
+
+      {sparkOption && !hidden ? (
+        <div className="mt-4">
+          <EChart option={sparkOption} height={56} ariaLabel="Entró y salió por semana en las últimas 6 semanas" />
+          <p className="mt-1 flex items-center gap-3 text-xs text-muted-foreground">
+            <span className="flex items-center gap-1">
+              <span className="size-2 rounded-full bg-[#38BDF8]" aria-hidden /> Entró
+            </span>
+            <span className="flex items-center gap-1">
+              <span className="size-2 rounded-full bg-[#94A3B8]" aria-hidden /> Salió
+            </span>
+            <span className="ml-auto">Últimas 6 semanas</span>
+          </p>
+        </div>
+      ) : null}
 
       <div className="mt-5 flex flex-col gap-1 border-t border-border pt-2">
         {boxes.map((box) => (

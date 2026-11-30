@@ -1,10 +1,12 @@
 'use client'
 
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
+import { useRouter } from 'next/navigation'
 import { useTheme } from 'next-themes'
 import * as echarts from 'echarts/core'
 import type { DefaultLabelFormatterCallbackParams, EChartsOption, TooltipComponentFormatterCallbackParams } from 'echarts'
 import { Card, EChart, SectionHeader } from '@/components/common'
+import type { EChartClickParams } from '@/components/common'
 import { formatUSD, formatUSDShort } from '@/core/format'
 import { useBoxes, useMovements } from '@/core/hooks/use-belopets'
 import { PET_COLORS } from '@/core/pets'
@@ -58,8 +60,8 @@ const startOfWeek = (d: Date) => {
 
 type WeekRow = { label: string; in: number; out: number }
 
-/** Entró y salió por semana, últimas 6 semanas (lunes a domingo). */
-function weeksOf(movements: Movement[]): WeekRow[] {
+/** Entró y salió por semana, últimas 6 semanas (lunes a domingo). También la usa la tarjeta de Inicio. */
+export function weeksOf(movements: Movement[]): WeekRow[] {
   const thisMonday = startOfWeek(new Date())
   const weeks: (WeekRow & { start: number })[] = Array.from({ length: 6 }, (_, i) => {
     const monday = new Date(thisMonday)
@@ -96,8 +98,18 @@ function projectionOf(start: number, monthly: number): { labels: string[]; value
   return { labels, values }
 }
 
+/** Tocar un nodo del flujo abre el chat con Pulpi ya preguntando por ese dinero. */
+const QUESTION_BY_NODE: Record<string, (t: MonthlyReport['totals']) => string> = {
+  Entró: () => '¿Cuánto entró este mes y de dónde?',
+  Salió: () => '¿En qué se fue mi dinero este mes?',
+  Impuestos: (t) => `¿Por qué Taxie separó ${formatUSD(t.taxesSaved)} para impuestos este mes?`,
+  'A rendir': () => '¿Cuánto tengo rindiendo y cuánto voy a ganar?',
+  'Queda en caja': () => '¿Cuánto tengo libre ahora mismo?',
+}
+
 /** Gráficas de Mi mes: el flujo de tu dinero, semana a semana y tu dinero en 12 meses. */
 export function MonthlyCharts({ totals }: { totals: MonthlyReport['totals'] }) {
+  const router = useRouter()
   const { data: movements } = useMovements()
   const { data: boxes = [] } = useBoxes()
   const { resolvedTheme } = useTheme()
@@ -106,7 +118,20 @@ export function MonthlyCharts({ totals }: { totals: MonthlyReport['totals'] }) {
   const weeks = useMemo(() => (movements ? weeksOf(movements) : null), [movements])
   const total = totals.in
   const rindiendo = boxes.find((b) => b.id === 'rendimiento')?.amount ?? 0
-  const projection = useMemo(() => projectionOf(rindiendo, totals.yieldMoved), [rindiendo, totals.yieldMoved])
+  /** Simulador: cuánto apartarías al mes (por defecto, lo que ya apartas). */
+  const [simMonthly, setSimMonthly] = useState<number | null>(null)
+  const monthly = simMonthly ?? totals.yieldMoved
+  const simulating = simMonthly !== null && simMonthly !== totals.yieldMoved
+  const projection = useMemo(() => projectionOf(rindiendo, monthly), [rindiendo, monthly])
+  const realProjection = useMemo(() => projectionOf(rindiendo, totals.yieldMoved), [rindiendo, totals.yieldMoved])
+  const saved = totals.yieldEarnedEstimate + totals.subscriptionsSaved
+
+  /** Tocar un nodo (o su flecha) abre el chat con Pulpi ya preguntando por ese dinero. */
+  const askPulpi = (params: EChartClickParams) => {
+    const target = params.data?.target ?? params.name
+    const question = target ? QUESTION_BY_NODE[target]?.(totals) : undefined
+    if (question) router.push(`/chat?pregunta=${encodeURIComponent(question)}`)
+  }
 
   const sankeyOption: EChartsOption = useMemo(
     () => ({
@@ -266,9 +291,35 @@ export function MonthlyCharts({ totals }: { totals: MonthlyReport['totals'] }) {
 
   return (
     <div className="flex flex-col gap-6">
+      <Card as="section" padding="lg" aria-label="Lo que Belopets te ahorró este mes">
+        <SectionHeader title="Lo que Belopets te ahorró" aside={<span className="text-sm text-muted-foreground">este mes</span>} />
+        <p className="text-display font-bold tabular-nums" style={{ color: CAJA }}>
+          {formatUSD(saved)}
+        </p>
+        <ul className="mt-3 flex flex-col gap-1.5 text-sm">
+          <li className="flex justify-between gap-2">
+            <span className="text-muted-foreground">Rendimiento estimado (Piggie)</span>
+            <span className="font-semibold tabular-nums">{formatUSD(totals.yieldEarnedEstimate)}</span>
+          </li>
+          <li className="flex justify-between gap-2">
+            <span className="text-muted-foreground">Suscripciones frenadas (Spike)</span>
+            <span className="font-semibold tabular-nums">{formatUSD(totals.subscriptionsSaved)}</span>
+          </li>
+        </ul>
+        <p className="mt-3 text-sm text-muted-foreground">
+          Y Taxie ya separó {formatUSD(totals.taxesSaved)} para que los impuestos no te sorprendan.
+        </p>
+      </Card>
+
       <Card as="section" padding="lg" aria-label="El flujo de tu dinero">
         <SectionHeader title="El flujo de tu dinero" aside={<span className="text-sm text-muted-foreground">Entraron {formatUSD(total)}</span>} />
-        <EChart option={sankeyOption} height={260} ariaLabel="Diagrama del flujo de tu dinero: de lo que entró a impuestos, rendimiento, lo que salió y lo que queda en caja" />
+        <EChart
+          option={sankeyOption}
+          height={260}
+          ariaLabel="Diagrama del flujo de tu dinero: de lo que entró a impuestos, rendimiento, lo que salió y lo que queda en caja"
+          onClick={askPulpi}
+        />
+        <p className="mt-2 text-xs text-muted-foreground">Toca un nodo para preguntarle a Pulpi por ese dinero.</p>
         <ul className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
           {split.map((s) => (
             <li key={s.key} className="flex items-center gap-2 text-sm">
@@ -292,12 +343,49 @@ export function MonthlyCharts({ totals }: { totals: MonthlyReport['totals'] }) {
       <Card as="section" padding="lg" aria-label="Tu dinero en 12 meses">
         <SectionHeader
           title="Tu dinero en 12 meses"
-          aside={<span className="text-sm text-muted-foreground">≈ {formatUSD(projection.values[12])} · Estimación</span>}
+          aside={
+            <span className="text-sm text-muted-foreground">
+              ≈ {formatUSD(projection.values[12])} · Estimación
+              {simulating ? ` · ${projection.values[12] >= realProjection.values[12] ? '+' : '−'}${formatUSD(Math.abs(projection.values[12] - realProjection.values[12]))} vs hoy` : ''}
+            </span>
+          }
         />
         <EChart option={projectionOption} height={224} ariaLabel="Proyección de lo que rinde tu dinero en 12 meses" />
+        <div className="mt-4">
+          <label htmlFor="simulador-aparto" className="flex items-baseline justify-between gap-2 text-sm">
+            <span className="font-medium">¿Qué pasaría si…?</span>
+            <span className="font-bold tabular-nums">aparto {formatUSD(monthly)} al mes</span>
+          </label>
+          <input
+            id="simulador-aparto"
+            type="range"
+            min={0}
+            max={Math.max(1000, totals.yieldMoved)}
+            step={50}
+            value={monthly}
+            onChange={(e) => setSimMonthly(Number(e.target.value))}
+            className="mt-2 w-full accent-[#F472B6]"
+            aria-label="Cuánto apartarías al mes para rendir"
+          />
+          <div className="mt-1 flex justify-between text-xs text-muted-foreground" aria-hidden>
+            <span>$0</span>
+            <span>{formatUSDShort(Math.max(1000, totals.yieldMoved))}</span>
+          </div>
+          {simulating ? (
+            <button
+              type="button"
+              onClick={() => setSimMonthly(null)}
+              className="mt-2 text-sm font-medium text-primary underline underline-offset-2 outline-none focus-visible:ring-3 focus-visible:ring-ring/60"
+            >
+              Volver a lo real ({formatUSD(totals.yieldMoved)} al mes)
+            </button>
+          ) : null}
+        </div>
         <p className="mt-3 text-sm text-muted-foreground">
-          Si apartas {formatUSD(totals.yieldMoved)} cada mes al 4.5% anual (MEXt), en 12 meses tendrías ≈{' '}
-          {formatUSD(projection.values[12])} rindiendo. Es una estimación, no una promesa.
+          Si apartas {formatUSD(monthly)} cada mes al 4.5% anual (MEXt), en 12 meses tendrías ≈{' '}
+          {formatUSD(projection.values[12])} rindiendo.
+          {simulating ? ` Con lo que apartas hoy serían ≈ ${formatUSD(realProjection.values[12])}.` : ''} Es una
+          estimación, no una promesa.
         </p>
       </Card>
     </div>

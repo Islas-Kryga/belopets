@@ -1,7 +1,7 @@
 'use client'
 
-import { useState } from 'react'
-import { Check, MessageCircle } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { Check, MessageCircle, Volume2, VolumeX } from 'lucide-react'
 import { toast } from 'sonner'
 import { Card, Chip, IconTile, SectionHeader } from '@/components/common'
 import { Button } from '@/components/ui/button'
@@ -57,6 +57,48 @@ export function MonthlyDebate() {
   )
 }
 
+/** Pulpi te lee tu mes en voz alta (~20 s): usa la voz del propio navegador, sin backend. */
+function SpeakMonthButton({ totals }: { totals: MonthlyReport['totals'] }) {
+  const [supported, setSupported] = useState(false)
+  const [speaking, setSpeaking] = useState(false)
+
+  useEffect(() => {
+    setSupported('speechSynthesis' in window)
+    return () => window.speechSynthesis?.cancel()
+  }, [])
+
+  if (!supported) return null
+
+  const speak = () => {
+    if (speaking) {
+      window.speechSynthesis.cancel()
+      setSpeaking(false)
+      return
+    }
+    const say = (v: number) => `${Math.round(v).toLocaleString('es-MX')} dólares`
+    const caja = Math.max(0, totals.in - totals.out - totals.taxesSaved - totals.yieldMoved)
+    const ahorro = totals.yieldEarnedEstimate + totals.subscriptionsSaved
+    const text = `Este mes entraron ${say(totals.in)}. Salieron ${say(totals.out)}. Taxie separó ${say(totals.taxesSaved)} para impuestos. Piggie puso ${say(totals.yieldMoved)} a rendir. Belopets te ahorró ${say(ahorro)}. En caja te quedan ${say(caja)}.`
+    const utterance = new SpeechSynthesisUtterance(text)
+    utterance.lang = 'es-MX'
+    const voices = window.speechSynthesis.getVoices()
+    const voice =
+      voices.find((v) => v.lang?.toLowerCase().startsWith('es-mx')) ?? voices.find((v) => v.lang?.toLowerCase().startsWith('es'))
+    if (voice) utterance.voice = voice
+    utterance.onend = () => setSpeaking(false)
+    utterance.onerror = () => setSpeaking(false)
+    setSpeaking(true)
+    window.speechSynthesis.speak(utterance)
+  }
+
+  return (
+    <Button type="button" variant="outline" onClick={speak} aria-label={speaking ? 'Parar la lectura de tu mes' : 'Escuchar mi mes en voz alta'}>
+      {speaking ? <VolumeX className="size-4" aria-hidden /> : <Volume2 className="size-4" aria-hidden />}
+      {speaking ? 'Parar' : 'Escuchar mi mes'}
+    </Button>
+  )
+}
+
 function ReportBody({ report, view }: { report: MonthlyReport | WeeklyReport; view: View }) {
   const [sent, setSent] = useState(false)
   const { totals } = report
@@ -78,6 +120,10 @@ function ReportBody({ report, view }: { report: MonthlyReport | WeeklyReport; vi
           </Card>
         ))}
       </section>
+
+      <div className="flex">
+        <SpeakMonthButton totals={totals} />
+      </div>
 
       <MonthlyCharts totals={totals} />
 
