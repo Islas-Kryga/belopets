@@ -1,6 +1,7 @@
 "use client";
 
 import { Eye, ImagePlus, Plus, ShieldCheck } from "lucide-react";
+import Link from "next/link";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
 import {
@@ -11,7 +12,7 @@ import {
   Overline,
   Stepper,
 } from "@/components/common";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -170,6 +171,10 @@ export function CreatePetDialog({
     form.iconSource === "upload" && form.upload
       ? form.upload
       : emojiIcon(form.emoji);
+  /** Sin sesión el backend no devuelve las herramientas: hay que entrar primero. */
+  const needsSession =
+    toolsError instanceof Error &&
+    /Entra con tu cuenta/i.test(toolsError.message);
   const movesMoney = tools.some(
     (t) => t.movesMoney && form.tools.includes(t.id),
   );
@@ -378,10 +383,25 @@ export function CreatePetDialog({
               </span>
             </div>
             {toolsError ? (
-              <p className="rounded-xl bg-tile p-3 text-xs text-muted-foreground">
-                No pudimos cargar las herramientas. Cierra el diálogo y vuelve
-                a intentar.
-              </p>
+              needsSession ? (
+                <div className="flex flex-col items-start gap-2 rounded-xl bg-tile p-3">
+                  <p className="text-xs text-muted-foreground">
+                    Para crear tu Belopet, entra con tu cuenta. Sin sesión no
+                    podemos cargar las herramientas.
+                  </p>
+                  <Link
+                    href="/entrar"
+                    className={buttonVariants({ variant: "outline", size: "sm" })}
+                  >
+                    Entrar a mi cuenta
+                  </Link>
+                </div>
+              ) : (
+                <p className="rounded-xl bg-tile p-3 text-xs text-muted-foreground">
+                  No pudimos cargar las herramientas. Cierra el diálogo y vuelve
+                  a intentar.
+                </p>
+              )
             ) : tools.length === 0 ? (
               <p className="rounded-xl bg-tile p-3 text-xs text-muted-foreground">
                 Cargando herramientas…
