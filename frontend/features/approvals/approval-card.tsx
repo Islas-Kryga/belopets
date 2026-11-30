@@ -115,6 +115,12 @@ function CompactPendingState({ proposal, paused, petEnabled, onApprove, onReject
           </span>
         </p>
       ) : null}
+      {blocked ? (
+        <p className="text-sm leading-relaxed text-muted-foreground">
+          No se puede aprobar por hoy: {name} ya llegó a su tope. Recházala para limpiarla de tu lista; {name} te
+          propondrá de nuevo cuando pueda.
+        </p>
+      ) : null}
       {!petEnabled && !paused ? (
         <p className="text-sm text-muted-foreground">{name} está apagado. Enciéndelo en Mis pets para poder aprobar.</p>
       ) : null}
@@ -129,7 +135,7 @@ function CompactPendingState({ proposal, paused, petEnabled, onApprove, onReject
           {busy === 'approve' ? 'Aprobando…' : 'Aprobar'}
         </Button>
         <Button
-          variant="outline"
+          variant={blocked ? 'default' : 'outline'}
           size="lg"
           className="h-12 sm:flex-1"
           disabled={disabled}
@@ -192,6 +198,12 @@ function PendingState({ proposal, paused, petEnabled, onApprove, onReject }: App
           </span>
         </p>
       ) : null}
+      {blocked ? (
+        <p className="text-sm leading-relaxed text-muted-foreground">
+          No se puede aprobar por hoy: {name} ya llegó a su tope. Recházala para limpiarla de tu lista; {name} te
+          propondrá de nuevo cuando pueda.
+        </p>
+      ) : null}
       {!petEnabled && !paused ? (
         <p className="text-sm text-muted-foreground">{name} está apagado. Enciéndelo en Mis pets para poder aprobar.</p>
       ) : null}
@@ -207,7 +219,7 @@ function PendingState({ proposal, paused, petEnabled, onApprove, onReject }: App
           {busy === 'approve' ? 'Aprobando…' : 'Aprobar'}
         </Button>
         <Button
-          variant="outline"
+          variant={blocked ? 'default' : 'outline'}
           size="lg"
           className="h-12 sm:flex-1"
           disabled={disabled}
