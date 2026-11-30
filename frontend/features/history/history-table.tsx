@@ -6,7 +6,7 @@ import { formatTime, formatUSD } from '@/core/format'
 import { useMovements } from '@/core/hooks/use-belopets'
 import type { ActorType, Movement } from '@/core/types'
 import { isPetActor, PetTag } from '@/features/history/pet-tag'
-import { groupConsecutiveMovements } from '@/features/history/group-movements'
+import { groupMovements } from '@/features/history/group-movements'
 import { cn } from '@/lib/utils'
 
 const STATUS: Record<Movement['status'], { label: string; tone: 'success' | 'neutral' | 'danger' }> = {
@@ -37,7 +37,7 @@ function Amount({ m }: { m: Movement }) {
 export function HistoryTable({ filter = 'todos' }: { filter?: ActorType | 'todos' }) {
   const { data: movements, isLoading } = useMovements()
   const all = filter === 'todos' ? (movements ?? []) : (movements ?? []).filter((m) => m.actor === filter)
-  const rows = groupConsecutiveMovements(all)
+  const rows = groupMovements(all)
 
   if (isLoading) return <p className="text-sm text-muted-foreground">Cargando tus movimientos…</p>
   if (rows.length === 0) return <EmptyState>No hay movimientos con este filtro.</EmptyState>

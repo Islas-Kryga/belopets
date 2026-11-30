@@ -15,12 +15,20 @@ const formatPlain = (v: number) => Math.round(v).toLocaleString('en-US')
  * el reparto y lo que rinde. Sin cifras repetidas.
  */
 export function MoneyCard() {
-  const { data: boxes = [] } = useBoxes()
+  const { data: boxes = [], isLoading } = useBoxes()
   const [hidden, setHidden] = useState(false)
   const free = boxes.find((b) => b.id === 'disponible')?.amount ?? 0
   const yielding = boxes.find((b) => b.id === 'rendimiento')?.amount ?? 0
   const total = boxes.reduce((sum, b) => sum + b.amount, 0) || 1
   const yearly = Math.round(yielding * 0.045)
+
+  if (isLoading)
+    return (
+      <Card as="section" padding="lg" aria-label="Tu dinero">
+        <p className="text-muted-foreground">Tu dinero</p>
+        <p className="mt-2 text-display font-bold text-muted-foreground">Cargando tu saldo…</p>
+      </Card>
+    )
 
   return (
     <Card as="section" padding="lg" aria-label="Tu dinero">

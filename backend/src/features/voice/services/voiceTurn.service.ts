@@ -83,10 +83,13 @@ function templates(intent: VoiceIntent, snapshot: Awaited<ReturnType<typeof buil
         case "pago_recibido":
             return [""]; // se arman aparte: dependen de la memoria o de las propuestas
         case "otro":
+            // Sin LLM y sin palabra clave: Pulpi siempre contesta con los
+            // números reales, no con un saludo genérico. Las tres variantes
+            // llevan cifras porque `vary` rota entre ellas.
             return [
-                `Puedo decirte tu saldo, revisar un pago que te llegó o contarte qué hacen Piggie, Taxie y Spike. ¿Qué necesitas?`,
-                "Eso no lo tengo a mano. Sí puedo contarte tu saldo, tus próximos cobros, tus pesos o cómo va tu racha.",
-                "Mmm, de eso no sé. Pregúntame por tu plata: saldo, suscripciones, impuestos o lo que tienes por aprobar.",
+                `Tienes ${libre} libres, ${impuestos} para impuestos y ${rindiendo} rindiendo. ${d.suscripciones} Puedo pasarte con Piggie, Taxie o Spike, o contarte tus próximos cobros.`,
+                `Eso no lo tengo a mano, pero tus números sí: ${libre} libres, ${impuestos} para impuestos y ${rindiendo} rindiendo. Pregúntame por tu saldo, tus próximos cobros o tus suscripciones.`,
+                `Mmm, de eso no sé. Lo que sí te digo: tienes ${libre} libres y ${rindiendo} rindiendo. Pregúntame por saldo, impuestos o suscripciones.`,
             ];
     }
 }

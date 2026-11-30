@@ -1,7 +1,7 @@
 'use client'
 
 import { HistoryItem } from '@/features/history/history-item'
-import { groupConsecutiveMovements } from '@/features/history/group-movements'
+import { groupMovements } from '@/features/history/group-movements'
 import { useMovements } from '@/core/hooks/use-belopets'
 import type { ActorType } from '@/core/types'
 import { Card, EmptyState, SectionHeader } from '@/components/common'
@@ -9,7 +9,7 @@ import { Card, EmptyState, SectionHeader } from '@/components/common'
 export function HistoryList({ limit, filter }: { limit?: number; filter?: ActorType | 'todos' }) {
   const { data: movements, isLoading } = useMovements()
   const filtered = filter && filter !== 'todos' ? (movements ?? []).filter((m) => m.actor === filter) : (movements ?? [])
-  const grouped = groupConsecutiveMovements(filtered)
+  const grouped = groupMovements(filtered)
   const items = limit ? grouped.slice(0, limit) : grouped
 
   return (

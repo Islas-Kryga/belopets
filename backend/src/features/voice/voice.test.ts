@@ -38,6 +38,14 @@ describe("intención (sin LLM)", () => {
         }
     });
 
+    it("'¿qué puedes hacer por mí?' contesta con los números reales, no con un saludo genérico", async () => {
+        const r = await voiceTurnService(user, { text: "¿qué puedes hacer por mí?" });
+        assert.equal(r.intent, "otro");
+        assert.match(r.replyText, /libres/);
+        assert.match(r.replyText, /\$\d/);
+        assert.doesNotMatch(r.replyText, /¿Qué necesitas\?/);
+    });
+
     it("las preguntas nuevas de finanzas tienen su tema", () => {
         assert.equal(keywordIntent("¿Qué me van a cobrar esta semana?"), "proximos_cobros");
         assert.equal(keywordIntent("¿A cuánto está el dólar hoy?"), "pesos");
