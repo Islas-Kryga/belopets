@@ -2,7 +2,7 @@
 
 import { ShieldCheck, TrendingUp } from 'lucide-react'
 import { toast } from 'sonner'
-import { api, useAction, useBoxes, useRules, useSettings } from '@/core/hooks/use-belopets'
+import { api, useAction, useBoxes, useMonthlyReport, useRules, useSettings } from '@/core/hooks/use-belopets'
 import { formatUSDShort } from '@/core/format'
 import { ACTOR_NAMES, BOX_COLORS } from '@/core/pets'
 import type { Box, BoxId } from '@/core/types'
@@ -94,8 +94,12 @@ function EmergencyGoal({ box }: { box: Box }) {
   )
 }
 
-function BoxCard({ box, total }: { box: Box; total: number }) {
+function BoxCard({ box, total, monthlyYield }: { box: Box; total: number; monthlyYield: number }) {
   const pct = total > 0 ? Math.round((box.amount / total) * 100) : 0
+  /** Meta sugerida para lo que rinde: $1,000, con el ritmo real de este mes. */
+  const yieldGoal = 1000
+  const yieldRemaining = Math.max(0, yieldGoal - box.amount)
+  const yieldMonths = monthlyYield > 0 ? Math.ceil(yieldRemaining / monthlyYield) : null
   return (
     <Card padding="md" className="flex flex-col gap-3">
       <div className="flex items-center gap-3">
@@ -115,6 +119,15 @@ function BoxCard({ box, total }: { box: Box; total: number }) {
       ) : box.note ? (
         <p className="text-xs text-muted-foreground">{box.note}</p>
       ) : null}
+      {box.id === 'rendimiento' ? (
+        <p className="text-xs text-muted-foreground">
+          {yieldRemaining <= 0
+            ? `Meta sugerida: ya pasaste los ${formatUSDShort(yieldGoal)} rindiendo.`
+            : yieldMonths !== null
+              ? `Meta sugerida: ${formatUSDShort(yieldGoal)} rindiendo · a este ritmo (${formatUSDShort(monthlyYield)} al mes) llegas en ~${yieldMonths} ${yieldMonths === 1 ? 'mes' : 'meses'}.`
+              : `Meta sugerida: ${formatUSDShort(yieldGoal)} rindiendo · te faltan ${formatUSDShort(yieldRemaining)}.`}
+        </p>
+      ) : null}
       <div className="h-2 overflow-hidden rounded-full bg-tile" role="img" aria-label={`${box.name}: ${pct}% de tu dinero`}>
         <div className="h-full transition-[width] duration-700" style={{ width: `${pct}%`, backgroundColor: BOX_COLORS[box.id] }} />
       </div>
@@ -129,9 +142,11 @@ function BoxCard({ box, total }: { box: Box; total: number }) {
 /** Todas las cajitas, agrupadas en Disponible y Reservado. */
 export function BoxesList() {
   const { data: boxes = [] } = useBoxes()
+  const { data: report } = useMonthlyReport()
   const total = boxes.reduce((s, b) => s + b.amount, 0)
   const free = boxes.filter((b) => b.group === 'disponible')
   const reserved = boxes.filter((b) => b.group === 'reservado')
+  const monthlyYield = report?.totals.yieldMoved ?? 0
 
   return (
     <div className="flex flex-col gap-6">
@@ -139,7 +154,7 @@ export function BoxesList() {
         <Overline>Disponible</Overline>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           {free.map((b) => (
-            <BoxCard key={b.id} box={b} total={total} />
+            <BoxCard key={b.id} box={b} total={total} monthlyYield={monthlyYield} />
           ))}
         </div>
       </section>
@@ -147,7 +162,7 @@ export function BoxesList() {
         <Overline>Reservado</Overline>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           {reserved.map((b) => (
-            <BoxCard key={b.id} box={b} total={total} />
+            <BoxCard key={b.id} box={b} total={total} monthlyYield={monthlyYield} />
           ))}
         </div>
       </section>

@@ -9,6 +9,7 @@ import {
   useAction,
   useBoxes,
   useCustomPets,
+  useMonthlyReport,
   useMovements,
   usePets,
   useProposals,
@@ -132,6 +133,46 @@ function CustomPetCard({ pet, paused, animDelay = 0 }: { pet: CustomPet; paused:
   );
 }
 
+/** Lo que tus pets ya hicieron este mes: que se vea que trabajan, no solo que existen. */
+function MonthStrip() {
+  const { data: report } = useMonthlyReport()
+  const { data: subs = [] } = useSubscriptions()
+  if (!report) return null
+  const { totals } = report
+  return (
+    <Card padding="lg" aria-label="Lo que tus pets hicieron este mes">
+      <p className="font-semibold">Este mes tus pets</p>
+      <ul className="mt-3 flex flex-col gap-2.5 text-sm">
+        <li className="flex items-center gap-2.5">
+          <IconTile icon="taxie" size="sm" />
+          <span className="min-w-0">
+            <span className="font-semibold">Taxie</span>
+            <span className="text-muted-foreground"> separó {formatUSDShort(totals.taxesSaved)} para impuestos</span>
+          </span>
+        </li>
+        <li className="flex items-center gap-2.5">
+          <IconTile icon="piggie" size="sm" />
+          <span className="min-w-0">
+            <span className="font-semibold">Piggie</span>
+            <span className="text-muted-foreground">
+              {' '}puso {formatUSDShort(totals.yieldMoved)} a rendir y ganó {formatUSDShort(totals.yieldEarnedEstimate)} estimado
+            </span>
+          </span>
+        </li>
+        <li className="flex items-center gap-2.5">
+          <IconTile icon="spike" size="sm" />
+          <span className="min-w-0">
+            <span className="font-semibold">Spike</span>
+            <span className="text-muted-foreground">
+              {' '}vigila {subs.length} {subs.length === 1 ? 'suscripción' : 'suscripciones'} y frenó {formatUSDShort(totals.subscriptionsSaved)}
+            </span>
+          </span>
+        </li>
+      </ul>
+    </Card>
+  )
+}
+
 export function PetsGrid() {
   const { data: pets = [] } = usePets();
   const { data: customPets = [] } = useCustomPets();
@@ -170,6 +211,7 @@ export function PetsGrid() {
 
   return (
     <div className="flex flex-col gap-8">
+      <MonthStrip />
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
         {workers.map((pet, i) => (
           <div key={pet.type} className="flex flex-col gap-3">

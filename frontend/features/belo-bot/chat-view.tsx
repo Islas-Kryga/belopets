@@ -20,7 +20,7 @@ import {
 import { formatUSDShort } from '@/core/format'
 import { ACTOR_NAMES } from '@/core/pets'
 import type { CustomPet, WorkerPetType } from '@/core/types'
-import { IconTile } from '@/components/common'
+import { Card, IconTile } from '@/components/common'
 
 type ChatMsg = { from: 'user' | 'bot'; pet?: WorkerPetType; custom?: CustomPet; text: string }
 
@@ -116,6 +116,47 @@ function useChatRoute() {
   }
 }
 
+/** Pulpi te busca: lo que tus pets hicieron hoy, con tus números reales, y dos preguntas listas para tocar. */
+function TodayActivity({ onAsk }: { onAsk: (q: string) => void }) {
+  const { data: movements = [] } = useMovements()
+  const now = new Date()
+  const today = movements.filter((m) => {
+    if (m.status !== 'done') return false
+    const d = new Date(m.createdAt)
+    return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === now.getDate()
+  })
+  if (today.length === 0) return null
+  const entered = today.filter((m) => m.direction === 'in').reduce((s, m) => s + m.amount, 0)
+  const left = today.filter((m) => m.direction === 'out').reduce((s, m) => s + m.amount, 0)
+  return (
+    <Card padding="lg" aria-label="Lo que tus pets hicieron hoy">
+      <p className="font-semibold">Hoy tus pets hicieron {today.length} {today.length === 1 ? 'cosa' : 'cosas'}</p>
+      <p className="mt-1 text-sm text-muted-foreground">
+        {entered > 0 ? `Entró ${formatUSDShort(entered)}` : ''}
+        {entered > 0 && left > 0 ? ' · ' : ''}
+        {left > 0 ? `Salió ${formatUSDShort(left)}` : ''}
+        {entered === 0 && left === 0 ? 'Todo quedó registrado en tu historial.' : ''}
+      </p>
+      <div className="mt-3 flex flex-wrap gap-2">
+        <button
+          type="button"
+          onClick={() => onAsk('¿Qué hicieron hoy mis pets?')}
+          className="rounded-full border border-border bg-tile px-3 py-2 text-sm font-medium outline-none hover:bg-tile/70 focus-visible:ring-3 focus-visible:ring-ring/60"
+        >
+          ¿Qué hicieron hoy mis pets?
+        </button>
+        <button
+          type="button"
+          onClick={() => onAsk('¿Cuánto llevo ahorrado este mes?')}
+          className="rounded-full border border-border bg-tile px-3 py-2 text-sm font-medium outline-none hover:bg-tile/70 focus-visible:ring-3 focus-visible:ring-ring/60"
+        >
+          ¿Cuánto llevo ahorrado este mes?
+        </button>
+      </div>
+    </Card>
+  )
+}
+
 /** Full-page chat with Belo Bot (Pulpi): message list, quick actions and input. Con initialQuestion, la pregunta llega ya enviada (desde una gráfica). */
 export function ChatView({ initialQuestion }: { initialQuestion?: string }) {
   const message = useBeloBotMessage()
@@ -188,6 +229,7 @@ export function ChatView({ initialQuestion }: { initialQuestion?: string }) {
       </div>
 
       {/* Modo llamada: hablas, Pulpi responde con voz (IA). La voz nunca aprueba: tú tocas Aprobar. */}
+      <TodayActivity onAsk={(q) => void askFree(q)} />
       <button
         type="button"
         onClick={startCall}
